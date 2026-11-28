@@ -2464,7 +2464,7 @@ function tagMonthsChart(s) {
   if (months.length > 1) {
     const max = Math.max(...months.map(m => m.paid + m.left), EPS);
     const step = Math.ceil(months.length / 6);   // en çok ~6 ay adı
-    const chart = el("div", "tag-months");
+    const chart = el("div", "tag-months" + (months.length > 18 ? " dense" : ""));   // uzun planda (ör. 36 taksit) ince sütunlar
     chart.setAttribute("role", "img");
     chart.setAttribute("aria-label", months.filter(m => m.paid + m.left > EPS)
       .map(m => `${monthLong(T.monthIndex(m.month))}: ${fmt(m.paid + m.left)}`).join(", "));
@@ -2479,7 +2479,8 @@ function tagMonthsChart(s) {
         seg.style.height = `${(v / max) * 100}%`;
         stack.append(seg);
       }
-      col.append(stack, el("span", "tag-month-name", i % step === 0 ? T.monthShort(idx) : ""));
+      const name = T.monthShort(idx) + (months.length > 12 ? ` ’${String(T.yearOf(idx)).slice(2)}` : "");   // uzun planda yıl da
+      col.append(stack, el("span", "tag-month-name", i % step === 0 ? name : ""));
       chart.append(col);
     });
     sec.append(chart);

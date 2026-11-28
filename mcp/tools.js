@@ -1542,7 +1542,11 @@ export const TOOLS = [
         return { count: tags.length, tags, currency: home };
       }
       const s = I.tagSummary(state, args.tag, ctx.today, rates);
-      if (!s) fail(`No purchase has the tag "${Tb.tagName(args.tag)}". Call tag_summary without tag to list the tags.`);
+      // Etiketli harcama kalmadıysa boş rapor (iPhone'da açık rapor kapanır; asistan purchases 0'dan anlar)
+      if (!s) {
+        return { tag: Tb.tagName(args.tag), purchases: 0, total: 0, paid: 0, left: 0, lastPayment: null, firstPurchase: null, lastPurchase: null,
+          byCurrency: [], byCategory: [], byPerson: [], byMonth: [], list: [], currency: home };
+      }
       const split = rows => rows.map(r => ({ id: r.id, name: r.name, amount: r.value, share: Math.round(r.share * 1000) / 1000 }));
       return {
         tag: s.name, purchases: s.count, total: s.total, paid: s.paid, left: s.left, lastPayment: s.lastPayment,

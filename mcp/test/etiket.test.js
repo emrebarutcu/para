@@ -119,7 +119,7 @@ test("asistan: tag_summary (etiketsiz liste), list_purchases tag / from / to, ad
   assert.equal(sum.tag, "Maldivler");
   assert.equal(sum.list.find(p => p.id === "t").card, "Nakit");
   assert.equal(sum.list.length, 4);
-  assert.match((await run(ctx, "tag_summary", { tag: "Bodrum" })).error, /No purchase has the tag/);
+  assert.deepEqual([(await run(ctx, "tag_summary", { tag: "Bodrum" })).purchases, (await run(ctx, "tag_summary", { tag: "Bodrum" })).list], [0, []]);
 
   const list = await run(ctx, "list_purchases", { status: "all", tag: "BALAYI" });
   assert.deepEqual(list.purchases.map(p => p.id), ["o"]);

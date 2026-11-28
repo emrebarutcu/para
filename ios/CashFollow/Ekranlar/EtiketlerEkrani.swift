@@ -121,6 +121,7 @@ struct EtiketRaporuEkrani: View {
                 }
                 HataMetni(text: hata)
             }
+            .task(id: r.purchases) { if r.purchases == 0 { dismiss() } }   // son harcaması silinen ya da başka cihazda silinen etiket
             .sheet(isPresented: $toplu) { EtiketTopluEkle(etiket: r.tag, ilk: r.firstPurchase, son: r.lastPurchase) }
         }
         .navigationTitle("#" + ad)
@@ -322,7 +323,9 @@ struct EtiketAylari: View {
                     AxisMarks(values: etiketler) { v in
                         AxisValueLabel {
                             if let ym = v.as(String.self), let d = Bicim.date(ym + "-01") {
-                                Text(d.formatted(Bicim.tarih.month(.abbreviated))).foregroundStyle(Tema.metin3)
+                                // Uzun planda yıl da (12 aydan uzunsa "Haz ’27")
+                                Text(d.formatted(Bicim.tarih.month(.abbreviated)) + (r.byMonth.count > 12 ? " ’" + String(ym.prefix(4).suffix(2)) : ""))
+                                    .foregroundStyle(Tema.metin3)
                             }
                         }
                     }

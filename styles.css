@@ -2026,3 +2026,5 @@ a.hero-eq { display: block; width: fit-content; }
 .tag-stack span:first-child { border-radius: 4px 0 0 4px; }
 .tag-stack span:last-child { border-radius: 0 4px 4px 0; }
 .tag-stack span:only-child { border-radius: 4px; }
+.tag-months.dense { gap: 1px; }
+.tag-months.dense .tag-month-bar span { border-radius: 1px; }
