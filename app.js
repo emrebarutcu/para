@@ -2452,6 +2452,67 @@ function tagLink(name) {
   return b;
 }
 
+// Ay ay ödemeler: her ay bir sütun, ödenen (gri) altta, kalan (mavi) üstte; lejant tutarlarla. Taksit yüzünden gezinin
+// maliyeti aylara yayılır: grafik ne kadarının ödendiğini ve ne zaman biteceğini gösterir.
+function tagMonthsChart(s) {
+  const sec = el("section", "tag-sec");
+  const legend = el("div", "tag-legend");
+  const item = (cls, text) => { const x = el("span", "tag-legend-item"); x.append(el("i", `dot ${cls}`), document.createTextNode(text)); return x; };
+  legend.append(item("paid", L("Ödenen {0}", fmt(s.paid))), item("left", L("Kalan {0}", fmt(s.left))));
+  sec.append(legend);
+  const months = s.months;
+  if (months.length > 1) {
+    const max = Math.max(...months.map(m => m.paid + m.left), EPS);
+    const step = Math.ceil(months.length / 6);   // en çok ~6 ay adı
+    const chart = el("div", "tag-months");
+    chart.setAttribute("role", "img");
+    chart.setAttribute("aria-label", months.filter(m => m.paid + m.left > EPS)
+      .map(m => `${monthLong(T.monthIndex(m.month))}: ${fmt(m.paid + m.left)}`).join(", "));
+    months.forEach((m, i) => {
+      const idx = T.monthIndex(m.month);
+      const col = el("div", "tag-month");
+      col.title = `${monthLong(idx)}: ${fmt(m.paid + m.left)}`;
+      const stack = el("div", "tag-month-bar");
+      for (const [cls, v] of [["left", m.left], ["paid", m.paid]]) {
+        if (v <= EPS) continue;
+        const seg = el("span", cls);
+        seg.style.height = `${(v / max) * 100}%`;
+        stack.append(seg);
+      }
+      col.append(stack, el("span", "tag-month-name", i % step === 0 ? T.monthShort(idx) : ""));
+      chart.append(col);
+    });
+    sec.append(chart);
+  }
+  if (s.left > EPS && s.lastPayment) sec.append(el("p", "hint", L("Son ödeme: {0}", monthLong(T.parseDate(s.lastPayment).idx))));
+  return sec;
+}
+
+// Kişiye göre: tek çubukta her kişi kendi renginde (kişi rengi her grafikte aynı), altında ad ve tutar
+function tagPeopleBar(rows) {
+  const sec = el("section", "tag-sec");
+  sec.append(el("h3", "", L("Kişiye göre")));
+  const bar = el("div", "tag-stack");
+  const list = el("div", "tag-legend tag-legend-col");
+  for (const r of rows) {
+    const color = seriesVar(personById(r.id) ?? { color: 0 });
+    const seg = el("span");
+    seg.style.flexGrow = String(Math.max(r.share, 0.01));
+    seg.style.background = color;
+    seg.title = `${r.name}: ${fmt(r.value)}`;
+    bar.append(seg);
+    const x = el("span", "tag-legend-item");
+    const dot = el("i", "dot");
+    dot.style.background = color;
+    x.append(dot, el("span", "tag-legend-name", r.name), el("span", "tag-legend-amt", fmt(r.value)));
+    list.append(x);
+  }
+  bar.setAttribute("role", "img");
+  bar.setAttribute("aria-label", rows.map(r => `${r.name}: ${fmt(r.value)}`).join(", "));
+  sec.append(bar, list);
+  return sec;
+}
+
 // Dağılım: ad, tutar, oran çubuğu (Kategoriler görünümüyle aynı biçim)
 function tagSplit(title, rows) {
   const sec = el("section", "tag-sec");
@@ -2499,17 +2560,8 @@ function renderTagSheet() {
   if (locked()) {
     body.push(premiumLock(null, L("Ödenen, kalan ve dağılım Premium'da."), "tag_report"));
   } else {
-    const pay = el("section", "tag-sec");
-    const bar = el("div", "bar tag-progress");
-    const fill = el("span");
-    fill.style.width = `${s.total > EPS ? (s.paid / s.total) * 100 : 0}%`;
-    bar.append(fill);
-    const split = el("div", "tag-split");
-    split.append(el("span", "", L("Ödenen {0}", fmt(s.paid))), el("span", "", L("Kalan {0}", fmt(s.left))));
-    pay.append(bar, split);
-    if (s.left > EPS && s.lastPayment) pay.append(el("p", "hint", L("Son ödeme: {0}", monthLong(T.parseDate(s.lastPayment).idx))));
-    body.push(pay, tagSplit(L("Kategoriye göre"), s.categories));
-    if (s.people.length > 1) body.push(tagSplit(L("Kişiye göre"), s.people));
+    body.push(tagMonthsChart(s), tagSplit(L("Kategoriye göre"), s.categories));
+    if (s.people.length > 1) body.push(tagPeopleBar(s.people));
   }
 
   // Etiketin harcamaları (herkese açık); dokununca harcama formu

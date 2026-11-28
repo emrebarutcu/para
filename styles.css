@@ -2002,3 +2002,27 @@ a.hero-eq { display: block; width: fit-content; }
 .tag-panel-box input[type="text"], .tag-panel-box input[type="date"] { background: var(--surface); }
 .tag-panel-box .tag-pick { background: var(--surface); }
 .tag-menu button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Etiket raporunun grafikleri: ay ay ödemeler (ödenen gri, kalan mavi) ve kişiye göre tek çubuk (kişi renkleri) */
+.tag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tag-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.tag-legend .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.tag-legend .dot.paid, .tag-month-bar .paid { background: var(--line-2); }
+.tag-legend .dot.left, .tag-month-bar .left { background: var(--s1); }
+.tag-legend-col { flex-direction: column; gap: 6px; margin-top: 10px; }
+.tag-legend-col .tag-legend-item { display: flex; }
+.tag-legend-name { flex: 1; }
+.tag-legend-amt { font-weight: 600; }
+.tag-months { display: flex; align-items: stretch; gap: 4px; height: 120px; margin-top: 12px; }
+.tag-month { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; cursor: default; }
+.tag-month-bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; }
+.tag-month-bar span { display: block; width: 100%; max-width: 28px; margin: 0 auto; border-radius: 2px; }
+.tag-month-bar span:first-child { border-radius: 4px 4px 2px 2px; }
+.tag-month:hover .tag-month-bar span { filter: brightness(.92); }
+.tag-month-name { height: 14px; font-size: 11px; line-height: 14px; color: var(--text-3); text-align: center; white-space: nowrap; overflow: visible; }
+.tag-months + .hint { margin-top: 8px; }
+.tag-stack { display: flex; gap: 2px; height: 12px; }
+.tag-stack span { display: block; min-width: 4px; }
+.tag-stack span:first-child { border-radius: 4px 0 0 4px; }
+.tag-stack span:last-child { border-radius: 0 4px 4px 0; }
+.tag-stack span:only-child { border-radius: 4px; }

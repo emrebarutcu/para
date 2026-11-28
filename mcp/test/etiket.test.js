@@ -58,6 +58,11 @@ test("tagSummary: toplam (bütün taksitler), ödenen / kalan, dağılımlar, pa
   assert.deepEqual(s.categories.map(c => c.id), ["seyahat", "yeme"]);
   assert.deepEqual(s.people.map(p => [p.id, p.value]), [["ben", 62400 + 26880 + 9870], ["es", 78000]]);
   assert.equal(s.purchases.find(p => p.id === "t").cardId, null);     // nakit
+  // Ay ay ödemeler: ilk ödemeden sonuncuya, ödenen + kalan = toplam
+  assert.equal(s.months[0].month, "2026-10");
+  assert.equal(s.months.at(-1).month, "2027-03");
+  assert.equal(Math.round(s.months.reduce((t, m) => t + m.paid + m.left, 0)), s.total);
+  assert.ok(s.months.find(m => m.month === "2026-10").paid > 0 && s.months.find(m => m.month === "2027-01").left > 0);
   assert.equal(s.purchases[0].id, "y");                             // yeniden eskiye
   assert.equal(s.missing, 0);
   // Kur yoksa dövizli harcama sayılmaz, missing'de

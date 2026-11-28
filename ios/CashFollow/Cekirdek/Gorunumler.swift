@@ -195,6 +195,7 @@ struct EtiketListesi: Decodable {
 struct EtiketRaporu: Decodable {
     struct Pay: Decodable, Hashable { let id: String?; let name: String; let amount: Double; let share: Double }
     struct Birim: Decodable, Hashable { let asset: String; let amount: Double }
+    struct Ay: Decodable, Hashable { let month: String; let paid: Double; let left: Double }   // ay ay ödemeler
     struct Kalem: Decodable, Identifiable, Hashable {
         let id: String
         let description: String
@@ -218,6 +219,7 @@ struct EtiketRaporu: Decodable {
     let byCurrency: [Birim]
     let byCategory: [Pay]
     let byPerson: [Pay]
+    let byMonth: [Ay]
     let list: [Kalem]
     let missingRates: Int?
 }

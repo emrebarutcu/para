@@ -1526,7 +1526,7 @@ export const TOOLS = [
   {
     name: "tag_summary",
     title: "Tags (Etiketler)",
-    description: "What a tag (e.g. a trip) cost in total: every installment of its purchases (future ones included; a recurring purchase's occurrences up to today), how much is paid and left and the last payment date, the purchase dates, amounts per currency (foreign currency at today's rate), the split by category and person, and its purchases. Without tag: every tag with its number of purchases, total and dates, most recently used first.",
+    description: "What a tag (e.g. a trip) cost in total: every installment of its purchases (future ones included; a recurring purchase's occurrences up to today), how much is paid and left and the last payment date, the purchase dates, amounts per currency (foreign currency at today's rate), the split by category and person, payments month by month (paid / left), and its purchases. Without tag: every tag with its number of purchases, total and dates, most recently used first.",
     inputSchema: obj({ tag: S.str("The tag (case doesn't matter). Omit to list all tags.") }),
     annotations: READ,
     async run(args, ctx) {
@@ -1547,6 +1547,7 @@ export const TOOLS = [
       return {
         tag: s.name, purchases: s.count, total: s.total, paid: s.paid, left: s.left, lastPayment: s.lastPayment,
         firstPurchase: s.first, lastPurchase: s.last, byCurrency: s.assets, byCategory: split(s.categories), byPerson: split(s.people),
+        byMonth: s.months,
         list: s.purchases.map(p => ({
           id: p.id, description: p.desc, date: p.date, asset: p.asset, amount: p.amount, value: p.value, left: p.left,
           category: p.category, person: personName(state, p.personId), card: cardById(state, p.cardId)?.name ?? "Nakit",

@@ -467,7 +467,7 @@ test("etiketler: formdan etiket, liste ve rapor; köprüde de aynı araçlar", a
   const r = await e.call("tag_summary", { tag: "MALDİVLER" });
   assert.equal(r.ok.total, 20000);
   assert.equal(r.ok.list.length, 2);
-  for (const k of ["paid", "left", "byCurrency", "byCategory", "byPerson", "list"]) assert.ok(k in r.ok, k);
+  for (const k of ["paid", "left", "byCurrency", "byCategory", "byPerson", "byMonth", "list"]) assert.ok(k in r.ok, k);
   // Etiket kaydedilen veride de (eşitleme purchases.tags yazar)
   assert.deepEqual(JSON.parse(e.saved()).installments.map(p => p.tags), [["Maldivler"], ["Maldivler", "Balayı"]]);
 });
@@ -484,7 +484,7 @@ test("etiketler: tarih aralığı, yeniden adlandırma ve silme köprüde", asyn
   const n = await e.call("rename_tag", { tag: "maldivler", new_name: "Maldivler 2026" });
   assert.equal(n.ok.tag, "Maldivler 2026");
   const r = await e.call("tag_summary", { tag: "maldivler 2026" });
-  for (const k of ["paid", "left", "byCurrency", "byCategory", "byPerson", "list"]) assert.ok(k in r.ok, k);
+  for (const k of ["paid", "left", "byCurrency", "byCategory", "byPerson", "byMonth", "list"]) assert.ok(k in r.ok, k);
   for (const k of ["person", "category", "card"]) assert.ok(k in r.ok.list[0], k);
   const d = await e.call("rename_tag", { tag: "Maldivler 2026", new_name: "" });
   assert.equal(d.ok.deleted, true);

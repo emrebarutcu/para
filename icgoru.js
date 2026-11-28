@@ -664,10 +664,22 @@
       .sort((a, b) => (b.last ?? "").localeCompare(a.last ?? "") || b.count - a.count || a.name.localeCompare(b.name, D.locale()));
   }
 
+  // Ay ay ödemeler: ilk ödeme ayından sonuncuya, arada ödemesi olmayan aylar da (grafikte boşluk)
+  function monthsOf(map) {
+    if (!map.size) return [];
+    const keys = [...map.keys()], out = [];
+    for (let i = Math.min(...keys); i <= Math.max(...keys); i++) {
+      const m = map.get(i) || { paid: 0, left: 0 };
+      out.push({ month: T.monthKey(i), paid: round(m.paid), left: round(m.left) });
+    }
+    return out;
+  }
+
   // Bir etiketin raporu; etiketli harcama yoksa null.
   // { key, name, count, total, paid (bugünden önce ödenen), left (bugün ve sonra ödenecek), lastPayment (son ödeme
   //   günü), first, last (ilk / son harcama tarihi), assets: [{ asset, amount }] (kendi biriminde), categories / people:
-  //   [{ id, name, value, share }], purchases: [{ id, desc, date, asset, amount (kendi biriminde), value, left, category,
+  //   [{ id, name, value, share }], months: [{ month: "YYYY-MM", paid, left }] (ilk ödeme ayından sonuncuya, boş aylar
+  //   dahil; ana para biriminde), purchases: [{ id, desc, date, asset, amount (kendi biriminde), value, left, category,
   //   personId, cardId }] (yeniden eskiye), missing (kuru bilinmediği için sayılmayan harcama sayısı) }
   function tagSummary(state, tag, today = T.todayKey(), rates = null) {
     home = P.homeOf(state);
@@ -675,7 +687,7 @@
     const list = key ? known(state).purchases.filter(p => hasTag(p, key)) : [];
     if (!list.length) return null;
     let name = null, total = 0, paid = 0, left = 0, missing = 0, lastPayment = null, first = null, last = null;
-    const assets = new Map(), cats = new Map(), people = new Map(), items = [];
+    const assets = new Map(), cats = new Map(), people = new Map(), byMonth = new Map(), items = [];
     const add = (m, id, v) => m.set(id, (m.get(id) || 0) + v);
     for (const p of list) {
       name = tagsOf(p).find(t => Tb().tagKey(t) === key) ?? name;
@@ -694,6 +706,12 @@
       add(assets, asset, spent);
       const v = V.toTry(spent, asset, rates, home), r = V.toTry(rest, asset, rates, home);
       if (v == null) { missing++; continue; }
+      for (const x of pays) {
+        const idx = T.parseDate(x.key).idx, a = V.toTry(x.amount, asset, rates, home) ?? 0;
+        const m = byMonth.get(idx) || { paid: 0, left: 0 };
+        if (x.key < today) m.paid += a; else m.left += a;
+        byMonth.set(idx, m);
+      }
       total += v;
       left += r;
       paid += v - r;
@@ -711,6 +729,7 @@
       assets: [...assets.entries()].map(([asset, amount]) => ({ asset, amount: round(amount) })).sort((a, b) => (a.asset === home ? -1 : b.asset === home ? 1 : a.asset.localeCompare(b.asset))),
       categories: rows(cats, id => K.category(id)?.name ?? L("Kategorisiz")),
       people: rows(people, id => state.people.find(x => x.id === id)?.name ?? ""),
+      months: monthsOf(byMonth),
       purchases: items.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "")),
       missing,
     };

@@ -1,4 +1,5 @@
 import SwiftUI
+import Charts
 
 // Etiketler (Harcamalar → Etiketler; tag_summary etiketsiz): her etiketin harcama sayısı, tarih aralığı ve toplam
 // maliyeti (taksitlerin hepsi, gelecektekiler dahil; döviz bugünkü kurla). Dokununca etiket raporu (tag_summary):
@@ -106,20 +107,9 @@ struct EtiketRaporuEkrani: View {
                     }
                 }
                 if abonelik.premium {
-                    Kart {
-                        Doluluk(used: r.paid, limit: max(r.total, 0.01), renk: Tema.metin, erisim: L("Ödenen {0}", Bicim.tl(r.paid)))
-                        HStack {
-                            Text(L("Ödenen {0}", Bicim.tl(r.paid)))
-                            Spacer(minLength: 8)
-                            Text(L("Kalan {0}", Bicim.tl(r.left)))
-                        }
-                        .font(.subheadline.weight(.semibold)).monospacedDigit()
-                        if r.left > 0.004, let s = r.lastPayment {
-                            Text(L("Son ödeme: {0}", Bicim.month(String(s.prefix(7))))).font(.footnote).foregroundStyle(Tema.metin3)
-                        }
-                    }
+                    EtiketAylari(r: r)
                     dagilim(L("Kategoriye göre"), r.byCategory)
-                    if r.byPerson.count > 1 { dagilim(L("Kişiye göre"), r.byPerson) }
+                    if r.byPerson.count > 1 { EtiketKisileri(satirlar: r.byPerson) }
                 } else {
                     PremiumKilidi(baslik: L("Etiketin raporu"), aciklama: L("Ödenen, kalan ve dağılım Premium'da."), neden: "tag_report")
                 }
@@ -297,5 +287,83 @@ struct EtiketTopluEkle: View {
             Bant.goster(Bant.Mesaj(baslik: L("{0} harcama etiketlendi", s.added.count)))
             dismiss()
         } catch { hata = error.localizedDescription }
+    }
+}
+
+// Ay ay ödemeler: her ay bir sütun, ödenen (gri) altta, kalan (mavi) üstte; lejant tutarlarla (web: tagMonthsChart)
+struct EtiketAylari: View {
+    let r: EtiketRaporu
+    private struct Parca: Identifiable { let id = UUID(); let ay: String; let durum: String; let tutar: Double }
+    private static let odenen = Tema.cizgi2, kalan = Tema.seri(0)
+
+    var body: some View {
+        let odenenAd = L("Ödenen {0}", Bicim.tl(r.paid)), kalanAd = L("Kalan {0}", Bicim.tl(r.left))
+        let parcalar = r.byMonth.flatMap { m in
+            [Parca(ay: m.month, durum: odenenAd, tutar: m.paid), Parca(ay: m.month, durum: kalanAd, tutar: m.left)]
+        }
+        let adim = max(1, Int((Double(r.byMonth.count) / 6).rounded(.up)))
+        let etiketler = r.byMonth.enumerated().compactMap { i, m in i % adim == 0 ? m.month : nil }
+        Kart {
+            HStack(spacing: 14) {
+                RenkliAd(ad: odenenAd, renk: Self.odenen)
+                RenkliAd(ad: kalanAd, renk: Self.kalan)
+            }
+            .monospacedDigit()
+            if r.byMonth.count > 1 {
+                Chart(parcalar) { p in
+                    BarMark(x: .value("Ay", p.ay), y: .value("Tutar", p.tutar), width: .ratio(0.6))
+                        .foregroundStyle(by: .value("Durum", p.durum))
+                        .cornerRadius(3)
+                }
+                .chartForegroundStyleScale(domain: [odenenAd, kalanAd], range: [Self.odenen, Self.kalan])
+                .chartLegend(.hidden)
+                .chartYAxis(.hidden)
+                .chartXAxis {
+                    AxisMarks(values: etiketler) { v in
+                        AxisValueLabel {
+                            if let ym = v.as(String.self), let d = Bicim.date(ym + "-01") {
+                                Text(d.formatted(Bicim.tarih.month(.abbreviated))).foregroundStyle(Tema.metin3)
+                            }
+                        }
+                    }
+                }
+                .frame(height: 130)
+                .accessibilityLabel(r.byMonth.filter { $0.paid + $0.left > 0.004 }.map { "\(Bicim.month($0.month)): \(Bicim.tl($0.paid + $0.left))" }.joined(separator: ", "))
+            }
+            if r.left > 0.004, let s = r.lastPayment {
+                Text(L("Son ödeme: {0}", Bicim.month(String(s.prefix(7))))).font(.footnote).foregroundStyle(Tema.metin3)
+            }
+        }
+    }
+}
+
+// Kişiye göre: tek çubukta her kişi kendi renginde (kişi rengi her grafikte aynı), altında ad ve tutar
+struct EtiketKisileri: View {
+    @EnvironmentObject private var model: Model
+    let satirlar: [EtiketRaporu.Pay]
+
+    var body: some View {
+        Kart {
+            KartBasligi(L("Kişiye göre"))
+            GeometryReader { g in
+                HStack(spacing: 2) {
+                    ForEach(satirlar, id: \.self) { k in
+                        Rectangle().fill(model.kisiRengi(k.id ?? ""))
+                            .frame(width: max(4, (g.size.width - CGFloat(satirlar.count - 1) * 2) * min(max(k.share, 0), 1)))
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+            }
+            .frame(height: 12)
+            .accessibilityElement()
+            .accessibilityLabel(satirlar.map { "\($0.name): \(Bicim.tl($0.amount))" }.joined(separator: ", "))
+            ForEach(satirlar, id: \.self) { k in
+                HStack {
+                    RenkliAd(ad: k.name, renk: model.kisiRengi(k.id ?? ""))
+                    Spacer()
+                    Text(Bicim.tl(k.amount)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                }
+            }
+        }
     }
 }
