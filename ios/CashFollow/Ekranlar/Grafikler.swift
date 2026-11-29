@@ -475,13 +475,17 @@ struct IcgoruSatiri: View {
     let i: Icgoruler.Icgoru
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        // Satır kartın tüm genişliğini kaplar, metin sola yaslanır: kısa satırlar ortaya kaymaz, simgeler alt alta durur
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: simge).font(.system(size: 17)).foregroundStyle(renk).frame(width: 22)
             VStack(alignment: .leading, spacing: 3) {
                 Text(i.title).font(.subheadline.weight(.semibold)).foregroundStyle(Tema.metin)
                 Text(i.text).font(.subheadline).foregroundStyle(Tema.metin2)
             }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var renk: Color {
