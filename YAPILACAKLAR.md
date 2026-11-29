@@ -2,6 +2,12 @@
 
 Kullanıcıyla konuşulup sıraya alınanlar. Kullanıcıyı tutmaya yönelik yol haritası `TUTUNDURMA.md`'de.
 
+## Etiketler
+
+Yapıldı (1.4.0, sade sürüm): harcamaya birden fazla etiket ve etiketin raporu (gezi kaça mal oldu). Kararlar
+`ETIKETLER.md`'de. Etiket bütçesi ve gezi modu denendi, sadelik için çıkarıldı: bütçe aşağıdaki "Bütçe ayırma" ile tek
+tasarımda gelecek (tek seferlik bütçe bir etikete bağlanabilir).
+
 ## Bütçe ayırma
 
 Belirli şeylere para ayırma:

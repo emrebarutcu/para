@@ -9,6 +9,7 @@ const YZ = window.YZ;
 const B = window.Borc;
 const N = window.Nakit;   // Nakit grafiği ve Varlığın seyri (nakit.js)
 const P = window.Para;    // ülkeler ve para birimleri (para.js)
+const Tb = window.Tablo;  // etiketlerin adı ve kimliği (tablo.js tags, tagKey)
 // Görünen metinler Türkçe yazılır, L(metin) ile gösterilir: tarayıcı Türkçe değilse dilinin sözlüğünden (dil/<kod>.json, dil.js;
 // sözlük index.html'de app.js'ten önce dil-sayfa.js yükler, üst düzeydeki sabitler de çevrilir). Değişken yerleri {0}, {1}…
 const D = window.Dil;
@@ -68,7 +69,7 @@ let chartBy = readPref(PREF.chartBy) === "card" ? "card" : "person";
 let flowMode = readPref(PREF.flowMode) === "table" ? "table" : "list";
 let personFilter = "all";
 let showDone = false;
-let purchaseMode = "list";    // Harcamalar: list | categories (ayın harcamaları kategoriye göre)
+let purchaseMode = "list";    // Harcamalar: list | categories (ayın harcamaları kategoriye göre) | tags (etiketler)
 let purchaseSort = PURCHASE_SORTS.includes(readPref(PREF.purchaseSort)) ? readPref(PREF.purchaseSort) : "next";
 let openEventKey = null;      // akışta açılan ödeme
 let focusIdx = null;          // akışta vurgulanan ay (grafikten gelince)
@@ -189,6 +190,9 @@ window.onAuthLogout = function () {
 const TASTE_MONTHS = 3;
 const freeTaste = () => window.Analitik?.flag("free_taste") !== "off";
 const FREE_CARDS = 2, FREE_PEOPLE = 2;   // ücretsiz sürüm: 2 kart, 2 kişi (sen ve eşin gibi biri)
+// Etiketler: ücretsiz sürümde 2 farklı etiket (var olanlar harcamalara eklenebilir, yenisi kilitli; iPhone:
+// Abonelik.ucretsizEtiket) ve etiketin toplamı; raporun ayrıntısı (ödenen / kalan, dağılımlar) Premium
+const FREE_TAGS = 2;
 const PREMIUM_TTL = 60_000;        // öne gelince en sık bu aralıkla yeniden sorulur
 let premium = null;                // true / false / null (bilinmiyor)
 let premiumUser = undefined;       // durumu tutulan kullanıcı (girişsizse null)
@@ -551,6 +555,13 @@ const els = {
   authBtn: $("authBtn"), exportBtn: $("exportBtn"), importInput: $("importInput"),
   toast: $("toast"),
 };
+// Etiketler: harcama formundaki alan, Harcamalar'daki liste ve rapor penceresi
+Object.assign(els, {
+  tagMenuBtn: $("tagMenuBtn"), tagMenu: $("tagMenu"), tagDelete: $("tagDelete"),
+  tagRow: $("tagRow"), tagVal: $("tagVal"), tagChips: $("tagChips"), tagInput: $("tagInput"), tagSuggest: $("tagSuggest"), tagLock: $("tagLock"),
+  tagPanel: $("tagPanel"), tagList: $("tagList"), tagEmpty: $("tagEmpty"),
+  tagSheet: $("tagSheet"), tagTitle: $("tagTitle"), tagBody: $("tagBody"),
+});
 
 // ---------- Render ----------
 // Kart ve nakit ödemeleri aylara göre (taksit.js buildCashflow). Hesaba katılmayan kartın (borc.js) ekstreleri ödeme
@@ -583,6 +594,7 @@ function render() {
   if (view === "harcamalar") renderPurchases();
   if (view === "kartlar") { renderCards(); renderPeopleSummary(); renderDebts(); loadRates(); }
   if (view === "varliklar") { renderAssets(); loadRates(); }
+  if (els.tagSheet.open) renderTagSheet();   // etiket raporu açıkken veri (eşitleme, kur) değişti
 
   // + düğmesi bulunulan görünümün işini açar: Varlıklar'da hareket, Kartlar'da borç / alacak (kart "Kart ekle" ile), diğerlerinde harcama
   const adding = view === "varliklar" ? "entry" : view === "kartlar" ? (debtSide === "debt" ? "debt" : "receivable") : "purchase";
@@ -2236,13 +2248,15 @@ function renderPurchases() {
     b.classList.toggle("active", b.dataset.mode === purchaseMode);
     b.setAttribute("aria-pressed", String(b.dataset.mode === purchaseMode));
   }
-  const cats = purchaseMode === "categories";
+  const cats = purchaseMode === "categories", tagged = purchaseMode === "tags";
   els.catPanel.hidden = !cats;
-  els.personFilter.hidden = els.purchaseWrap.hidden = cats;
-  if (cats) {
+  els.tagPanel.hidden = !tagged;
+  els.personFilter.hidden = els.purchaseWrap.hidden = cats || tagged;
+  if (cats || tagged) {
     els.inboxWrap.hidden = els.purchaseTools.hidden = true;
     els.purchaseWrap.replaceChildren();
-    renderCategories(T.monthIndex(currentMonth));
+    if (cats) renderCategories(T.monthIndex(currentMonth));
+    else renderTagList();
     return;
   }
 
@@ -2334,6 +2348,7 @@ function purchaseRow({ p, pays, plan, left, paid, next }, today) {
   else if (plan > 1 || !rule) meta.append(el("span", "", plan > 1 ? L("{0} taksit", plan) : L("Peşin")));
   if (rule) meta.append(el("span", "", R.label(p) + (rule.n ? " · " + L("{0} kez", rule.n) : "")));
   if (K.valid(p.category)) meta.append(el("span", "cat-tag" + (p.categoryBy === "user" ? "" : " ai"), K.category(p.category).name));
+  for (const t of Tb.tags(p.tags) || []) meta.append(tagLink(t));
   main.append(meta);
   if (rule?.n) {
     const done = R.countUntil(p, today);
@@ -2378,6 +2393,344 @@ function purchaseRow({ p, pays, plan, left, paid, next }, today) {
   row.addEventListener("click", () => openPurchaseSheet(p));
   row.addEventListener("keydown", e => { if (e.key === "Enter") openPurchaseSheet(p); });
   return row;
+}
+
+// ---------- Etiketler (Harcamalar → Etiketler; icgoru.js tagList, tagSummary) ----------
+// Her etiket: harcama sayısı, tarih aralığı ve toplam maliyeti (taksitlerin hepsi; döviz bugünkü kurla). Dokununca
+// rapor: toplam ve harcamalar herkese açık, ödenen / kalan ve dağılımlar Premium (tag_report kilidi). Raporda üç iş,
+// hepsi ücretsiz: eski harcamaları etiketle (tarih aralığından), yeniden adlandır / birleştir, etiketi sil.
+let tagOpen = null;   // raporu açık etiket
+let tagTool = null;   // raporda açık iş: "bulk" | "rename"
+let tagRange = null;  // eski harcamaları etiketlerken { from, to, picked: Set(id) } (hiçbiri işaretli gelmez)
+
+function tagDates(first, last) {
+  if (!first) return "";
+  if (first === last) return fmtDay(first);
+  return T.yearOf(T.parseDate(first).idx) === T.yearOf(T.parseDate(last).idx) ? `${fmtDayShort(first)} – ${fmtDay(last)}` : `${fmtDay(first)} – ${fmtDay(last)}`;
+}
+
+function renderTagList() {
+  const list = I.tagList(state, T.todayKey(), curRates());
+  if (list.some(t => t.missing)) loadRates();
+  els.tagEmpty.hidden = list.length > 0;
+  els.tagList.hidden = !list.length;
+  els.tagList.replaceChildren(...list.map(t => {
+    const row = el("div", "purchase tag-row");
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+    const main = el("div", "p-main");
+    main.append(el("div", "p-title", "#" + t.name));
+    const meta = el("div", "p-meta");
+    meta.append(el("span", "", L("{0} harcama", t.count)));
+    if (t.first) meta.append(el("span", "", tagDates(t.first, t.last)));
+    main.append(meta);
+    const side = el("div", "p-side");
+    side.append(el("span", "amount", fmt(t.total)));
+    row.append(markOf(icon("tag")), main, side);
+    const open = () => openTagSheet(t.name);
+    row.addEventListener("click", open);
+    row.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
+    return row;
+  }));
+}
+
+function openTagSheet(name) {
+  tagOpen = name;
+  tagTool = null;
+  tagRange = null;
+  renderTagSheet();
+  openSheet(els.tagSheet);
+  window.Analitik?.event("tag_report_viewed", { locked: locked() });
+}
+
+// Harcama satırındaki #etiket: dokununca raporu açar (satırın kendisi harcamayı açar)
+function tagLink(name) {
+  const b = el("button", "tag-tag", "#" + name);
+  b.type = "button";
+  b.addEventListener("click", e => { e.stopPropagation(); openTagSheet(name); });
+  b.addEventListener("keydown", e => e.stopPropagation());
+  return b;
+}
+
+// Ay ay ödemeler: her ay bir sütun, ödenen (gri) altta, kalan (mavi) üstte; lejant tutarlarla. Taksit yüzünden gezinin
+// maliyeti aylara yayılır: grafik ne kadarının ödendiğini ve ne zaman biteceğini gösterir.
+function tagMonthsChart(s) {
+  const sec = el("section", "tag-sec");
+  const legend = el("div", "tag-legend");
+  const item = (cls, text) => { const x = el("span", "tag-legend-item"); x.append(el("i", `dot ${cls}`), document.createTextNode(text)); return x; };
+  legend.append(item("paid", L("Ödenen {0}", fmt(s.paid))), item("left", L("Kalan {0}", fmt(s.left))));
+  sec.append(legend);
+  const months = s.months;
+  if (months.length > 1) {
+    const max = Math.max(...months.map(m => m.paid + m.left), EPS);
+    const step = Math.ceil(months.length / 6);   // en çok ~6 ay adı
+    const chart = el("div", "tag-months" + (months.length > 18 ? " dense" : ""));   // uzun planda (ör. 36 taksit) ince sütunlar
+    chart.setAttribute("role", "img");
+    chart.setAttribute("aria-label", months.filter(m => m.paid + m.left > EPS)
+      .map(m => `${monthLong(T.monthIndex(m.month))}: ${fmt(m.paid + m.left)}`).join(", "));
+    months.forEach((m, i) => {
+      const idx = T.monthIndex(m.month);
+      const col = el("div", "tag-month");
+      col.title = `${monthLong(idx)}: ${fmt(m.paid + m.left)}`;
+      const stack = el("div", "tag-month-bar");
+      for (const [cls, v] of [["left", m.left], ["paid", m.paid]]) {
+        if (v <= EPS) continue;
+        const seg = el("span", cls);
+        seg.style.height = `${(v / max) * 100}%`;
+        stack.append(seg);
+      }
+      const name = T.monthShort(idx) + (months.length > 12 ? ` ’${String(T.yearOf(idx)).slice(2)}` : "");   // uzun planda yıl da
+      col.append(stack, el("span", "tag-month-name", i % step === 0 ? name : ""));
+      chart.append(col);
+    });
+    sec.append(chart);
+  }
+  if (s.left > EPS && s.lastPayment) sec.append(el("p", "hint", L("Son ödeme: {0}", monthLong(T.parseDate(s.lastPayment).idx))));
+  return sec;
+}
+
+// Kişiye göre: tek çubukta her kişi kendi renginde (kişi rengi her grafikte aynı), altında ad ve tutar
+function tagPeopleBar(rows) {
+  const sec = el("section", "tag-sec");
+  sec.append(el("h3", "", L("Kişiye göre")));
+  const bar = el("div", "tag-stack");
+  const list = el("div", "tag-legend tag-legend-col");
+  for (const r of rows) {
+    const color = seriesVar(personById(r.id) ?? { color: 0 });
+    const seg = el("span");
+    seg.style.flexGrow = String(Math.max(r.share, 0.01));
+    seg.style.background = color;
+    seg.title = `${r.name}: ${fmt(r.value)}`;
+    bar.append(seg);
+    const x = el("span", "tag-legend-item");
+    const dot = el("i", "dot");
+    dot.style.background = color;
+    x.append(dot, el("span", "tag-legend-name", r.name), el("span", "tag-legend-amt", fmt(r.value)));
+    list.append(x);
+  }
+  bar.setAttribute("role", "img");
+  bar.setAttribute("aria-label", rows.map(r => `${r.name}: ${fmt(r.value)}`).join(", "));
+  sec.append(bar, list);
+  return sec;
+}
+
+// Dağılım: ad, tutar, oran çubuğu (Kategoriler görünümüyle aynı biçim)
+function tagSplit(title, rows) {
+  const sec = el("section", "tag-sec");
+  sec.append(el("h3", "", title));
+  const ul = el("ul", "cat-list");
+  const max = rows[0]?.value || 1;
+  for (const r of rows) {
+    const li = el("li", "cat-row");
+    const head = el("div", "cat-head");
+    head.append(el("span", "cat-name", r.name), el("span", "cat-amt", fmt(r.value)));
+    const bar = el("div", "cat-bar");
+    const fill = el("span");
+    fill.style.width = `${(r.value / max) * 100}%`;
+    bar.append(fill);
+    li.append(head, bar);
+    ul.append(li);
+  }
+  sec.append(ul);
+  return sec;
+}
+
+function renderTagSheet() {
+  const today = T.todayKey();
+  const s = tagOpen ? I.tagSummary(state, tagOpen, today, curRates()) : null;
+  if (!s) { if (els.tagSheet.open) els.tagSheet.close(); return; }
+  tagOpen = s.name;
+  if (s.missing) loadRates();
+  els.tagTitle.textContent = "#" + s.name;
+  const body = [];
+
+  // Toplam maliyet: herkese açık (sorunun cevabı)
+  const hero = el("section", "tag-hero");
+  hero.append(el("div", "hero-label", L("Toplam maliyet")), el("div", "hero-amount", fmt(s.total)));
+  const meta = [L("{0} harcama", s.count)];
+  if (s.first) meta.push(tagDates(s.first, s.last));
+  hero.append(el("p", "hint", meta.join(" · ")));
+  if (s.assets.some(a => a.asset !== HOME)) {
+    hero.append(el("p", "hint", s.assets.map(a => money(a.amount, a.asset)).join(" + ")));
+  }
+  if (s.missing) hero.append(el("p", "hint", L("Kuru alınamayan {0} harcama toplama girmedi.", s.missing)));
+  body.push(hero);
+  const tool = tagTools();
+  if (tool) body.push(tool);
+
+  if (locked()) {
+    body.push(premiumLock(null, L("Ödenen, kalan ve dağılım Premium'da."), "tag_report"));
+  } else {
+    body.push(tagMonthsChart(s), tagSplit(L("Kategoriye göre"), s.categories));
+    if (s.people.length > 1) body.push(tagPeopleBar(s.people));
+  }
+
+  // Etiketin harcamaları (herkese açık); dokununca harcama formu
+  const sec = el("section", "tag-sec");
+  sec.append(el("h3", "", L("Harcamalar")));
+  const panel = el("div", "panel list-panel");
+  for (const x of s.purchases) {
+    const p = state.installments.find(q => q.id === x.id);
+    if (!p) continue;
+    const row = el("div", "purchase");
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+    const main = el("div", "p-main");
+    main.append(el("div", "p-title", p.desc));
+    const m = el("div", "p-meta");
+    const card = el("span", "card-tag");
+    card.append(cardMark(p.cardId), document.createTextNode(cardName(p.cardId)));
+    m.append(card);
+    if (x.date) m.append(el("span", "", fmtDay(x.date)));
+    main.append(m);
+    const side = el("div", "p-side");
+    side.append(el("span", "amount", money(x.amount, x.asset)));
+    if (x.left > EPS) side.append(el("span", "sub", L("kalan {0}", fmt(x.left))));
+    row.append(purchaseMark(p), main, side);
+    const open = () => { els.tagSheet.close(); openPurchaseSheet(p); };
+    row.addEventListener("click", open);
+    row.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
+    panel.append(row);
+  }
+  sec.append(panel);
+  body.push(sec);
+  els.tagBody.replaceChildren(...body);
+}
+
+// Raporun üç işi başlıktaki ⋯ menüsünde (iPhone'daki gibi; hepsi ücretsiz): eski harcamaları etiketle ve yeniden
+// adlandır raporun tepesinde küçük bir panel açar, Etiketi sil iki dokunuşla (confirmTap) siler
+function tagTools() {
+  if (tagTool === "bulk") return tagBulkBox(I.tagSummary(state, tagOpen, T.todayKey(), curRates()));
+  if (tagTool === "rename") return tagRenameBox(I.tagSummary(state, tagOpen, T.todayKey(), curRates()));
+  return null;
+}
+
+function toggleTagMenu(open = els.tagMenu.hidden) {
+  els.tagMenu.hidden = !open;
+  els.tagMenuBtn.setAttribute("aria-expanded", String(open));
+  if (open) els.tagMenu.querySelector("button")?.focus();
+}
+els.tagMenuBtn.addEventListener("click", e => { e.stopPropagation(); toggleTagMenu(); });
+els.tagMenu.addEventListener("click", e => {
+  const b = e.target.closest("[data-tag-tool]");
+  if (!b) return;
+  toggleTagMenu(false);
+  const s = I.tagSummary(state, tagOpen, T.todayKey(), curRates());
+  tagTool = b.dataset.tagTool;
+  if (tagTool === "bulk") tagRange = { from: s?.first ?? T.addDays(T.todayKey(), -7), to: s?.last ?? T.todayKey(), picked: new Set() };
+  renderTagSheet();
+});
+document.addEventListener("click", e => { if (!els.tagMenu.hidden && !e.target.closest(".tag-menu-wrap")) toggleTagMenu(false); });
+els.tagMenu.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); toggleTagMenu(false); els.tagMenuBtn.focus(); } });
+els.tagSheet.addEventListener("close", () => toggleTagMenu(false));
+confirmTap(els.tagDelete, () => {
+  const name = tagOpen;
+  state.installments = Tb.renameTag(state.installments, name, "").installments;
+  saveState();
+  els.tagSheet.close();
+  toast(L("#{0} silindi", name));
+  render();
+});
+
+// Açık panelin başlığı ve kapatma düğmesi
+function tagPanel(title, className) {
+  const box = el("div", `tag-panel-box field ${className}`);
+  const head = el("div", "tag-panel-head");
+  const close = el("button", "icon-btn sm");
+  close.type = "button";
+  close.setAttribute("aria-label", L("Vazgeç"));
+  close.append(icon("x"));
+  close.addEventListener("click", () => { tagTool = null; renderTagSheet(); });
+  head.append(el("strong", "", title), close);
+  box.append(head);
+  return box;
+}
+
+function tagDateInput(value, label) {
+  const i = el("input");
+  i.type = "date";
+  i.value = value ?? "";
+  i.setAttribute("aria-label", label);
+  return i;
+}
+
+// Eski harcamaları etiketle: seçilen günlerdeki, etiketi olmayan tarihli harcamalar listelenir; hiçbiri işaretli
+// gelmez (alakasız harcama yanlışlıkla etiket almasın), kullanıcı istediklerini işaretler
+function tagBulkBox(s) {
+  const box = tagPanel(L("Eski harcamaları etiketle"), "tag-bulk");
+  const key = Tb.tagKey(s.name);
+  const from = tagDateInput(tagRange.from, L("Başlangıç")), to = tagDateInput(tagRange.to, L("Bitiş"));
+  const update = () => { tagRange.from = from.value; tagRange.to = to.value; renderTagSheet(); };
+  from.addEventListener("change", update);
+  to.addEventListener("change", update);
+  const dates = el("div", "tag-dates");
+  dates.append(from, el("span", "", "–"), to);
+  box.append(dates);
+  const ok = T.parseDate(tagRange.from) && T.parseDate(tagRange.to) && tagRange.from <= tagRange.to;
+  const items = ok ? knownPurchases().filter(p => p.date && p.date >= tagRange.from && p.date <= tagRange.to
+    && !(Tb.tags(p.tags) || []).some(t => Tb.tagKey(t) === key)).sort((a, b) => a.date.localeCompare(b.date)) : [];
+  if (!items.length) {
+    box.append(el("p", "empty", ok ? L("Bu günlerde etiketlenecek harcama yok.") : L("Geçerli bir tarih aralığı seç.")));
+    return box;
+  }
+  const add = el("button", "btn btn-primary sm");
+  add.type = "button";
+  const label = () => {
+    add.textContent = tagRange.picked.size ? L("{0} harcamayı etiketle", tagRange.picked.size) : L("Etiketle");
+    add.disabled = !tagRange.picked.size;
+  };
+  const list = el("div", "tag-pick");
+  for (const p of items) {
+    const row = el("label", "tag-pick-row");
+    const cb = el("input");
+    cb.type = "checkbox";
+    cb.checked = tagRange.picked.has(p.id);
+    cb.addEventListener("change", () => { if (cb.checked) tagRange.picked.add(p.id); else tagRange.picked.delete(p.id); label(); });
+    row.append(cb, el("span", "tag-pick-name", p.desc), el("span", "tag-pick-meta", `${fmtDayShort(p.date)} · ${money(T.originalTotal(p), T.assetOf(p, HOME))}`));
+    list.append(row);
+  }
+  label();
+  add.addEventListener("click", () => {
+    const r = Tb.tagPurchases(state.installments, s.name, [...tagRange.picked]);
+    state.installments = r.installments;
+    saveState();
+    tagTool = null;
+    toast(L("{0} harcama etiketlendi", r.added.length));
+    window.Analitik?.event("tag_added", { count: r.added.length, source: "bulk" });
+    render();
+  });
+  box.append(list, add);
+  return box;
+}
+
+// Yeniden adlandırma; yeni ad başka bir etiketse birleşir
+function tagRenameBox(s) {
+  const box = tagPanel(L("Yeniden adlandır"), "tag-rename");
+  const input = el("input");
+  input.type = "text";
+  input.value = s.name;
+  input.maxLength = Tb.TAG_LEN;
+  input.autocomplete = "off";
+  input.setAttribute("aria-label", L("Yeni ad"));
+  const form = el("form", "tag-form");
+  form.noValidate = true;
+  const save = el("button", "btn btn-primary sm", L("Kaydet"));
+  save.type = "submit";
+  form.append(input, save);
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    if (!Tb.tagName(input.value)) { input.classList.add("invalid"); return; }
+    const r = Tb.renameTag(state.installments, s.name, input.value);
+    state.installments = r.installments;
+    saveState();
+    tagOpen = r.name;
+    tagTool = null;
+    toast(r.merged ? L("#{0} etiketine birleştirildi", r.name) : L("Kaydedildi"));
+    render();
+  });
+  box.append(form);
+  setTimeout(() => input.focus(), 0);
+  return box;
 }
 
 // ---------- Kartlar ----------
@@ -3112,6 +3465,7 @@ function spendRow(p, r, today) {
   if (rule) meta.append(el("span", "", R.label(p) + (rule.n ? " · " + L("{0} kez", rule.n) : "")));
   else if (T.planLength(p) > 1) meta.append(el("span", "", L("{0} taksit", T.planLength(p))));
   if (K.valid(p.category)) meta.append(el("span", "cat-tag" + (p.categoryBy === "user" ? "" : " ai"), K.category(p.category).name));
+  for (const t of Tb.tags(p.tags) || []) meta.append(tagLink(t));
   main.append(meta);
 
   const side = el("div", "p-side");
@@ -3871,7 +4225,7 @@ function openPurchaseSheet(p, draft) {
   els.personChips.replaceChildren(...state.people.map(x =>
     radioChip("person", x.id, x.name, x.id === personId, dot(seriesVar(x)))));
   els.personField.hidden = state.people.length < 2;
-  for (const d of [els.dateRow, els.repeatRow, els.categoryRow, els.personField, els.assetRow]) d.open = false;
+  for (const d of [els.dateRow, els.repeatRow, els.categoryRow, els.tagRow, els.personField, els.assetRow]) d.open = false;
 
   const code = T.assetOf(src, HOME);
   els.purchaseAssetChips.replaceChildren(...V.assetsFor(HOME).map(a => radioChip("asset", a.code, L(a.name), a.code === code)));
@@ -3889,6 +4243,11 @@ function openPurchaseSheet(p, draft) {
   categoryFor = categorySource === "ai" ? src.desc : null;
   els.categoryChips.replaceChildren(...K.CATEGORIES.map(c => radioChip("category", c.id, c.name, c.id === src?.category)));
   setCategoryHint(categorySource === "ai" ? L("öneri") : "");
+  formTags = Tb.tags(src?.tags) || [];
+  els.tagInput.value = "";
+  els.tagLock.hidden = true;
+  renderFormTags();
+  els.tagRow.open = formTags.length > 0;   // etiketi olan harcamada etiketler görünür
   renderPurchaseStatus(p);
   syncChecked(f);
   updatePurchasePreview();
@@ -4006,6 +4365,86 @@ function renderCountTiles(f = els.purchaseForm.elements, grid = els.countChips, 
     tile.querySelector(".per").textContent = value == null ? "" : short(value);
   }
 }
+
+// ---------- Etiketler (harcama formu) ----------
+// Serbest adlı etiketler (tablo.js tags): yazıp Enter / virgülle ya da önceki etiketlere dokunarak eklenir, çipe
+// dokununca çıkar. Hesapta aynı etiket başka yazılışla varsa o yazılış kullanılır ("maldivler" → "Maldivler").
+// Ücretsiz sürümde en fazla FREE_TAGS farklı etiket: var olanlar eklenebilir, yenisi kilitlenir (tags kilidi).
+let formTags = [];
+
+const knownTags = () => I.tagList(state, T.todayKey());
+
+function tagAllowed(name) {
+  if (!locked()) return true;
+  const keys = new Set([...knownTags().map(t => t.key), ...formTags.map(Tb.tagKey)]);
+  return keys.has(Tb.tagKey(name)) || keys.size < FREE_TAGS;
+}
+
+// Etiketi forma ekler; eklenemezse (sınır) false
+function addFormTag(raw) {
+  const name = Tb.tagName(raw);
+  if (!name) return true;
+  const key = Tb.tagKey(name);
+  if (formTags.some(t => Tb.tagKey(t) === key)) return true;
+  if (formTags.length >= Tb.MAX_TAGS) { toast(L("Bir harcamaya en fazla {0} etiket eklenir.", Tb.MAX_TAGS)); return false; }
+  if (!tagAllowed(name)) {
+    els.tagLock.replaceChildren(premiumLock(null, L("Ücretsiz sürümde {0} etiket var.", FREE_TAGS), "tags"));
+    els.tagLock.hidden = false;
+    return false;
+  }
+  formTags.push(knownTags().find(t => t.key === key)?.name ?? name);
+  return true;
+}
+
+function renderFormTags() {
+  els.tagVal.textContent = formTags.map(t => "#" + t).join(" ");
+  els.tagChips.hidden = !formTags.length;
+  els.tagChips.replaceChildren(...formTags.map(t => {
+    const b = el("button", "chip on tag-chip");
+    b.type = "button";
+    b.setAttribute("aria-label", L("{0} etiketini çıkar", t));
+    b.append(document.createTextNode("#" + t), icon("x"));
+    b.addEventListener("click", () => {
+      formTags = formTags.filter(x => x !== t);
+      els.tagLock.hidden = true;
+      renderFormTags();
+    });
+    return b;
+  }));
+  const q = Tb.tagKey(els.tagInput.value);
+  const chosen = new Set(formTags.map(Tb.tagKey));
+  const list = knownTags().filter(t => !chosen.has(t.key) && (!q || t.key.includes(q))).slice(0, 8);
+  els.tagSuggest.hidden = !list.length;
+  els.tagSuggest.replaceChildren(...list.map(t => {
+    const b = el("button", "chip");
+    b.type = "button";
+    b.append(document.createTextNode("#" + t.name));
+    b.addEventListener("click", () => {
+      if (addFormTag(t.name)) els.tagInput.value = "";
+      renderFormTags();
+    });
+    return b;
+  }));
+}
+
+// Yazılanı ekler (Enter, virgül, Kaydet); eklenemezse false
+function commitTagInput() {
+  let ok = true;
+  for (const x of els.tagInput.value.split(",")) if (Tb.tagName(x)) ok = addFormTag(x) && ok;
+  if (ok) els.tagInput.value = "";
+  renderFormTags();
+  return ok;
+}
+
+els.tagInput.addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== ",") return;
+  e.preventDefault();
+  commitTagInput();
+});
+els.tagInput.addEventListener("input", () => {
+  if (els.tagInput.value.includes(",")) commitTagInput();
+  else renderFormTags();
+});
 
 // ---------- Kategori önerisi ----------
 // Önce kullanıcının aynı işyerine verdiği kategori (kategori.js), yoksa cihazdaki model (yz.js). Kullanıcı bir
@@ -4130,6 +4569,7 @@ function collectPurchase() {
     if (!date && !errors.includes("date")) errors.push("date");   // ilk ödeme harcama günü
   }
   if (K.valid(f.category.value)) Object.assign(p, { category: f.category.value, categoryBy: categorySource === "user" ? "user" : "ai" });
+  if (formTags.length) p.tags = [...formTags];
   if (date) {
     p.date = date;
   } else if (editing?.firstDue) {
@@ -4349,6 +4789,8 @@ els.dateChips.addEventListener("click", e => {
 
 els.purchaseForm.addEventListener("submit", e => {
   e.preventDefault();
+  // Etiket alanında yazılı kalan da eklenir; sınıra takılırsa kayıt durur, kilit görünür
+  if (els.tagInput.value.trim() && !commitTagInput()) { els.tagRow.open = true; return; }
   const { p, personId, errors } = collectPurchase();
   const f = els.purchaseForm.elements;
   for (const name of ["desc", "amount", "count", "date", "every", "timesN"]) f[name].classList.toggle("invalid", errors.includes(name));
@@ -4372,6 +4814,9 @@ els.purchaseForm.addEventListener("submit", e => {
   }
   const id = editingId ?? uid();
   const adding = !editingId;
+  const tagsBefore = new Set((Tb.tags(state.installments.find(x => x.id === editingId)?.tags) || []).map(Tb.tagKey));
+  const tagsAdded = (p.tags || []).filter(t => !tagsBefore.has(Tb.tagKey(t))).length;
+  if (tagsAdded) window.Analitik?.event("tag_added", { count: tagsAdded, tags: p.tags.length, source: "form" });
   const converted = !!convertingEntryId;          // eski varlık çıkışı harcamaya dönüşüyor: yeni harcama sayılmaz (ölçümde)
   const totals = adding ? monthTotals() : null;   // ekleme: ayların ödemesi önce → sonra (kaydın sonucu)
   if (editingId) {

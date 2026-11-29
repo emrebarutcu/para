@@ -6,7 +6,8 @@ import UIKit
 // "-sekme N" açılış sekmesi (0 Özet … 4 Varlıklar), "-galeri N" yalnızca grafikler (1: Nakit ve kategoriler,
 // 2: aylık ödemeler ve Varlığın seyri, 3: harcama formu ve "Alabilir miyim?", 4: kredi formu, 5: döviz formu, 6: Ayarlar,
 // 7: CashFollow Premium ödeme ekranı, 8: yapay zekâ asistanı, 9: Özet'te yeri gelince görünen kartlar — biten taksit,
-// ay kapanışı; "-bos" ile verisiz). Örnek veride Premium açıktır, "-ucretsiz" ile ücretsiz sürüm
+// ay kapanışı, 10: banka mesajları, 11: bildirimler, 12: etiketler, 13: etiket raporu, 14: etiketli harcamanın formu,
+// 15: eski harcamaları etiketleme; "-bos" ile verisiz). Örnek veride Premium açıktır, "-ucretsiz" ile ücretsiz sürüm
 // (kilitler) görünür. Turda "tanitimN" (0…5) ilk açılış akışının N. ekranı (KarsilamaEkrani, cevaplar dolu; "-bos" ile);
 // "tanitimNbos" o adımın cevabı boş (kart adı yazılmamış, kesim günü seçilmemiş).
 // Gerçek kullanımda hiçbiri yoktur. Gerçek ilk açılış akışını simülatörde denemek: yeni kurulumda "-karsilama".
@@ -119,6 +120,11 @@ enum Ornek {
         market["personId"] = "baba"
         var kira = harcama("p10", "Kira", nil, 25000, 1, 150, "ev")
         kira["repeat"] = 0
+        // Etiket: bir gezinin harcamaları (Harcamalar → Etiketler)
+        var ucak = harcama("p4", "Uçak bileti", "axess", 9600, 3, 25, "seyahat")
+        ucak["tags"] = ["Kapadokya"]
+        var restoran = harcama("p5", "Restoran", "bonus", 1850, 1, 6, "yeme")
+        restoran["tags"] = ["Kapadokya"]
         return [
             "people": [["id": "ben", "name": "Ben", "color": 0], ["id": "es", "name": "Ayşe", "color": 1],
                        ["id": "elif", "name": "Elif", "color": 3], ["id": "baba", "name": "Hilal Baba", "color": 2]],
@@ -130,8 +136,8 @@ enum Ornek {
                 harcama("p1", "iPhone", "bonus", 54000, 9, 40, "elektronik"),
                 harcama("p2", "Migros", "bonus", 2400, 1, 12, "market"),
                 harcama("p3", "Migros", "axess", 3100, 1, 40, "market"),
-                harcama("p4", "Uçak bileti", "axess", 9600, 3, 25, "seyahat"),
-                harcama("p5", "Restoran", "bonus", 1850, 1, 6, "yeme"),
+                ucak,
+                restoran,
                 harcama("p6", "Opet", "axess", 2200, 1, 9, "ulasim"),
                 harcama("p7", "Koltuk takımı", "bonus", 42000, 12, 70, "ev"),
                 harcama("p8", "Netflix", "bonus", 230, 1, 3, "eglence"),
@@ -172,6 +178,10 @@ enum Ornek {
         sam["personId"] = "sam"
         var kira = harcama("p10", yerel ? L("Kira") : "Rent", nil, 2400, 1, 150, "ev")
         kira["repeat"] = 0
+        var ucak = harcama("p4", yerel ? L("Uçak bileti") : "Delta flight", "chase", 486, 1, 25, "seyahat")
+        ucak["tags"] = ["Hawaii"]
+        var yemek = harcama("p5", yerel ? "Starbucks" : "Chipotle", "amex", 24.80, 1, 2, "yeme")
+        yemek["tags"] = ["Hawaii"]
         var spotify = harcama("p11", "Spotify", "chase", 11.99, 1, 120, "eglence")
         spotify["repeat"] = 0
         // Pay in 4 (Klarna, banka kartından) ve döner kredi: Chase elle ödeniyor (APR %24,99); son ekstresinin (son
@@ -192,8 +202,8 @@ enum Ornek {
                 harcama("p1", "iPhone 17 Pro", "amex", 1199, 12, 40, "elektronik"),
                 harcama("p2", yerel ? L("Market") : "Whole Foods", "chase", 142.35, 1, 4, "market"),
                 harcama("p3", yerel ? "Amazon" : "Trader Joe's", "chase", 88.20, 1, 11, "market"),
-                harcama("p4", yerel ? L("Uçak bileti") : "Delta flight", "chase", 486, 1, 25, "seyahat"),
-                harcama("p5", yerel ? "Starbucks" : "Chipotle", "amex", 24.80, 1, 2, "yeme"),
+                ucak,
+                yemek,
                 harcama("p6", "Shell", "chase", 52.10, 1, 6, "ulasim"),
                 harcama("p7", yerel ? "IKEA" : "IKEA sofa", "amex", 1350, 6, 70, "ev"),
                 harcama("p8", "Netflix", "chase", 15.49, 1, 3, "eglence"),
@@ -240,10 +250,26 @@ struct GrafikGalerisi: View {
             NavigationStack { MesajAyarlari() }
         } else if sayfa == 11 {
             NavigationStack { BildirimAyarlari() }
+        } else if sayfa == 12 {
+            // Harcamalar → Etiketler
+            NavigationStack {
+                Sayfa { Okunan(tool: "tag_summary") { (l: EtiketListesi) in EtiketlerKarti(etiketler: l.tags) } }
+                    .navigationTitle(L("Etiketler"))
+                    .sayfaZemini()
+            }
+        } else if sayfa == 13 {
+            NavigationStack { EtiketRaporuEkrani(etiket: ornekEtiket) }
+        } else if sayfa == 14 {
+            // Etiketli harcamanın formu (Uçak bileti)
+            Okunan(tool: "get_purchase", args: ["id": "p4"]) { (p: Harcama) in HarcamaFormu(duzenle: p) }
+        } else if sayfa == 15 {
+            EtiketTopluEkle(etiket: ornekEtiket, ilk: Bicim.key(Date().addingTimeInterval(-30 * 86400)), son: Bicim.key(Date()))
         } else {
             galeri
         }
     }
+
+    private var ornekEtiket: String { ulke == "TR" ? "Kapadokya" : "Hawaii" }
 
     // Özet'te yeri gelince görünen kartlar, örnek değerlerle (gerçek veride tarihe bağlıdır): biten taksidin kutlaması,
     // "geçen ayın özeti hazır" ve ay kapanışının kartı
