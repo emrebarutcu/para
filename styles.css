@@ -1951,3 +1951,80 @@ a.hero-eq { display: block; width: fit-content; }
 /* ── Kartlar ve borçlar: borçlar bölümü (eski Borçlar sekmesi; #borclar buraya kaydırır) ── */
 .debt-section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 76px; }
 @media (min-width: 900px) { .debt-section { gap: 20px; } }
+
+/* ── Etiketler (harcama formu, Harcamalar → Etiketler, rapor) ── */
+.p-meta .tag-tag { border: none; background: none; padding: 0; font: inherit; color: var(--s1); font-weight: 500; cursor: pointer; }
+.p-meta .tag-tag:hover { text-decoration: underline; text-underline-offset: 2px; }
+.tag-input { width: 100%; margin-top: 8px; }
+#tagChips:not([hidden]) + .tag-input { margin-top: 10px; }
+#tagSuggest { margin-top: 8px; }
+#tagLock { margin-top: 10px; }
+.tag-chip .ic { width: 14px; height: 14px; margin-inline-start: 4px; }
+.tag-panel .list-panel { margin: 0; }
+.tag-hero { padding: 4px 0 12px; }
+.tag-hero .hero-amount { margin: 2px 0 4px; }
+.tag-hero .hint { margin: 2px 0; }
+.tag-sec { margin-top: 18px; }
+.tag-sec h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--text-2); }
+.bar.tag-progress { max-width: none; height: 8px; border-radius: 4px; }
+.tag-progress > span { display: block; height: 100%; background: var(--text); border-radius: 4px; }
+.tag-split { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tag-form { display: flex; gap: 8px; align-items: center; }
+.tag-form input { flex: 1; min-width: 0; }
+.tag-dates { display: flex; gap: 8px; align-items: center; }
+.tag-dates input { flex: 1; min-width: 0; }
+.tag-pick { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; max-height: 280px; overflow: auto; }
+.tag-pick-row { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; padding: 9px 12px; border-top: 1px solid var(--line); font-size: 14px; cursor: pointer; }
+.tag-pick-row:first-child { border-top: none; }
+.tag-pick-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag-pick-meta { color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag-bulk > .btn { align-self: flex-start; }
+.tag-head-actions { display: flex; align-items: center; gap: 4px; }
+.tag-menu-wrap { position: relative; }
+.tag-menu {
+  position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 5; min-width: 250px; max-width: calc(100vw - 32px); padding: 6px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg);
+  display: flex; flex-direction: column;
+}
+.tag-menu button {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-radius: 10px;
+  background: transparent; font-size: 15px; text-align: start; cursor: pointer; color: var(--text);
+}
+.tag-menu button .ic { width: 18px; height: 18px; color: var(--text-2); }
+.tag-menu button:hover, .tag-menu button:focus-visible { background: var(--surface-2); outline: none; }
+.tag-menu .danger, .tag-menu .danger .ic { color: var(--danger); }
+.tag-menu .danger.armed { background: var(--danger); color: #fff; }
+.tag-menu .danger.armed .ic { color: #fff; }
+.tag-panel-box { margin-top: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.tag-panel-head { display: flex; align-items: center; justify-content: space-between; }
+.tag-panel-head strong { font-size: 15px; }
+.tag-panel-box .hint { margin: 0; }
+.tag-panel-box input[type="text"], .tag-panel-box input[type="date"] { background: var(--surface); }
+.tag-panel-box .tag-pick { background: var(--surface); }
+.tag-menu button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Etiket raporunun grafikleri: ay ay ödemeler (ödenen gri, kalan mavi) ve kişiye göre tek çubuk (kişi renkleri) */
+.tag-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tag-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.tag-legend .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.tag-legend .dot.paid, .tag-month-bar .paid { background: var(--line-2); }
+.tag-legend .dot.left, .tag-month-bar .left { background: var(--s1); }
+.tag-legend-col { flex-direction: column; gap: 6px; margin-top: 10px; }
+.tag-legend-col .tag-legend-item { display: flex; }
+.tag-legend-name { flex: 1; }
+.tag-legend-amt { font-weight: 600; }
+.tag-months { display: flex; align-items: stretch; gap: 4px; height: 120px; margin-top: 12px; }
+.tag-month { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; cursor: default; }
+.tag-month-bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; }
+.tag-month-bar span { display: block; width: 100%; max-width: 28px; margin: 0 auto; border-radius: 2px; }
+.tag-month-bar span:first-child { border-radius: 4px 4px 2px 2px; }
+.tag-month:hover .tag-month-bar span { filter: brightness(.92); }
+.tag-month-name { height: 14px; font-size: 11px; line-height: 14px; color: var(--text-3); text-align: center; white-space: nowrap; overflow: visible; }
+.tag-months + .hint { margin-top: 8px; }
+.tag-stack { display: flex; gap: 2px; height: 12px; }
+.tag-stack span { display: block; min-width: 4px; }
+.tag-stack span:first-child { border-radius: 4px 0 0 4px; }
+.tag-stack span:last-child { border-radius: 0 4px 4px 0; }
+.tag-stack span:only-child { border-radius: 4px; }
+.tag-months.dense { gap: 1px; }
+.tag-months.dense .tag-month-bar span { border-radius: 1px; }
