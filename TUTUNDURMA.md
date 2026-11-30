@@ -188,6 +188,21 @@ deneme değil hızlı kazanımlar yayınlandı. 1.5.0'dan önceki sürümlerin s
   `purchase_completed` `trial: true` payı; `reason` kırılımıyla. Kitle büyüyünce sıradaki testler: deneme süresi (7 gün /
   1 ay), denemenin bitişinden önce hatırlatma sözü, haftalık planın kaldırılması.
 
+## Deneme hatırlatma sözü (1.4.1)
+
+Kullanıcı isteğiyle (30 Kasım 2026, "App Store ve ödeme ekranı optimizasyonu devam"). 1.5.2'nin ödeme ekranı 1.4.0 adıyla
+29 Kasım'da yayına çıktı; PostHog'da 1.4.0 kohortu henüz yok denecek kadar küçük (son 14 günde 1.5.x / 1.4.0 ile ödeme
+ekranını gören 4 kişi), önce / sonra okuması için en az iki hafta beklenir. Bu arada veri gerektirmeyen bir adım:
+
+- **Söz:** deneme seçiliyken düğmenin altında "Bitmeden 2 gün önce hatırlatırız; o tarihten önce iptal edersen ücret
+  alınmaz." (Blinkist tipi deneme şeffaflığı: "ne zaman ödeyeceğim" kaygısı denemeyi başlatmayı en çok durduran şey.)
+- **Söz tutulur:** deneme satın alınınca bildirim izni o an sorulur ve bitişten 2 gün önce, ödeme hatırlatmasının
+  saatinde yerel bildirim kurulur: "Ücretsiz deneme 7 Aralık tarihinde bitiyor · Devam edersen … / yıl ödenir.
+  İstemezsen o güne kadar iptal et." Abonelik yenilenmeyecekse (iptal) bekleyen bildirim kalkar.
+- **Ölçüm:** `paywall_shown` → `purchase_started` (1.4.1 kohortu, 1.4.0'a karşı) ve denemeden ücretliye geçiş
+  (sunucunun `subscription_*` olayları). Koruma: deneme içinde iptal oranı; `trial_reminder_scheduled` `granted` payı.
+  Hatırlatma ücretliye geçişi biraz düşürebilir; buna karşılık deneme başlatma ve iade / şikâyet tarafı iyileşir.
+
 ## Yol haritası
 
 Karşılama denemesi yapılmadığı için (aşağıda "Verilen kararlar") ilk haftayı değiştiren işler beklemeden yayınlanır;

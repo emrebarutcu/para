@@ -73,9 +73,4 @@ Datenschutz: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Tags: Gib Käufen Tags wie „Mallorca“ und sieh auf einem Bildschirm, was eine Reise, eine Hochzeit oder eine Renovierung insgesamt gekostet hat.
-- Mit Apple anmelden: Konto mit einem Tipp anlegen, ohne E-Mail-Bestätigung.
-- Die ersten 3 Monate im Cashflow sind kostenlos: Sieh deinen Zahlungsplan für die nächsten drei Monate ohne Premium.
-- Zahlst du mit Pay in 4? Trag es bei der Einrichtung ein, und alle vier Zahlungstermine landen in deinem Plan.
-- Füge deine erste Karte hinzu und sieh sofort, wann der heutige Einkauf fällig ist, mit Erinnerung vor dem Abrechnungsschluss.
-- Neuer Premium-Bildschirm: klarere Pläne und Preise; beim kostenlosen Test steht, ab welchem Tag abgebucht wird.
+- Erinnerung 2 Tage vor Ende des kostenlosen Tests: Du weißt genau, wann abgebucht wird, und kannst vorher kündigen.

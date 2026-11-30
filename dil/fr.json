@@ -1631,7 +1631,7 @@
  "Kart borcunun ne zaman biteceği": "Quand ta dette de carte sera remboursée",
  "ayda {0}": "{0}/mois",
  "her ay ödenir": "facturé chaque mois",
- "Bugün ödeme yok: {0} tarihine kadar ücretsiz, sonra {1} / {2}. Kendiliğinden yenilenir; o tarihten önce iptal edersen ücret alınmaz.": "Rien à payer aujourd'hui : gratuit jusqu'au {0}, puis {1} / {2}. Renouvellement automatique ; résilie avant et tu ne paies rien.",
+ "Bugün ödeme yok: {0} tarihine kadar ücretsiz, sonra {1} / {2}. Bitmeden {3} gün önce hatırlatırız; o tarihten önce iptal edersen ücret alınmaz. Kendiliğinden yenilenir.": "Rien à payer aujourd'hui : gratuit jusqu'au {0}, puis {1} / {2}. On te le rappelle {3} jours avant ; résilie avant et tu ne paies rien. Renouvellement automatique.",
  "Banka şifresi istemez · Reklam ve izleme yok": "Aucun mot de passe bancaire · Ni pub ni pistage",
  "Etiketler": "Étiquettes",
  "Toplam maliyet": "Coût total",
@@ -1667,5 +1667,7 @@
  "#{0} silindi": "#{0} supprimée",
  "{0} harcama etiketlendi": "{0} achats étiquetés",
  "Sınırsız etiket; ödenen, kalan ve dağılım.": "Étiquettes illimitées ; payé, reste et répartition.",
- "Ücretsiz sürümde {0} etiket var.": "La version gratuite a {0} étiquettes."
+ "Ücretsiz sürümde {0} etiket var.": "La version gratuite a {0} étiquettes.",
+ "Ücretsiz deneme {0} tarihinde bitiyor": "Ton essai gratuit se termine le {0}",
+ "Devam edersen {0} / {1} ödenir. İstemezsen o güne kadar iptal et: Ayarlar → CashFollow Premium → Aboneliği yönet.": "Si tu continues, c'est {0} / {1}. Sinon, résilie d'ici là : Réglages → CashFollow Premium → Gérer l'abonnement."
 }

@@ -532,7 +532,9 @@ yenileme, iptal, gelir (Sales and Trends → Subscriptions); **PostHog** uygulam
   `purchase_completed` (`trial`, `price`, `currency`), `purchase_cancelled`, `purchase_pending`, `purchase_failed`, `restore`
   (`found`). 1.5.0'dan beri satın alma olaylarında da `reason` (ödeme ekranının açıldığı kilit): kilit başına dönüşüm
   `paywall_shown` → `purchase_completed` aynı `reason`la okunur. Ödeme ekranının başlığı da kilide göre değişir
-  (`PremiumEkrani.baslik`).
+  (`PremiumEkrani.baslik`). Deneme başlayınca bitişinden 2 gün önce yerel hatırlatma kurulur (`DenemeHatirlatma`,
+  `Abonelik.swift`; ödeme ekranı bunu söyler): `trial_reminder_scheduled` (`granted`: bildirim izni), dokununca
+  `notification_opened` `kind: trial_ending`; abonelik yenilenmeyecekse (iptal) bekleyen hatırlatma kalkar.
 - Apple ile giriş (`Ekranlar/AppleIleGiris.swift`): `apple_sign_in` (`source`: welcome, settings, onboarding, assistant;
   `new`), `apple_sign_in_failed` (`stage`: apple, server, network; `status`); yeni hesapta `account_created` `method: apple`.
   Apple hesabını silerken: `apple_token_revoked` ya da `apple_revoke_failed` (`status`: 0 ağ, 503 anahtar yok, 502 Apple).
@@ -560,7 +562,7 @@ yenileme, iptal, gelir (Sales and Trends → Subscriptions); **PostHog** uygulam
   mesajı, `shortcut`: "Harcama ekle" kısayolu;
   web'de `web`) — otomatik ve yarı otomatik kaydın payı bununla, kayıt süresi `add_opened` ile `purchase_added` arasından
   ölçülür. `merchant_suggestion_used` (öneriye dokunuldu), `notification_opened` (`kind`: payment, cutoff,
-  installment_finished, month_summary, inbox), `installment_finished_shown` (kutlama kartı ilk kez göründü; `count`),
+  installment_finished, month_summary, inbox, trial_ending), `installment_finished_shown` (kutlama kartı ilk kez göründü; `count`),
   `month_summary_opened` (`source`: overview, notification), `month_summary_shared`. Kısayollar (App Intents,
   `Uygulama/Kisayollar.swift`): `shortcut_run` (`intent`: add_purchase, due_this_month); tepedeki iyi haber satırı
   açılınca `insight_headline_opened` (`id`). Tek satırla kayıt: `quick_line_used` (`installments`, `card`), kayıtta

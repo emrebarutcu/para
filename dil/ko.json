@@ -1631,7 +1631,7 @@
  "Kart borcunun ne zaman biteceği": "카드 빚을 언제 다 갚는지",
  "ayda {0}": "월 {0}",
  "her ay ödenir": "매월 결제",
- "Bugün ödeme yok: {0} tarihine kadar ücretsiz, sonra {1} / {2}. Kendiliğinden yenilenir; o tarihten önce iptal edersen ücret alınmaz.": "오늘은 결제되지 않아요: {0}까지 무료, 이후 {1} / {2}. 자동으로 갱신되며, 그 전에 해지하면 요금이 청구되지 않아요.",
+ "Bugün ödeme yok: {0} tarihine kadar ücretsiz, sonra {1} / {2}. Bitmeden {3} gün önce hatırlatırız; o tarihten önce iptal edersen ücret alınmaz. Kendiliğinden yenilenir.": "오늘은 결제되지 않아요: {0}까지 무료, 이후 {1} / {2}. 끝나기 {3}일 전에 알려 드려요. 그 전에 해지하면 요금이 청구되지 않아요. 자동으로 갱신돼요.",
  "Banka şifresi istemez · Reklam ve izleme yok": "은행 비밀번호 불필요 · 광고도 추적도 없음",
  "Etiketler": "태그",
  "Toplam maliyet": "총비용",
@@ -1667,5 +1667,7 @@
  "#{0} silindi": "#{0} 삭제됨",
  "{0} harcama etiketlendi": "구매 {0}건에 태그를 붙였어요",
  "Sınırsız etiket; ödenen, kalan ve dağılım.": "태그 무제한; 결제됨, 남음, 내역.",
- "Ücretsiz sürümde {0} etiket var.": "무료 버전은 태그 {0}개예요."
+ "Ücretsiz sürümde {0} etiket var.": "무료 버전은 태그 {0}개예요.",
+ "Ücretsiz deneme {0} tarihinde bitiyor": "무료 체험이 {0}에 끝나요",
+ "Devam edersen {0} / {1} ödenir. İstemezsen o güne kadar iptal et: Ayarlar → CashFollow Premium → Aboneliği yönet.": "계속 이용하면 {0} / {1}이에요. 원하지 않으면 그 전에 해지하세요: 설정 → CashFollow Premium → 구독 관리."
 }
