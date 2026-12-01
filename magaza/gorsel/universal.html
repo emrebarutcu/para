@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:5244px;height:2950px;overflow:hidden;background:#0d1016}
+  .sahne{position:relative;width:5244px;height:2950px;
+    background:
+      radial-gradient(1500px 1100px at 2622px 1141px, rgba(27,175,122,.30), rgba(27,175,122,0) 70%),
+      radial-gradient(2600px 1800px at 2622px 1300px, #161b24, #0d1016 75%);}
+  .kart{position:absolute;width:1180px;height:745px;border-radius:64px;box-shadow:0 60px 140px rgba(0,0,0,.55);
+    overflow:hidden}
+  .kart .cip{position:absolute;left:96px;top:250px;width:170px;height:126px;border-radius:26px;
+    background:linear-gradient(135deg,#e9d6a4,#b99a55)}
+  .kart .no{position:absolute;left:96px;bottom:110px;display:flex;gap:44px}
+  .kart .no i{display:block;width:150px;height:26px;border-radius:13px;background:rgba(255,255,255,.55)}
+  .kart .ag{position:absolute;right:96px;top:96px;width:150px;height:100px}
+  .kart .ag b{position:absolute;top:0;width:100px;height:100px;border-radius:50%}
+  .k1{left:640px;top:1220px;transform:rotate(-14deg);background:linear-gradient(135deg,#2a3140,#151a23);border:4px solid #2f3747}
+  .k2{left:820px;top:980px;transform:rotate(-6deg);background:linear-gradient(135deg,#1fc489,#11865b)}
+  .k3{left:990px;top:740px;transform:rotate(3deg);background:linear-gradient(135deg,#f4f6f9,#cfd5de)}
+  .k3 .no i{background:rgba(16,19,26,.35)}
+  .ikon{position:absolute;left:2272px;top:791px;width:700px;height:700px;border-radius:168px;
+    box-shadow:0 0 0 6px rgba(255,255,255,.06),0 80px 180px rgba(0,0,0,.6),0 0 260px rgba(27,175,122,.35)}
+  .grafik{position:absolute;left:3380px;top:760px;width:1320px;height:1000px;border-radius:64px;
+    background:linear-gradient(180deg,#1a202b,#141922);border:4px solid #262d3a;box-shadow:0 60px 140px rgba(0,0,0,.5)}
+  .cubuklar{position:absolute;left:90px;right:90px;bottom:120px;height:620px;display:flex;align-items:flex-end;gap:34px}
+  .cubuklar b{flex:1;border-radius:22px 22px 10px 10px;background:#eef0f4}
+  .cubuklar b.y{background:#1baf7a}
+  .cubuklar b.g{background:#3a4252}
+  .ust{position:absolute;left:90px;top:90px;display:flex;gap:30px;align-items:center}
+  .ust i{display:block;height:34px;border-radius:17px;background:#3a4252}
+  .tik{position:absolute;width:170px;height:170px;border-radius:50%;background:#1baf7a;display:grid;place-items:center;
+    box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .takvim{position:absolute;left:3230px;top:1700px;width:560px;height:520px;border-radius:56px;background:#f4f6f9;
+    transform:rotate(7deg);box-shadow:0 60px 140px rgba(0,0,0,.5);overflow:hidden}
+  .takvim .bas{height:120px;background:#1baf7a}
+  .takvim .gun{display:grid;grid-template-columns:repeat(5,1fr);gap:26px;padding:50px 56px}
+  .takvim .gun i{display:block;height:58px;border-radius:14px;background:#dde1e8}
+  .takvim .gun i.s{background:#10131a}
+</style></head><body><div class="sahne">
+  <div class="kart k1"><div class="cip"></div><div class="no"><i></i><i></i><i></i><i></i></div></div>
+  <div class="kart k2"><div class="cip"></div><div class="no"><i></i><i></i><i></i><i></i></div></div>
+  <div class="kart k3"><div class="cip"></div><div class="no"><i></i><i></i><i></i><i></i></div></div>
+
+  <svg class="ikon" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#10131a"/><path d="M64.8 33.9A24 24 0 0 0 38.8 27.4M26.0 38.4A24 24 0 0 0 28.3 65.1" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M36.9 71.8A24 24 0 0 0 64.3 66.7" fill="none" stroke="#1baf7a" stroke-width="12"/><path d="M71.8 74.0L72.9 57.7L56.7 59.4Z" fill="#1baf7a" stroke="#1baf7a" stroke-width="2.5" stroke-linejoin="round"/></svg>
+
+  <div class="grafik">
+    <div class="ust"><i style="width:300px;background:#eef0f4;opacity:.8"></i><i style="width:180px"></i></div>
+    <div class="cubuklar">
+      <b class="y" style="height:100%"></b><b class="y" style="height:92%"></b><b style="height:84%"></b><b style="height:70%"></b>
+      <b style="height:66%"></b><b style="height:52%"></b><b class="g" style="height:40%"></b><b class="g" style="height:34%"></b>
+      <b class="g" style="height:22%"></b><b class="g" style="height:16%"></b>
+    </div>
+  </div>
+  <div class="tik" style="left:3290px;top:650px"><svg width="96" height="96" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="takvim"><div class="bas"></div><div class="gun">
+    <i></i><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="s" style="background:#1baf7a"></i><i></i><i></i><i></i>
+  </div></div>
+</div></body></html>

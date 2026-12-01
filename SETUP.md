@@ -482,6 +482,12 @@ bir sonraki gönderimde depodakiyle ezilir; değişiklik `magaza/`'da yapılır.
     Connect → Analytics → Sources'ta arama gösterimi ve dönüşüm izlenir; tutmayan terim değiştirilir.
 - **Mağaza kimliği:** `6829311425` (`https://apps.apple.com/app/id6829311425`). Web'de `config.js` → `APP_STORE_URL`
   (Premium kilitlerindeki "App Store'da aç") ve `index.html`'deki `apple-itunes-app` (iPhone'da Safari'nin uygulama bandı).
+- **Başlık ve arama sonuçları görseli** (Product Page → Header and Search Results; 5 Ekim 2026'dan beri):
+  `magaza/gorsel/cashfollow-universal-5244x2950.png` ortak (universal) görsel, 16:9, PNG, saydamlıksız; başlıkta
+  21:9, aramada 3:2 kırpılır, simge Apple'ın güvenli alanında (1402×962, x 1921, y 660). Yazısız olduğu için bütün
+  dillerde aynı. Kaynağı `magaza/gorsel/universal.html` (Playwright ile 5244×2950 ekran görüntüsü). API'de yükleme
+  belgelenmediği için elle: App Store Connect → Asset Library → + → Upload Creative Assets → incelemeye gönder; onaylanınca
+  sürüm sayfasında Header → Browse Assets → bu görsel, "Use header asset in search results" işaretli → Publish.
 - **`magaza/ayarlar.json`:** adresler, kategori (`FINANCE`, ikincil `PRODUCTIVITY`), telif, fiyat (ücretsiz; yalnızca hiç ayarlanmamışsa yazılır),
   yaş sınırı bildirimi (`yas`: hepsi yok), satılan ülkeler (`ulkeler.haric`: Çin, ICP lisansı gerektiği için), her dilin
   ekran görüntüleri (`ekran-goruntuleri` dalındaki dosya adları, sırayla; aynıysa yeniden yüklenmez), abonelik grubu ve
