@@ -23,7 +23,7 @@ struct PremiumEkrani: View {
     struct Plan: Identifiable {
         let id: String
         let ad: String
-        let fiyat: String
+        var fiyat: String
         let donem: String
         var aylikKarsilik: String? // aya düşen (yıllık ve haftalıkta; karşılaştırma için)
         var deneme: String?        // "7 gün"
