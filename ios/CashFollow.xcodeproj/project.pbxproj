@@ -6,8 +6,37 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		CF0000000000000000000019 /* CashFollowWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CF0000000000000000000011 /* CashFollowWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CF000000000000000000001A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CF000000000000000000000B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CF0000000000000000000014;
+			remoteInfo = CashFollowWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CF0000000000000000000018 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				CF0000000000000000000019 /* CashFollowWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		CF0000000000000000000001 /* CashFollow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CashFollow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CF0000000000000000000011 /* CashFollowWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CashFollowWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +45,27 @@
 			path = CashFollow;
 			sourceTree = "<group>";
 		};
+		CF0000000000000000000012 /* CashFollowWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CashFollowWidget;
+			sourceTree = "<group>";
+		};
+		CF0000000000000000000013 /* Ortak */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Ortak;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		CF0000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CF0000000000000000000016 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +79,8 @@
 			isa = PBXGroup;
 			children = (
 				CF0000000000000000000002 /* CashFollow */,
+				CF0000000000000000000012 /* CashFollowWidget */,
+				CF0000000000000000000013 /* Ortak */,
 				CF0000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +89,7 @@
 			isa = PBXGroup;
 			children = (
 				CF0000000000000000000001 /* CashFollow.app */,
+				CF0000000000000000000011 /* CashFollowWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -55,14 +104,17 @@
 				CF0000000000000000000007 /* Sources */,
 				CF0000000000000000000003 /* Frameworks */,
 				CF0000000000000000000008 /* Resources */,
+				CF0000000000000000000018 /* Embed Foundation Extensions */,
 				CF0000000000000000000009 /* Web modülleri */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				CF000000000000000000001B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				CF0000000000000000000002 /* CashFollow */,
+				CF0000000000000000000013 /* Ortak */,
 			);
 			name = CashFollow;
 			packageProductDependencies = (
@@ -70,6 +122,29 @@
 			productName = CashFollow;
 			productReference = CF0000000000000000000001 /* CashFollow.app */;
 			productType = "com.apple.product-type.application";
+		};
+		CF0000000000000000000014 /* CashFollowWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CF000000000000000000001C /* Build configuration list for PBXNativeTarget "CashFollowWidget" */;
+			buildPhases = (
+				CF0000000000000000000015 /* Sources */,
+				CF0000000000000000000016 /* Frameworks */,
+				CF0000000000000000000017 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				CF0000000000000000000012 /* CashFollowWidget */,
+				CF0000000000000000000013 /* Ortak */,
+			);
+			name = CashFollowWidget;
+			packageProductDependencies = (
+			);
+			productName = CashFollowWidget;
+			productReference = CF0000000000000000000011 /* CashFollowWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -82,6 +157,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					CF0000000000000000000006 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					CF0000000000000000000014 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -111,12 +189,20 @@
 			projectRoot = "";
 			targets = (
 				CF0000000000000000000006 /* CashFollow */,
+				CF0000000000000000000014 /* CashFollowWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		CF0000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CF0000000000000000000017 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -201,7 +287,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CF0000000000000000000015 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CF000000000000000000001B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CF0000000000000000000014 /* CashFollowWidget */;
+			targetProxy = CF000000000000000000001A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		CF000000000000000000000D /* Debug */ = {
@@ -287,7 +388,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.4.0;
+				MARKETING_VERSION = 1.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.cashfollow.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -320,9 +421,59 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.4.0;
+				MARKETING_VERSION = 1.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.cashfollow.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		CF000000000000000000001D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = CashFollowWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CashFollowWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = CashFollow;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.cashfollow.ios.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		CF000000000000000000001E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = CashFollowWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CashFollowWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = CashFollow;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.cashfollow.ios.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -346,6 +497,15 @@
 			buildConfigurations = (
 				CF000000000000000000000D /* Debug */,
 				CF000000000000000000000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CF000000000000000000001C /* Build configuration list for PBXNativeTarget "CashFollowWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CF000000000000000000001D /* Debug */,
+				CF000000000000000000001E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

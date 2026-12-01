@@ -126,7 +126,7 @@ card_added, purchase_added (source: manual, suggestion, repeat, email, sms, shor
 add_opened, merchant_suggestion_used, quick_line_used, debt_added, payment_recorded
 inbox_added, inbox_test_received, inbox_card_assigned, inbox_notifications
 sms_received (result, ai), sms_setup_opened, sms_shortcut_added, sms_tried
-shortcut_run (intent), statement_tip_opened, statement_prompt_copied, assistant_opened (source), assistant_add, afford_card_suggestion_used
+shortcut_run (intent), widget_opened (target), statement_tip_opened, statement_prompt_copied, assistant_opened (source), assistant_add, afford_card_suggestion_used
 
 # Habit / return loop
 reminders_enabled, reminders_disabled, reminders_offer_dismissed,

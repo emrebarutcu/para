@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Widget eklentisinin Info.plist'ine eklenenler (GENERATE_INFOPLIST_FILE). CashFollowWidget klasörünün dışında: kaynak
+     olarak kopyalanmasın. CFOrtakAnahtarGrubu: uygulamayla paylaşılan Anahtar Zinciri grubu (Ortak/WidgetVerisi.swift).
+     Geliştirme dili İngilizce: desteklenmeyen dilde widget İngilizce görünür (uygulama gibi; dil.js → choose). -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFOrtakAnahtarGrubu</key>
+	<string>$(DEVELOPMENT_TEAM).app.cashfollow.ortak</string>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.widgetkit-extension</string>
+	</dict>
+</dict>
+</plist>

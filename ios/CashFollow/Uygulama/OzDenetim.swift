@@ -21,7 +21,12 @@ enum OzDenetim {
                                         "date": "2026-10-01", "repeat": 0])
             let detail: Harcama = try m.run("get_purchase", ["id": p.purchase.id])
             try check(detail.payments?.map(\.date) == ["2026-10-20", "2026-11-20", "2026-12-20"], "taksit tarihleri: \(detail.payments ?? [])")
-            let _: Ozet = try m.run("get_overview")
+            let ozet: Ozet = try m.run("get_overview")
+            // Widget verisi (WidgetGuncelle → Ortak/WidgetVerisi.swift): JSON'a gidip aynı döner, bu ay ve sıradakiler Özet'le aynı
+            let w = WidgetGuncelle.olustur(ozet, kilitli: false)
+            let w2 = try JSONDecoder().decode(WidgetVerisi.self, from: JSONEncoder().encode(w))
+            try check(w2 == w && w.buAy.ay == ozet.month && w.ay(ozet.today)?.toplam == ozet.dueThisMonth
+                      && w.siradakiler(ozet.today).count == min(ozet.upcomingPayments.count, 8), "widget: \(w)")
             let cards: KartListesi = try m.run("list_cards")
             try check(cards.cards.first?.limit == 50000 && cards.cards.first?.purchaseCount == 1, "kart: \(cards.cards)")
             let _: HarcamaListesi = try m.run("list_purchases", ["status": "all"])

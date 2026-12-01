@@ -1,0 +1,19 @@
+/* Widget metinleri (CashFollowWidget.swift); anahtar Türkçe metin. Uygulamanın sözlüğündeki (dil/<kod>.json) karşılıklarıyla aynı */
+"Bu ay ödenecek" = "À payer ce mois-ci";
+"Bu ay ne kadar ödeyeceğin, ne kadarının ödendiği ve sıradaki ödeme." = "Combien vous payez ce mois-ci, combien est déjà payé et le prochain paiement.";
+"Sıradaki ödemeler" = "Paiements à venir";
+"Önümüzdeki ödeme günleri: hangi kart, ne kadar, ne zaman." = "Vos prochains jours de paiement : quelle carte, combien, quand.";
+"Sıradaki" = "À venir";
+"Ödenecek taksit yok" = "Rien à payer";
+"Bu ay ödemen yok" = "Rien à payer ce mois-ci";
+"Hepsi ödendi" = "Tout est payé";
+"kalan %@" = "reste %@";
+"bugün" = "aujourd'hui";
+"yarın" = "demain";
+"%lld gün sonra" = "dans %lld jours";
+"gecikti" = "en retard";
+"Nakit" = "Liquidités";
+"CashFollow kilitli" = "CashFollow est verrouillé";
+"Tutarları görmek için uygulamayı aç" = "Ouvrez l'app pour voir les montants";
+"Ödemelerini görmek için CashFollow'u aç" = "Ouvrez CashFollow pour voir vos paiements";
+"Harcama ekle" = "Ajouter un achat";

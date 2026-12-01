@@ -6,5 +6,10 @@
 	<array>
 		<string>Default</string>
 	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)app.cashfollow.ios</string>
+		<string>$(AppIdentifierPrefix)app.cashfollow.ortak</string>
+	</array>
 </dict>
 </plist>

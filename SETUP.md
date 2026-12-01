@@ -382,6 +382,19 @@ dosyaları pakete kopyalar). Bu yüzden ayrı depo değil: şema, araçlar ve iO
   ve ay özeti ödeme hatırlatmasına bağlıydı; `Hatirlatma.gecis()` bir kez çalışıp hatırlatması kapalı olanlarda üçünü
   kapalı başlatır (kimseye yeni bildirim kendiliğinden açılmaz). Banka bildirimleri tek ayardı (`eposta.bildirim`);
   "onay bekleyen olunca" ilk okunuşta onun değerini alır.
+- **Widget'lar** (WidgetKit, hedef `CashFollowWidget`, klasör `ios/CashFollowWidget/`): "Bu ay ödenecek" (küçük, orta;
+  kilit ekranında dikdörtgen, yuvarlak, satır içi) ve "Sıradaki ödemeler" (orta, büyük). Eklenti hesap yapmaz: uygulama
+  veri değişince (2 sn içindeki değişiklikler bir kez), arka plana geçerken, banka e-postası / SMS'i eklenince ve kilit
+  açılıp kapanınca `get_overview`'dan bir anlık görüntü yazar (`Uygulama/WidgetGuncelle.swift`; tutarlar ve günler
+  biçimlenmiş), widget onu okur (`ios/Ortak/WidgetVerisi.swift`, iki hedefte de derlenir). Geçen günlerin ödemeleri
+  listeden widget'ta düşer; ay dönünce gelecek ayın toplamı görünür, ondan sonrası için uygulama açılmalı. Paylaşım App
+  Group değil, paylaşılan Anahtar Zinciri grubu `TEAMID.app.cashfollow.ortak`: her profilde zaten izinli
+  (`keychain-access-groups: TEAMID.*`), App Group ise developer.apple.com'da elle kayıt ister. Grup adı Info.plist'te
+  (`CFOrtakAnahtarGrubu = $(DEVELOPMENT_TEAM).app.cashfollow.ortak`); takımsız derlemede (simülatör, CI) boştur ve widget
+  "CashFollow'u aç" der. Uygulama kilidi açıksa tutar yazılmaz; tutarlar `privacySensitive` (kilit ekranında telefon
+  kilitliyken gizli). Dokununca `cashfollow://ozet`, + düğmesi `cashfollow://harcama` (harcama formu; `AnaEkran.onOpenURL`).
+  Metinler `ios/CashFollowWidget/<dil>.lproj/Localizable.strings` (eklentinin geliştirme dili İngilizce: desteklenmeyen
+  dilde İngilizce). Xcode'da kendi ekibinle çalıştırırken iki hedefte de ekibi seç (`app.cashfollow.ios.widget`).
 - **Sürüm:** mağaza sürümü `version.js`'teki `APP_VERSION`'dır ve yalnızca yayından sonra artar (yukarıda Sürüm);
   `scripts/surum.sh` `MARKETING_VERSION`'ı da yazar, Sürüm denetimi ikisinin aynı olduğuna bakar. Build numarası
   (`CURRENT_PROJECT_VERSION`) TestFlight iş akışının çalışma sayısıdır: aynı sürüme birçok build yüklenebilir.
@@ -422,7 +435,9 @@ kimlik belirteci Supabase'e verilir (`Auth.signInWithApple`, `grant_type=id_toke
 `.github/workflows/testflight.yml` uygulamayı GitHub'ın Xcode 27 makinesinde (`xcode-27`: macOS 27, Apple Silicon; `macos-26`
 makinesinde Xcode 27 yok), kurulu en yeni (beta olmayan) Xcode ile arşivler ve
 App Store Connect'e yükler. İmza için her çalışmada API ile bir dağıtım sertifikası ve App Store profili oluşturulur, arşiv
-imzasız alınıp `codesign` ile elle imzalanır (`ios/scripts/asc_imza.py`). Dağıtım sertifikasının adı hesap sahibinin adıdır;
+imzasız alınıp `codesign` ile elle imzalanır (`ios/scripts/asc_imza.py`). Paket iki parçalı: uygulama ve widget eklentisi
+(`app.cashfollow.ios.widget`; App ID'si yoksa betik oluşturur, olmazsa developer.apple.com → Identifiers'ta elle kaydedilir,
+yetenek gerekmez); ikisine de profil üretilir, önce eklenti imzalanır. Dağıtım sertifikasının adı hesap sahibinin adıdır;
 Xcode'un imzasında addaki "ç" imzayı geçersiz kılıyordu (ITMS-90035), elle imzada imza gereksinimi takım kimliğinden kurulur.
 - **Sertifika yüklemeden sonra silinmez:** build incelemeye gönderilince imzası yeniden denetlenir; imzalayan sertifika
   iptal edilmişse TestFlight'ta geçerli görünen build inceleme ITMS-90035 (Invalid Signature) ile reddedilir (8.15.0, build
@@ -562,7 +577,8 @@ yenileme, iptal, gelir (Sales and Trends → Subscriptions); **PostHog** uygulam
   ölçülür. `merchant_suggestion_used` (öneriye dokunuldu), `notification_opened` (`kind`: payment, cutoff,
   installment_finished, month_summary, inbox), `installment_finished_shown` (kutlama kartı ilk kez göründü; `count`),
   `month_summary_opened` (`source`: overview, notification), `month_summary_shared`. Kısayollar (App Intents,
-  `Uygulama/Kisayollar.swift`): `shortcut_run` (`intent`: add_purchase, due_this_month); tepedeki iyi haber satırı
+  `Uygulama/Kisayollar.swift`): `shortcut_run` (`intent`: add_purchase, due_this_month); widget'a dokununca `widget_opened` (`target`: ozet,
+  harcama); tepedeki iyi haber satırı
   açılınca `insight_headline_opened` (`id`). Tek satırla kayıt: `quick_line_used` (`installments`, `card`), kayıtta
   `source: quick`. Ekstreyi asistana yönlendirme: `statement_tip_opened`, `statement_prompt_copied`, `assistant_opened`
   (`source`: statement, settings). `notification_setting_changed` (Ayarlar → Bildirimler; `kind`: payment, cutoff,

@@ -59,12 +59,13 @@ ilgili satırdaki "Ödendi" / "Ödedi" düğmesindedir.
 | 26 | Tek satırla kayıt | – | – | 4 | Harcama formunda ada "buzdolabı 36000 bonus 6 taksit" yazıp Bitti'ye bas: tutar, kart ve taksit dolar; kaydı kullanıcı onaylar. Ad içindeki sayı tutar sanılmaz ("iPhone 15") |
 | 27 | Ekstreden ekleme | – | – | 3 | Ayrı yükleme ekranı yok: + (basılı tut) → "Ekstreden ekle" ya da Harcamalar'da bir kez görünen ipucu asistan ekranını açar; hazır istek kopyalanır, ekstre asistana verilir (yazma Premium) |
 | 24 | Banka e-postalarını bağlama | – | – | 4 | Ayarlar → Banka e-postaları: adres, son e-posta durumu, deneme e-postası; Gmail / Outlook / iCloud'dan yönlendirme rehberi (bankadaki adres değişmeden); Gmail onayı ve banka doğrulaması Harcamalar'da "Onayla" ile; kartın son 4 hanesi ilk e-postada sorulur ("•••• 1234 hangi kartın?"); kapalıyken arka planda bakar, eklenen harcamayı bildirir (sırada: YAPILACAKLAR.md) |
-| 25 | Kısayollar (Siri, Spotlight, eylem düğmesi) | – | – | 4 | "Bu ay ne ödeyeceğim?" uygulamayı açmadan söyler (uygulama kilidi açıksa söylemez); "Harcama ekle" formu açar, tutar / ad / taksit verilirse dolu gelir, kaydı kullanıcı onaylar (sırada: banka SMS'i ve Cüzdan otomasyon rehberi, widget) |
+| 25 | Kısayollar (Siri, Spotlight, eylem düğmesi) | – | – | 4 | "Bu ay ne ödeyeceğim?" uygulamayı açmadan söyler (uygulama kilidi açıksa söylemez); "Harcama ekle" formu açar, tutar / ad / taksit verilirse dolu gelir, kaydı kullanıcı onaylar (sırada: banka SMS'i ve Cüzdan otomasyon rehberi) |
 | 25 | Aynı harcamayı yeniden ekleme | – | – | – | Harcamalar'da satıra basılı tut → "Yine" ya da ayrıntıda "Yine ekle": form adı, tutarı, kartı, taksidi ve kategorisiyle dolu, tarih bugün. + düğmesine basılı tutunca son üç işyeri |
 | 26 | Taksit bitince | – | – | – | Son taksidin ödendiği günün ertesinde bildirim ve Özet'in üstünde kart: "Koltuk takımı bitti · Eylül ayından itibaren ayda ₺3.500 boşta"; "Tamam" ile kapanır |
 | 27 | Ay kapanışı | – | – | – | Ayın ilk günü bildirim, ilk on gün Özet'te "Ekim özeti hazır" kartı → ödenen ve önceki aya göre farkı, biten taksitler, gelecek ay, ay içinde harcanan, öne çıkan kategori; "Paylaş" görüntüsünü paylaşır (sırada: geçmiş ayların özetine dönmek) |
+| 28 | Widget'lar | – | – | – | Uygulamayı açmadan: ana ekranda "Bu ay ödenecek" (küçük: tutar, ödenen çubuğu, kalan, sıradaki ödeme; orta: yanında sıradaki üç ödeme ve +) ve "Sıradaki ödemeler" (orta, büyük: yedi ödeme, bu ayın toplamı); kilit ekranında tutar ve sıradaki ödeme, ödenen yüzdesi, tek satır. Dokununca Özet, + ile harcama formu. Uygulama kilidi açıksa tutar yok; telefon kilitliyken kilit ekranında tutarlar gizli |
 
-25–27 yeni; puanları cihazda denendikten sonra verilecek.
+25–28 yeni; puanları cihazda denendikten sonra verilecek.
 
 ## Kaldırılanlar
 

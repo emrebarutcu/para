@@ -1,0 +1,19 @@
+/* Türkçe: anahtarlar zaten Türkçe metin. Dosya, geliştirme dili İngilizce olan eklentide Türkçenin seçilebilmesi için var. */
+"Bu ay ödenecek" = "Bu ay ödenecek";
+"Bu ay ne kadar ödeyeceğin, ne kadarının ödendiği ve sıradaki ödeme." = "Bu ay ne kadar ödeyeceğin, ne kadarının ödendiği ve sıradaki ödeme.";
+"Sıradaki ödemeler" = "Sıradaki ödemeler";
+"Önümüzdeki ödeme günleri: hangi kart, ne kadar, ne zaman." = "Önümüzdeki ödeme günleri: hangi kart, ne kadar, ne zaman.";
+"Sıradaki" = "Sıradaki";
+"Ödenecek taksit yok" = "Ödenecek taksit yok";
+"Bu ay ödemen yok" = "Bu ay ödemen yok";
+"Hepsi ödendi" = "Hepsi ödendi";
+"kalan %@" = "kalan %@";
+"bugün" = "bugün";
+"yarın" = "yarın";
+"%lld gün sonra" = "%lld gün sonra";
+"gecikti" = "gecikti";
+"Nakit" = "Nakit";
+"CashFollow kilitli" = "CashFollow kilitli";
+"Tutarları görmek için uygulamayı aç" = "Tutarları görmek için uygulamayı aç";
+"Ödemelerini görmek için CashFollow'u aç" = "Ödemelerini görmek için CashFollow'u aç";
+"Harcama ekle" = "Harcama ekle";

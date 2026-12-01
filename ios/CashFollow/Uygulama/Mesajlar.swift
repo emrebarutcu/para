@@ -136,6 +136,7 @@ enum Mesajlar {
             return kaydet(.sirada)
         }
         let (sonuc, zeka) = await model.mesajGeldi(metin)
+        WidgetGuncelle.yaz(model)   // uygulama açılmadan eklendi: widget'lar da görsün
         return kaydet(sonuc, zeka: zeka)
     }
 }
