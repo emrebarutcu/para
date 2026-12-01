@@ -80,6 +80,13 @@ enum Bicim {
     }()
     static func date(_ key: String) -> Date? { dayFormat.date(from: key) }
     static func key(_ date: Date) -> String { dayFormat.string(from: date) }
+    // "2026-01" + (-1) → "2025-12"
+    static func ayEkle(_ ym: String, _ n: Int) -> String {
+        let p = ym.split(separator: "-").compactMap { Int($0) }
+        guard p.count >= 2 else { return ym }
+        let i = p[0] * 12 + p[1] - 1 + n
+        return String(format: "%04d-%02d", i / 12, i % 12 + 1)
+    }
 
     // "20 Kasım", başka yılsa "20 Kasım 2027"
     static func day(_ key: String?) -> String {

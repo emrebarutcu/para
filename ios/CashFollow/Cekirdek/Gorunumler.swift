@@ -92,6 +92,46 @@ struct AyOzeti: Decodable, Hashable, Identifiable {
     let added: Int
     let top: Kategori?
     let rising: Kategori?
+    // Kart kart ödenen ("Nakit" kartsız), ilk 5 kategori (id nil: kategorisiz; share yüzde), ayın en büyük 3 harcaması,
+    // gezinme için ilk ay (en eski harcamanın ayı). Eski köprüde yoksa boş
+    struct KartPayi: Decodable, Hashable { let card: String; let total: Double }
+    struct KategoriSatiri: Decodable, Hashable { let id: String?; let name: String; let value: Double; let average: Double?; let share: Double }
+    struct BuyukHarcama: Decodable, Hashable { let id: String; let desc: String; let date: String; let count: Int; let value: Double }
+    var cards: [KartPayi] = []
+    var categories: [KategoriSatiri] = []
+    var biggest: [BuyukHarcama] = []
+    var firstMonth: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case month, paid, previous, next, finished, freed, spent, added, top, rising, cards, categories, biggest, firstMonth
+    }
+    init(month: String, paid: Double, previous: Double, next: Sonraki, finished: [BitenTaksit], freed: Double, spent: Double,
+         added: Int, top: Kategori?, rising: Kategori?, cards: [KartPayi] = [], categories: [KategoriSatiri] = [],
+         biggest: [BuyukHarcama] = [], firstMonth: String? = nil) {
+        self.month = month; self.paid = paid; self.previous = previous; self.next = next; self.finished = finished
+        self.freed = freed; self.spent = spent; self.added = added; self.top = top; self.rising = rising
+        self.cards = cards; self.categories = categories; self.biggest = biggest; self.firstMonth = firstMonth
+    }
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        month = try c.decode(String.self, forKey: .month)
+        paid = try c.decode(Double.self, forKey: .paid)
+        previous = try c.decode(Double.self, forKey: .previous)
+        next = try c.decode(Sonraki.self, forKey: .next)
+        finished = try c.decode([BitenTaksit].self, forKey: .finished)
+        freed = try c.decode(Double.self, forKey: .freed)
+        spent = try c.decode(Double.self, forKey: .spent)
+        added = try c.decode(Int.self, forKey: .added)
+        top = try c.decodeIfPresent(Kategori.self, forKey: .top)
+        rising = try c.decodeIfPresent(Kategori.self, forKey: .rising)
+        cards = try c.decodeIfPresent([KartPayi].self, forKey: .cards) ?? []
+        categories = try c.decodeIfPresent([KategoriSatiri].self, forKey: .categories) ?? []
+        biggest = try c.decodeIfPresent([BuyukHarcama].self, forKey: .biggest) ?? []
+        firstMonth = try c.decodeIfPresent(String.self, forKey: .firstMonth)
+    }
+
+    // Gösterecek bir şey var mı (ödeme ya da harcama)
+    var dolu: Bool { paid > 0.004 || spent > 0.004 }
 }
 
 // Kartın sıradaki hesap kesimi (kopru.js cutoffs): o güne kadar alınan dueBefore'da, sonrası dueAfter'da ödenir

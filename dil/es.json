@@ -1478,7 +1478,6 @@
  "ve {0} taksit daha": "y {0} más",
  "Ayda {0} boşaldı": "{0} al mes liberados",
  "Ay içinde harcanan": "Gastado en el mes",
- "En çok: {0}": "Lo más gastado: {0}",
  "Taksit bitince": "Cuando termina una compra a plazos",
  "Ay özeti": "Resumen del mes",
  "Yine": "Otra vez",
@@ -1667,5 +1666,19 @@
  "#{0} silindi": "#{0} eliminada",
  "{0} harcama etiketlendi": "{0} compras etiquetadas",
  "Sınırsız etiket; ödenen, kalan ve dağılım.": "Etiquetas ilimitadas; pagado, pendiente y desglose.",
- "Ücretsiz sürümde {0} etiket var.": "La versión gratuita tiene {0} etiquetas."
+ "Ücretsiz sürümde {0} etiket var.": "La versión gratuita tiene {0} etiquetas.",
+ "Teklif: {0} {1}, sonra {2} / {3}.": "Oferta: {1} el {0}, después {2} / {3}.",
+ "{0}, sonra {1}": "{0}, después {1}",
+ "%{0} indirim": "{0} % de descuento",
+ "ilk yıl": "primer año",
+ "ilk {0} yıl": "primeros {0} años",
+ "ilk ay": "primer mes",
+ "ilk {0} ay": "primeros {0} meses",
+ "ilk hafta": "primera semana",
+ "ilk {0} hafta": "primeras {0} semanas",
+ "ilk {0} gün": "primeros {0} días",
+ "En büyük harcamalar": "Compras más grandes",
+ "{0} · {1} taksit": "{0} · {1} cuotas",
+ "Harcamanın yüzde {0} kadarı": "{0} % del gasto",
+ "Ay özetleri": "Resúmenes mensuales"
 }

@@ -29,6 +29,9 @@ final class Abonelik: ObservableObject {
     }
 
     @Published private(set) var urunler: [Product] = []
+    // Kullanıcının alabileceği geri kazanma teklifleri (iOS 18+; ürün kimliği → teklif): aboneliği bitmiş eski abone.
+    // Teklif App Store Connect'te (magaza/ayarlar.json → abonelik.geriKazanma); App Store ve StoreKit mesajı da gösterir
+    @Published private(set) var geriKazanma: [String: Product.SubscriptionOffer] = [:]
     @Published private(set) var cihaz: Transaction?        // cihazdaki geçerli abonelik
     @Published private(set) var yenilenecek: Bool?         // cihazdaki abonelik dönem sonunda yenilenecek mi
     @Published private(set) var sunucu: HesapSatiri?
@@ -67,15 +70,31 @@ final class Abonelik: ObservableObject {
         }
     }
 
+    // Uygun geri kazanma teklifleri: grubun yenileme bilgisindeki eligibleWinBackOfferIDs (aboneliği bitmişte de gelir)
+    func geriKazanmaOku() async {
+        guard #available(iOS 18.0, *), premium == false, let ilk = urunler.first,
+              let durumlar = try? await ilk.subscription?.status else { geriKazanma = [:]; return }
+        var uygun = Set<String>()
+        for d in durumlar { if case .verified(let r) = d.renewalInfo { uygun.formUnion(r.eligibleWinBackOfferIDs) } }
+        var bulunan: [String: Product.SubscriptionOffer] = [:]
+        for u in urunler {
+            if let o = u.subscription?.winBackOffers.first(where: { uygun.contains($0.id ?? "") }) { bulunan[u.id] = o }
+        }
+        geriKazanma = bulunan
+    }
+
     // neden: ödeme ekranının hangi kilitten açıldığı (paywall_shown reason); satın alma olaylarına da yazılır, kilit
     // başına dönüşüm böyle ölçülür
-    func satinAl(_ urun: Product, neden: String = "unknown") async {
+    // teklif: geri kazanma teklifiyle (ödeme ekranında gösterildiyse); olaylara offer: win_back yazılır
+    func satinAl(_ urun: Product, neden: String = "unknown", teklif: Product.SubscriptionOffer? = nil) async {
         calisiyor = true
         defer { calisiyor = false }
         hata = nil
-        Analitik.olay("purchase_started", ["product": urun.id, "reason": neden])
+        let ozl: ([String: Any]) -> [String: Any] = { teklif == nil ? $0 : $0.merging(["offer": "win_back"]) { a, _ in a } }
+        Analitik.olay("purchase_started", ozl(["product": urun.id, "reason": neden]))
         var secenekler: Set<Product.PurchaseOption> = []
         if let id = await hesap()?.id, let uuid = UUID(uuidString: id) { secenekler.insert(.appAccountToken(uuid)) }
+        if let teklif, #available(iOS 18.0, *) { secenekler.insert(.winBackOffer(teklif)) }
         do {
             switch try await urun.purchase(options: secenekler) {
             case .success(let sonuc):
@@ -89,18 +108,18 @@ final class Abonelik: ObservableObject {
                 // Fiyat bilgi içindir (gelir değil): deneme başlangıcında ücret alınmaz; gerçek tahsilatı sunucu gönderir.
                 // environment: Production (App Store) / Sandbox (TestFlight, App Review) / Xcode; sunucunun
                 // subscription_* olaylarındakiyle aynı değerler, panoda test alımlarını ayırmak için
-                Analitik.olay("purchase_completed", ["product": urun.id, "reason": neden, "trial": Self.deneme(t),
-                                                     "price": NSDecimalNumber(decimal: urun.price).doubleValue,
+                Analitik.olay("purchase_completed", ozl(["product": urun.id, "reason": neden, "trial": Self.deneme(t),
+                                                     "price": NSDecimalNumber(decimal: teklif?.price ?? urun.price).doubleValue,
                                                      "currency": urun.priceFormatStyle.currencyCode,
                                                      "environment": t.environment.rawValue,
-                                                     "original_transaction_id": String(t.originalID)])
+                                                     "original_transaction_id": String(t.originalID)]))
                 Analitik.takmaAd("appstore-\(t.originalID)")
                 await hesabaBagla()
             case .pending:
                 hata = L("Satın alma onay bekliyor (ör. Aile Paylaşımı'nda ebeveyn onayı). Onaylanınca Premium kendiliğinden açılır.")
                 Analitik.olay("purchase_pending", ["product": urun.id, "reason": neden])
             case .userCancelled:
-                Analitik.olay("purchase_cancelled", ["product": urun.id, "reason": neden])
+                Analitik.olay("purchase_cancelled", ozl(["product": urun.id, "reason": neden]))
             @unknown default:
                 break
             }

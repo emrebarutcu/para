@@ -1478,7 +1478,6 @@
  "ve {0} taksit daha": "and {0} more",
  "Ayda {0} boşaldı": "{0} a month freed up",
  "Ay içinde harcanan": "Spent during the month",
- "En çok: {0}": "Most spent on: {0}",
  "Taksit bitince": "When an installment plan ends",
  "Ay özeti": "Monthly recap",
  "Yine": "Again",
@@ -1667,5 +1666,19 @@
  "#{0} silindi": "#{0} deleted",
  "{0} harcama etiketlendi": "{0} purchases tagged",
  "Sınırsız etiket; ödenen, kalan ve dağılım.": "Unlimited tags; paid, left and the breakdown.",
- "Ücretsiz sürümde {0} etiket var.": "The free version has {0} tags."
+ "Ücretsiz sürümde {0} etiket var.": "The free version has {0} tags.",
+ "Teklif: {0} {1}, sonra {2} / {3}.": "Offer: {1} for the {0}, then {2} / {3}.",
+ "{0}, sonra {1}": "{0}, then {1}",
+ "%{0} indirim": "{0}% off",
+ "ilk yıl": "first year",
+ "ilk {0} yıl": "first {0} years",
+ "ilk ay": "first month",
+ "ilk {0} ay": "first {0} months",
+ "ilk hafta": "first week",
+ "ilk {0} hafta": "first {0} weeks",
+ "ilk {0} gün": "first {0} days",
+ "En büyük harcamalar": "Biggest purchases",
+ "{0} · {1} taksit": "{0} · {1} installments",
+ "Harcamanın yüzde {0} kadarı": "{0}% of spending",
+ "Ay özetleri": "Monthly summaries"
 }

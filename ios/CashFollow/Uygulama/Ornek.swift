@@ -279,7 +279,15 @@ struct GrafikGalerisi: View {
         let market = AyOzeti.Kategori(id: "market", name: tr ? "Market" : "Groceries", value: tr ? 9200 : 460, average: tr ? 7400 : 380)
         let ozet = AyOzeti(month: "2026-10", paid: tr ? 49955 : 2480, previous: tr ? 52300 : 2610,
                            next: AyOzeti.Sonraki(month: "2026-11", total: tr ? 42075 : 2190), finished: [biten], freed: biten.monthly,
-                           spent: tr ? 38200 : 1930, added: 14, top: market, rising: market)
+                           spent: tr ? 38200 : 1930, added: 14, top: market, rising: market,
+                           cards: tr ? [.init(card: "Bonus", total: 24300), .init(card: "Axess", total: 17655), .init(card: "Nakit", total: 8000)]
+                                     : [.init(card: "Chase", total: 1290), .init(card: "Amex", total: 830), .init(card: "Nakit", total: 360)],
+                           categories: [.init(id: "market", name: market.name, value: market.value, average: market.average, share: 24.08),
+                                        .init(id: "yeme", name: tr ? "Yeme içme" : "Dining", value: tr ? 6100 : 310, average: nil, share: 15.97),
+                                        .init(id: "ulasim", name: tr ? "Ulaşım" : "Transport", value: tr ? 4300 : 210, average: nil, share: 11.26)],
+                           biggest: [.init(id: "p9", desc: tr ? "Buzdolabı" : "Fridge", date: "2026-10-12", count: tr ? 9 : 1, value: tr ? 32000 : 1150),
+                                     .init(id: "p10", desc: tr ? "Uçak bileti" : "Flights", date: "2026-10-03", count: 1, value: tr ? 8400 : 420)],
+                           firstMonth: "2026-06")
         return NavigationStack {
             Sayfa {
                 BitenTaksitKarti(bitenler: [biten], kapat: {})

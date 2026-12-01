@@ -1478,7 +1478,6 @@
  "ve {0} taksit daha": "외 {0}건",
  "Ayda {0} boşaldı": "매달 {0} 여유가 생겼어요",
  "Ay içinde harcanan": "한 달 지출",
- "En çok: {0}": "가장 많이: {0}",
  "Taksit bitince": "할부가 끝났을 때",
  "Ay özeti": "월간 요약",
  "Yine": "다시",
@@ -1667,5 +1666,19 @@
  "#{0} silindi": "#{0} 삭제됨",
  "{0} harcama etiketlendi": "구매 {0}건에 태그를 붙였어요",
  "Sınırsız etiket; ödenen, kalan ve dağılım.": "태그 무제한; 결제됨, 남음, 내역.",
- "Ücretsiz sürümde {0} etiket var.": "무료 버전은 태그 {0}개예요."
+ "Ücretsiz sürümde {0} etiket var.": "무료 버전은 태그 {0}개예요.",
+ "Teklif: {0} {1}, sonra {2} / {3}.": "혜택: {0} {1}, 이후 {2} / {3}.",
+ "{0}, sonra {1}": "{0}, 이후 {1}",
+ "%{0} indirim": "{0}% 할인",
+ "ilk yıl": "첫 1년",
+ "ilk {0} yıl": "첫 {0}년",
+ "ilk ay": "첫 달",
+ "ilk {0} ay": "첫 {0}개월",
+ "ilk hafta": "첫 주",
+ "ilk {0} hafta": "첫 {0}주",
+ "ilk {0} gün": "첫 {0}일",
+ "En büyük harcamalar": "가장 큰 지출",
+ "{0} · {1} taksit": "{0} · {1}개월 할부",
+ "Harcamanın yüzde {0} kadarı": "지출의 {0}%",
+ "Ay özetleri": "월별 요약"
 }

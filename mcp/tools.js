@@ -2513,7 +2513,7 @@ export const TOOLS = [
   {
     name: "get_month_summary",
     title: "Month summary (Ay kapanışı)",
-    description: "One month in review, like the app's month summary: what was paid that month (card statements and cash installments, on their due days), the month before and the month after, installment purchases whose last installment was paid that month (finished; freed = the monthly amount they free up from then on), what was spent in the month by purchase date, how many purchases were added, the biggest category and the one that rose most against its average of the previous 3 months. Default: the month before the current one.",
+    description: "One month in review, like the app's month summary: what was paid that month (card statements and cash installments, on their due days), the month before and the month after, installment purchases whose last installment was paid that month (finished; freed = the monthly amount they free up from then on), what was spent in the month by purchase date, how many purchases were added, the biggest category and the one that rose most against its average of the previous 3 months; cards: what was paid that month per card (\"Nakit\" = cash); categories: the top 5 spending categories (share in %, id null = uncategorized); biggest: the 3 biggest purchases made that month (the whole purchase, every installment); firstMonth: the month of the oldest purchase (earlier months have nothing to review). Default: the month before the current one.",
     inputSchema: obj({ month: S.month("Month to review, YYYY-MM. Default: the month before the current one.") }),
     annotations: READ,
     async run(args, ctx) {

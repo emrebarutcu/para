@@ -14,6 +14,7 @@ struct OzetEkrani: View {
     @State private var bitenler: [BitenTaksit] = []   // son iki haftada biten, kapatılmamış taksitler (kutlama kartı)
     @State private var kutla = 0                        // yeni bir kutlama ilk kez göründü: titreşim
     @State private var aySonu: AyOzeti?                 // ayın ilk on gününde geçen ayın özeti (kart)
+    @State private var gecenAy: AyOzeti?                // geçen ayın özeti (altta her zaman "Ay özetleri" satırı)
     @State private var acikOzet: AyOzeti?               // açık ay özeti sayfası
     @AppStorage("aykapanisi.kapatilan") private var ozetKapatilan = ""   // kapatılan özetin ayı ("2026-10")
 
@@ -42,6 +43,13 @@ struct OzetEkrani: View {
                         }
                         IcgoruBolumu()
                         if !bos || baslarken?.gelir == true { NakitKarti() }
+                        // Ay özetleri her zaman: ilk on gündeki "özeti hazır" kartı görünmüyorsa altta bir satır
+                        if !bos, let g = gecenAy, g.dolu, aySonu == nil || ozetKapatilan == aySonu?.month {
+                            AyOzetleriSatiri(ozet: g) {
+                                acikOzet = g
+                                Analitik.olay("month_summary_opened", ["source": "overview_link"])
+                            }
+                        }
                     }
                 }
             }
@@ -133,8 +141,9 @@ struct OzetEkrani: View {
                 Analitik.olay("installment_finished_shown", ["count": ilkKez.count])
             }
         }
-        let o = Bicim.takvim.component(.day, from: bugun) <= 10 ? motor.monthSummary() : nil
-        aySonu = (o?.paid ?? 0) > 0.004 ? o : nil
+        let o = motor.monthSummary()
+        gecenAy = o
+        aySonu = Bicim.takvim.component(.day, from: bugun) <= 10 && (o?.paid ?? 0) > 0.004 ? o : nil
     }
 
     private func kutlamayiKapat() {
@@ -311,6 +320,30 @@ struct AyKapanisiKarti: View {
         }
         .buttonStyle(.plain)
         .contextMenu { Button(L("Kapat"), systemImage: "xmark", action: kapat) }
+    }
+}
+
+// Özet'in altında her zaman: "Ay özetleri · Kasım: ₺10.200 ödedin" → geçen ayın özeti (oradan önceki aylara gidilir)
+struct AyOzetleriSatiri: View {
+    let ozet: AyOzeti
+    let ac: () -> Void
+
+    var body: some View {
+        Button(action: ac) {
+            Kart {
+                HStack(spacing: 12) {
+                    Image(systemName: "calendar").font(.title3).foregroundStyle(Tema.metin2)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("Ay özetleri")).font(.body.weight(.semibold)).foregroundStyle(Tema.metin)
+                        Text(AyOzetiEkrani.ayAdi(ozet.month) + ": " + AyOzetiEkrani.tekSatir(ozet))
+                            .font(.footnote).foregroundStyle(Tema.metin2).monospacedDigit().lineLimit(1)
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Tema.metin3)
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 }
 

@@ -1478,7 +1478,6 @@
  "ve {0} taksit daha": "en nog {0}",
  "Ayda {0} boşaldı": "{0} per maand vrijgekomen",
  "Ay içinde harcanan": "Uitgegeven in de maand",
- "En çok: {0}": "Meeste: {0}",
  "Taksit bitince": "Als een termijnaankoop is afbetaald",
  "Ay özeti": "Maandoverzicht",
  "Yine": "Opnieuw",
@@ -1667,5 +1666,19 @@
  "#{0} silindi": "#{0} verwijderd",
  "{0} harcama etiketlendi": "{0} aankopen gelabeld",
  "Sınırsız etiket; ödenen, kalan ve dağılım.": "Onbeperkt labels; betaald, open en verdeling.",
- "Ücretsiz sürümde {0} etiket var.": "De gratis versie heeft {0} labels."
+ "Ücretsiz sürümde {0} etiket var.": "De gratis versie heeft {0} labels.",
+ "Teklif: {0} {1}, sonra {2} / {3}.": "Aanbieding: {1} voor het {0}, daarna {2} / {3}.",
+ "{0}, sonra {1}": "{0}, daarna {1}",
+ "%{0} indirim": "{0}% korting",
+ "ilk yıl": "eerste jaar",
+ "ilk {0} yıl": "eerste {0} jaar",
+ "ilk ay": "eerste maand",
+ "ilk {0} ay": "eerste {0} maanden",
+ "ilk hafta": "eerste week",
+ "ilk {0} hafta": "eerste {0} weken",
+ "ilk {0} gün": "eerste {0} dagen",
+ "En büyük harcamalar": "Grootste aankopen",
+ "{0} · {1} taksit": "{0} · {1} termijnen",
+ "Harcamanın yüzde {0} kadarı": "{0}% van de uitgaven",
+ "Ay özetleri": "Maandoverzichten"
 }

@@ -30,6 +30,8 @@ struct PremiumEkrani: View {
         var denemeBitis: Date?     // ücretin başlayacağı gün
         var rozet: String?         // "%52 tasarruf"
         var urun: Product?
+        var teklif: Product.SubscriptionOffer?   // geri kazanma teklifi (eski abone): fiyat teklifinki
+        var sonraki: String?       // teklifte: teklifin süresi ve sonraki fiyat ("ilk yıl, sonra $39.99")
     }
 
     // Faydalar: en fazla 5 madde (taranabilsin), açan kilidinki ilk sırada. Bütün liste Ayarlar → CashFollow Premium'da
@@ -128,6 +130,7 @@ struct PremiumEkrani: View {
             Analitik.olay("paywall_shown", ["reason": neden])
             aylar = (try? model.read("get_cashflow", ["months": 12, "include_items": false]) as Akis)?.months ?? []
             await abonelik.urunleriYukle()
+            await abonelik.geriKazanmaOku()
             var uygun: Set<String> = []
             for u in abonelik.urunler where await u.subscription?.isEligibleForIntroOffer == true { uygun.insert(u.id) }
             denemeUygun = uygun
@@ -203,7 +206,7 @@ struct PremiumEkrani: View {
     // Ödenecek tutar (fiyat) satırın en belirgin rakamı (3.1.2)
     private func planSatiri(_ p: Plan) -> some View {
         let sec = p.id == secili
-        let alt = [p.aylikKarsilik.map { L("ayda {0}", $0) } ?? L("her ay ödenir"), p.deneme.map { L("{0} ücretsiz", $0) }]
+        let alt = [p.sonraki ?? p.aylikKarsilik.map { L("ayda {0}", $0) } ?? L("her ay ödenir"), p.deneme.map { L("{0} ücretsiz", $0) }]
             .compactMap { $0 }.joined(separator: " · ")
         let sekil = RoundedRectangle(cornerRadius: Tema.yaricapOrta, style: .continuous)
         return Button { withAnimation(.snappy(duration: 0.2)) { secili = p.id } } label: {
@@ -235,7 +238,7 @@ struct PremiumEkrani: View {
     private var altCubuk: some View {
         let p = secim
         return VStack(spacing: 10) {
-            Button { if let u = p?.urun { Task { await abonelik.satinAl(u, neden: neden) } } } label: {
+            Button { if let u = p?.urun { Task { await abonelik.satinAl(u, neden: neden, teklif: p?.teklif) } } } label: {
                 ZStack {
                     Text(p?.deneme.map { L("{0} ücretsiz dene", $0) } ?? L("Abone ol")).opacity(abonelik.calisiyor ? 0 : 1)
                     if abonelik.calisiyor { ProgressView().tint(Tema.ustMetin) }
@@ -273,6 +276,10 @@ struct PremiumEkrani: View {
     // Fiyat, dönem, deneme ve kendiliğinden yenilenme (App Store yönergesi 3.1.2). Denemede ücretin başlayacağı gün
     // yazılır: "ne zaman ödeyeceğim" kaygısı denemeye başlamayı en çok durduran şey
     private func kisaAciklama(_ p: Plan) -> String {
+        if let o = p.teklif, let u = p.urun {
+            return L("Teklif: {0} {1}, sonra {2} / {3}.", Self.ilkDonem(o), p.fiyat, u.displayPrice, p.donem) + " "
+                + L("Kendiliğinden yenilenir, istediğin zaman iptal et.")
+        }
         if p.deneme != nil, let bitis = p.denemeBitis {
             let gun = bitis.formatted(Bicim.tarih.day().month(.wide))
             return L("Bugün ödeme yok: {0} tarihine kadar ücretsiz, sonra {1} / {2}. Kendiliğinden yenilenir; o tarihten önce iptal edersen ücret alınmaz.",
@@ -318,11 +325,32 @@ struct PremiumEkrani: View {
                 let oran = 1 - NSDecimalNumber(decimal: u.price).doubleValue / (NSDecimalNumber(decimal: a.price).doubleValue * 12)
                 if oran >= 0.1 { p.rozet = L("%{0} tasarruf", Int((oran * 100).rounded())) }
             }
+            // Geri kazanma teklifi (eski abone; deneme hakkı yoktur): fiyat teklifinki, rozet indirim, altında sonraki fiyat
+            if let o = abonelik.geriKazanma[u.id], u.price > 0 {
+                p.teklif = o
+                p.fiyat = o.displayPrice
+                p.sonraki = L("{0}, sonra {1}", Self.ilkDonem(o), u.displayPrice)
+                p.aylikKarsilik = nil
+                let oran = 1 - NSDecimalNumber(decimal: o.price / u.price).doubleValue
+                p.rozet = oran >= 0.05 ? L("%{0} indirim", Int((oran * 100).rounded())) : nil
+                return p
+            }
             if let o = s.introductoryOffer, o.paymentMode == .freeTrial, denemeUygun.contains(u.id) {
                 p.deneme = Self.sure(o.period)
                 p.denemeBitis = Self.bitis(o.period)
             }
             return p
+        }
+    }
+
+    // Teklifin süresi: "ilk yıl", "ilk 3 ay"
+    private static func ilkDonem(_ o: Product.SubscriptionOffer) -> String {
+        let n = o.period.value * max(o.periodCount, 1)
+        switch o.period.unit {
+        case .year: return n == 1 ? L("ilk yıl") : L("ilk {0} yıl", n)
+        case .month: return n == 1 ? L("ilk ay") : L("ilk {0} ay", n)
+        case .week: return n == 1 ? L("ilk hafta") : L("ilk {0} hafta", n)
+        default: return L("ilk {0} gün", n)
         }
     }
 

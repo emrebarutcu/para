@@ -1,19 +1,28 @@
 import SwiftUI
 
-// Ay kapanışı: geçen ayın bir ekranlık özeti (icgoru.js monthSummary). Ödenen toplam ve önceki aya göre farkı, biten
-// taksitler ve boşalan aylık tutar, gelecek ay, ay içinde yapılan harcama ve öne çıkan kategori. Özet'teki karttan
-// (ayın ilk on günü) ve ayın ilk günü gelen bildirimden açılır. "Paylaş" kartın görüntüsünü paylaşır: tutarlar
-// görünür, neyi kiminle paylaşacağını kullanıcı seçer; uygulama hiçbir yere göndermez.
+// Ay kapanışı: bir ayın bir ekranlık özeti (icgoru.js monthSummary). Ödenen toplam ve önceki aya göre farkı, kart kart
+// ödenen, biten taksitler ve boşalan aylık tutar, ay içinde yapılan harcama ve kategorileri, ayın en büyük harcamaları,
+// sonraki ayın ödemesi. Özet'teki karttan (ayın ilk on günü), Özet'in altındaki "Ay özetleri" satırından (her zaman) ve
+// ayın ilk günü gelen bildirimden açılır; ‹ › ile en eski harcamanın ayına kadar geri gidilir (geçen aydan ileri
+// gidilmez: bu ay Özet'te). "Paylaş" kartın görüntüsünü paylaşır: tutarlar görünür, neyi kiminle paylaşacağını
+// kullanıcı seçer; uygulama hiçbir yere göndermez.
 struct AyOzetiEkrani: View {
     @Environment(\.dismiss) private var dismiss
-    let ozet: AyOzeti
+    @EnvironmentObject private var model: Model
+    @State var ozet: AyOzeti
     var kapat: (() -> Void)? = nil
     @State private var goruntu: Image?
+
+    // Gezinme sınırları: en eski harcamanın ayı … geçen ay
+    private var gecenAy: String { Bicim.ayEkle(String(Bicim.key(Date()).prefix(7)), -1) }
+    private var oncekiVar: Bool { ozet.month > (ozet.firstMonth ?? ozet.month) }
+    private var sonrakiVar: Bool { ozet.month < gecenAy }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    gezinme
                     AyOzetiKarti(ozet: ozet)
                     if let g = goruntu {
                         ShareLink(item: g, preview: SharePreview(L("{0} özeti", Self.ayAdi(ozet.month)), image: g)) {
@@ -34,8 +43,31 @@ struct AyOzetiEkrani: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button(L("Bitti")) { kapat?(); dismiss() }.fontWeight(.semibold) }
             }
-            .task { goruntu = Self.resim(ozet) }
+            .task(id: ozet.month) { goruntu = Self.resim(ozet) }
         }
+    }
+
+    // ‹ Ekim 2026 › : önceki / sonraki ayın özeti (köprüden, hemen)
+    private var gezinme: some View {
+        HStack {
+            Button { git(-1) } label: { Image(systemName: "chevron.backward").frame(width: 44, height: 36) }
+                .disabled(!oncekiVar).accessibilityLabel(L("Önceki ay"))
+            Spacer()
+            Text(Bicim.month(ozet.month)).font(.headline).foregroundStyle(Tema.metin).contentTransition(.numericText())
+            Spacer()
+            Button { git(1) } label: { Image(systemName: "chevron.forward").frame(width: 44, height: 36) }
+                .disabled(!sonrakiVar).accessibilityLabel(L("Sonraki ay"))
+        }
+        .font(.body.weight(.semibold))
+        .foregroundStyle(Tema.metin)
+        .buttonStyle(.plain)
+        .background(Tema.yuzey, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func git(_ n: Int) {
+        guard let o = model.motor?.monthSummary(Bicim.ayEkle(ozet.month, n)) else { return }
+        withAnimation(.snappy(duration: 0.25)) { ozet = o }
+        Analitik.olay("month_summary_navigated", ["direction": n < 0 ? "back" : "forward"])
     }
 
     // "2026-10" → "Ekim" (yalnızca ayın adı, uygulamanın dilinde: "October", "10月", "10월")
@@ -94,23 +126,76 @@ struct AyOzetiKarti: View {
                     }
                 }
             }
-            Ayirici()
-            VStack(spacing: 8) {
-                // Özet geçen ayındır: "gelecek ay" demek içinde bulunulan ayı karıştırır; ayın adıyla yazılır ("Kasım ödemesi")
-                Satir(title: L("{0} ödemesi", AyOzetiEkrani.ayAdi(ozet.next.month)), value: Bicim.tl(ozet.next.total, fraction: false))
-                if ozet.spent > 0.004 {
-                    Satir(title: L("Ay içinde harcanan"), value: Bicim.tl(ozet.spent, fraction: false))
+            // Kart kart ödenen (birden çok kart ya da kart ve nakit varsa)
+            if ozet.cards.count > 1 {
+                Ayirici()
+                VStack(spacing: 8) {
+                    ForEach(ozet.cards, id: \.card) { k in
+                        HStack(spacing: 8) {
+                            Image(systemName: k.card == "Nakit" ? "banknote" : "creditcard").font(.footnote).foregroundStyle(Tema.metin3)
+                                .frame(width: 18)
+                            Text(Bicim.kartAdi(k.card)).foregroundStyle(Tema.metin).lineLimit(1)
+                            Spacer()
+                            Text(Bicim.tl(k.total, fraction: false)).foregroundStyle(Tema.metin).monospacedDigit()
+                        }
+                    }
                 }
-                if let k = ozet.rising, let ort = k.average {
-                    Satir(title: L("{0} harcaman arttı", k.name), value: Bicim.isaret("+", Bicim.tl(k.value - ort, fraction: false)), color: Tema.uyari)
-                } else if let k = ozet.top {
-                    Satir(title: L("En çok: {0}", k.name), value: Bicim.tl(k.value, fraction: false))
+                .font(.subheadline)
+            }
+            // Ay içinde harcanan ve kategorileri (yüzdesiyle çubuk); ortalamasının üstüne çıkan turuncu
+            if ozet.spent > 0.004 {
+                Ayirici()
+                VStack(alignment: .leading, spacing: 10) {
+                    Satir(title: L("Ay içinde harcanan"), value: Bicim.tl(ozet.spent, fraction: false))
+                        .font(.subheadline.weight(.semibold))
+                    ForEach(ozet.categories, id: \.self) { k in kategori(k) }
+                    if let k = ozet.rising, let ort = k.average {
+                        Label(L("{0} harcaman arttı", k.name) + " · " + Bicim.isaret("+", Bicim.tl(k.value - ort, fraction: false)),
+                              systemImage: "arrow.up.right")
+                            .font(.footnote.weight(.semibold)).foregroundStyle(Tema.uyari).monospacedDigit()
+                    }
                 }
             }
-            .font(.subheadline)
+            // Ayın en büyük harcamaları
+            if !ozet.biggest.isEmpty {
+                Ayirici()
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(L("En büyük harcamalar")).font(.footnote.weight(.semibold)).foregroundStyle(Tema.metin2)
+                    ForEach(ozet.biggest, id: \.self) { b in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(b.desc).foregroundStyle(Tema.metin).lineLimit(1)
+                                Text(b.count > 1 ? L("{0} · {1} taksit", Bicim.day(b.date), b.count) : Bicim.day(b.date))
+                                    .font(.caption).foregroundStyle(Tema.metin3)
+                            }
+                            Spacer()
+                            Text(Bicim.tl(b.value, fraction: false)).foregroundStyle(Tema.metin).monospacedDigit()
+                        }
+                    }
+                }
+                .font(.subheadline)
+            }
+            Ayirici()
+            // Özet geçmiş ayındır: "gelecek ay" demek içinde bulunulan ayı karıştırır; ayın adıyla yazılır ("Kasım ödemesi")
+            Satir(title: L("{0} ödemesi", AyOzetiEkrani.ayAdi(ozet.next.month)), value: Bicim.tl(ozet.next.total, fraction: false))
+                .font(.subheadline)
             if imza {
                 Text("CashFollow").font(.caption.weight(.semibold)).foregroundStyle(Tema.metin3).frame(maxWidth: .infinity, alignment: .trailing)
             }
+        }
+    }
+
+    // Kategori: adı, tutarı ve payı kadar çubuk (ortalamasının üstündeyse turuncu)
+    private func kategori(_ k: AyOzeti.KategoriSatiri) -> some View {
+        let artti = k.id != nil && k.id == ozet.rising?.id
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(k.name).foregroundStyle(Tema.metin).lineLimit(1)
+                Spacer()
+                Text(Bicim.tl(k.value, fraction: false)).foregroundStyle(Tema.metin2).monospacedDigit()
+            }
+            .font(.footnote)
+            Doluluk(used: k.share, limit: 100, renk: artti ? Tema.uyari : Tema.metin2, erisim: L("Harcamanın yüzde {0} kadarı", Int(k.share.rounded())))
         }
     }
 }

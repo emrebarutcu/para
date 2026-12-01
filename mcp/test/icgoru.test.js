@@ -400,7 +400,13 @@ test("ay kapanışı: ödenen, önceki ve sonraki ay, biten taksitler, kategoril
   // Ortalama, harcaması olan önceki aylardan (Ağustos: Koltuk; Eylül: Migros 1200): 1200 / 2
   assert.deepEqual(o.top, { id: "market", name: "Market", value: 2000, average: 600 });
   assert.deepEqual(o.rising, { id: "market", name: "Market", value: 2000, average: 600 });
+  // Kart kart ödenen, kategoriler (kategorisiz de), ayın en büyük harcamaları, gezinme için ilk ay
+  assert.deepEqual(o.cards, [{ card: "Nakit", total: 5000 }, { card: "Bonus", total: 4000 }, { card: "World", total: 1200 }]);
+  assert.deepEqual(o.categories.map(k => [k.id, k.name, k.value, k.share]), [[null, "Kategorisiz", 5000, 71.43], ["market", "Market", 2000, 28.57]]);
+  assert.deepEqual(o.biggest.map(x => [x.desc, x.date, x.value, x.count]), [["Kira", "2026-10-05", 5000, 1], ["Migros", "2026-10-10", 2000, 1]]);
+  assert.equal(o.firstMonth, "2026-08");
   // Harcaması olmayan ay: sıfırlar, kategoriler null
   const bos = I.monthSummary(T.hydrate(base()), T.parseDate("2026-10-01").idx, "2026-11-03");
   assert.deepEqual([bos.paid, bos.previous, bos.next.total, bos.finished.length, bos.added, bos.top, bos.rising], [0, 0, 0, 0, 0, null, null]);
+  assert.deepEqual([bos.cards, bos.categories, bos.biggest, bos.firstMonth], [[], [], [], "2026-10"]);
 });

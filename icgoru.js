@@ -613,12 +613,29 @@
     const rising = cats.rows.filter(r => r.id && r.average != null && r.average > EPS && r.value > r.average)
       .sort((a, b) => (b.value - b.average) - (a.value - a.average))[0];
     const from = T.dateKey(idx, 1), to = T.dateKey(idx, 31);
+    const purchases = known(state).purchases;
+    // Kart kart ödenen (hesaba katılmayan kart yok; kartı silinmiş ya da kartsız: nakit), büyükten küçüğe
+    const cur = months.find(m => m.idx === idx);
+    const cards = Object.entries(cur?.byCard || {}).filter(([, v]) => v > EPS)
+      .map(([id, v]) => ({ card: id === T.CASH ? "Nakit" : state.cards.find(c => c.id === id)?.name ?? "Nakit", total: v }))
+      .reduce((a, x) => { const o = a.find(y => y.card === x.card); if (o) o.total += x.total; else a.push(x); return a; }, [])
+      .map(x => ({ ...x, total: round(x.total) })).sort((a, b) => b.total - a.total);
+    // Ayın en büyük harcamaları (alış tarihine göre; taksitlinin tamamı, tekrarlayanın o ayki tekrarı), ana para biriminde
+    const biggest = purchases.flatMap(p => R.between(p, from, to).map(x => ({ p, date: x.date })))
+      .map(({ p, date }) => ({ id: p.id, desc: p.desc, date, count: T.planLength(p), category: p.category ?? null,
+        value: V.toTry(T.originalTotal(p), T.assetOf(p, home), rates, home) }))
+      .filter(x => x.value != null && x.value > EPS).sort((a, b) => b.value - a.value).slice(0, 3)
+      .map(x => ({ ...x, value: round(x.value) }));
+    // Gezinme için ilk ay: en eski harcamanın ayı (yoksa bu ay)
+    const first = purchases.reduce((m, p) => { const d = T.parseDate(p.date); return d && d.idx < m ? d.idx : m; }, idx);
     return {
       month: T.monthKey(idx), paid: round(at(idx)), previous: round(at(idx - 1)),
       next: { month: T.monthKey(idx + 1), total: round(at(idx + 1)) },
       finished, freed: round(finished.reduce((s, f) => s + f.monthly, 0)),
-      spent: round(cats.total), added: known(state).purchases.reduce((n, p) => n + R.between(p, from, to).length, 0),
+      spent: round(cats.total), added: purchases.reduce((n, p) => n + R.between(p, from, to).length, 0),
       top: row(cats.rows.find(r => r.id)), rising: row(rising),
+      cards, categories: cats.rows.slice(0, 5).map(r => ({ ...row(r), id: r.id || null, name: r.id ? r.name : L("Kategorisiz"), share: round(r.share * 100) })),
+      biggest, firstMonth: T.monthKey(Math.min(first, idx)),
     };
   }
 

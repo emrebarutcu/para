@@ -1478,7 +1478,6 @@
  "ve {0} taksit daha": "ほか{0}件",
  "Ayda {0} boşaldı": "毎月{0}の余裕ができました",
  "Ay içinde harcanan": "月内の支出",
- "En çok: {0}": "最多：{0}",
  "Taksit bitince": "分割払いが完了したとき",
  "Ay özeti": "月のまとめ",
  "Yine": "もう一度",
@@ -1667,5 +1666,19 @@
  "#{0} silindi": "#{0} を削除しました",
  "{0} harcama etiketlendi": "{0}件の購入にタグを付けました",
  "Sınırsız etiket; ödenen, kalan ve dağılım.": "タグ無制限。支払済み・残り・内訳。",
- "Ücretsiz sürümde {0} etiket var.": "無料版のタグは{0}個です。"
+ "Ücretsiz sürümde {0} etiket var.": "無料版のタグは{0}個です。",
+ "Teklif: {0} {1}, sonra {2} / {3}.": "特典：{0}は{1}、その後は{2} / {3}。",
+ "{0}, sonra {1}": "{0}、その後{1}",
+ "%{0} indirim": "{0}%オフ",
+ "ilk yıl": "最初の1年",
+ "ilk {0} yıl": "最初の{0}年",
+ "ilk ay": "最初の1か月",
+ "ilk {0} ay": "最初の{0}か月",
+ "ilk hafta": "最初の1週間",
+ "ilk {0} hafta": "最初の{0}週間",
+ "ilk {0} gün": "最初の{0}日間",
+ "En büyük harcamalar": "大きな買い物",
+ "{0} · {1} taksit": "{0}・{1}回払い",
+ "Harcamanın yüzde {0} kadarı": "支出の{0}%",
+ "Ay özetleri": "月のまとめ"
 }

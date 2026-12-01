@@ -62,7 +62,7 @@ ilgili satırdaki "Ödendi" / "Ödedi" düğmesindedir.
 | 25 | Kısayollar (Siri, Spotlight, eylem düğmesi) | – | – | 4 | "Bu ay ne ödeyeceğim?" uygulamayı açmadan söyler (uygulama kilidi açıksa söylemez); "Harcama ekle" formu açar, tutar / ad / taksit verilirse dolu gelir, kaydı kullanıcı onaylar (sırada: banka SMS'i ve Cüzdan otomasyon rehberi, widget) |
 | 25 | Aynı harcamayı yeniden ekleme | – | – | – | Harcamalar'da satıra basılı tut → "Yine" ya da ayrıntıda "Yine ekle": form adı, tutarı, kartı, taksidi ve kategorisiyle dolu, tarih bugün. + düğmesine basılı tutunca son üç işyeri |
 | 26 | Taksit bitince | – | – | – | Son taksidin ödendiği günün ertesinde bildirim ve Özet'in üstünde kart: "Koltuk takımı bitti · Eylül ayından itibaren ayda ₺3.500 boşta"; "Tamam" ile kapanır |
-| 27 | Ay kapanışı | – | – | – | Ayın ilk günü bildirim, ilk on gün Özet'te "Ekim özeti hazır" kartı → ödenen ve önceki aya göre farkı, biten taksitler, gelecek ay, ay içinde harcanan, öne çıkan kategori; "Paylaş" görüntüsünü paylaşır (sırada: geçmiş ayların özetine dönmek) |
+| 27 | Ay kapanışı | – | – | – | Ayın ilk günü bildirim, ilk on gün Özet'te "Ekim özeti hazır" kartı, sonra (ya da kart kapatılınca) Özet'in altında her zaman "Ay özetleri" satırı → ödenen ve önceki aya göre farkı, kart kart ödenen, biten taksitler, ay içinde harcanan ve ilk 5 kategori (payı kadar çubuk; ortalamasını aşan turuncu), ayın en büyük 3 harcaması, sonraki ayın ödemesi; ‹ › ile en eski harcamanın ayına kadar geçmiş aylar (1.5.0); "Paylaş" görüntüsünü paylaşır |
 
 25–27 yeni; puanları cihazda denendikten sonra verilecek.
 
