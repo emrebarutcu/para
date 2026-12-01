@@ -9,7 +9,9 @@
   asc_magaza.py eski-build[-kuru]    → TestFlight'ta version.js'teki sürümden büyük sürümlü build'leri süresi dolmuş
                                         yapar (kuru: yalnızca listeler; geri alınamaz)
   asc_magaza.py abonelik             → yalnızca abonelikler: dil metinleri, ülkeler, ücretsiz deneme süresi
-                                        (ayarlar.json → abonelik.deneme); sürüme, metinlere, görüntülere dokunmaz
+                                        (ayarlar.json → abonelik.deneme), geri kazanma teklifi (abonelik.geriKazanma);
+                                        sürüme, metinlere, görüntülere dokunmaz
+  asc_magaza.py abonelik-kuru        → abonelikte neyin değişeceği (teklifin ülke ülke fiyatları), değiştirmez
 
 gonder incelemeye göndermez; incele, version.js sürümünün geçerli build'i seçiliyse sürümü App Review'a yollar.
 Depo herkese açık, Actions günlükleri de: inceleme iletişim bilgileri ve demo hesap yalnızca "dolu / boş" diye yazılır.
@@ -291,6 +293,10 @@ def oku_abonelik(app):
         print(f"    fiyat: {len(pr)} ülke, ABD {usa}")
         io = hepsi(f"/subscriptions/{s['id']}/introductoryOffers?limit=50")[0]
         print("    tanıtım teklifi: " + (", ".join(sorted({f"{o['attributes'].get('offerMode')} {o['attributes'].get('duration')}" for o in io})) + f" ({len(io)} ülke)" if io else "yok"))
+        wb = hepsi(f"/subscriptions/{s['id']}/winBackOffers?limit=50")[0]
+        print("    geri kazanma: " + (", ".join(f"{o['attributes'].get('offerId')} {o['attributes'].get('offerMode')} "
+              f"{o['attributes'].get('duration')} ×{o['attributes'].get('periodCount')}, {o['attributes'].get('startDate')}–"
+              f"{o['attributes'].get('endDate') or '…'}" for o in wb) or "yok"))
         ek = yoksa_none(f"/subscriptions/{s['id']}/appStoreReviewScreenshot")
         print(f"    inceleme görüntüsü: {'var' if ek and ek.get('data') else 'yok'}")
         av = yoksa_none(f"/subscriptions/{s['id']}/subscriptionAvailability")
@@ -647,6 +653,8 @@ def gonder_abonelik(app, ay):
                 f"{pid}: {len(ulkeler)} ülkede satışa açılıyor")
         if pid in ab.get("deneme", {}):
             gonder_deneme(s["id"], pid, ab["deneme"][pid])
+        if pid in ab.get("geriKazanma", {}):
+            gonder_geri_kazanma(s["id"], pid, ab["geriKazanma"][pid])
     print("  (fiyat App Store Connect'te)")
 
 
@@ -679,6 +687,64 @@ def gonder_deneme(sub_id, pid, sure):
     yeni = hepsi(f"/subscriptions/{sub_id}/introductoryOffers?limit=200")[0]
     print(f"  {pid}: şimdi " + ", ".join(sorted({f"{o['attributes'].get('offerMode')} {o['attributes'].get('duration')}" for o in yeni}))
           + f" ({len(yeni)} ülke)")
+
+
+def gonder_geri_kazanma(sub_id, pid, t):
+    """Geri kazanma teklifi (win-back; ayarlar.json → abonelik.geriKazanma): aboneliği bitmiş, en az odenmisAy ay ödemiş
+    ve aradanAy [en az, en çok] ay önce ayrılmış olana; App Store'da, abonelik ayarlarında ve uygulama açılınca (StoreKit
+    mesajı) kendiliğinden görünür, ödeme ekranı da gösterir (PremiumEkrani). Fiyat her ülkede o ülkenin şimdiki fiyatının
+    `oran` katına en yakın fiyat noktası. Aynı offerId varsa dokunulmaz (teklif sonradan değiştirilemez; yenisi başka
+    offerId ile açılır, eskisi App Store Connect'te bitirilir)."""
+    var = hepsi(f"/subscriptions/{sub_id}/winBackOffers?limit=50")[0]
+    if any(o["attributes"].get("offerId") == t["offerId"] for o in var):
+        print(f"  {pid}: geri kazanma teklifi {t['offerId']} zaten var")
+        return
+    bugun = time.strftime("%Y-%m-%d")
+    pr, pinc = hepsi(f"/subscriptions/{sub_id}/prices?include=subscriptionPricePoint,territory&limit=200")
+    noktalar = {i["id"]: float(i["attributes"]["customerPrice"]) for i in pinc if i["type"] == "subscriptionPricePoints"}
+    simdi = {}   # ülke → (başlangıç, fiyat)
+    for p in pr:
+        ulke = (p["relationships"].get("territory", {}).get("data") or {}).get("id")
+        nid = (p["relationships"].get("subscriptionPricePoint", {}).get("data") or {}).get("id")
+        bas = p["attributes"].get("startDate") or ""
+        if not ulke or nid not in noktalar or bas > bugun:
+            continue
+        if ulke not in simdi or bas >= simdi[ulke][0]:
+            simdi[ulke] = (bas, noktalar[nid])
+    secilen = {}   # ülke → (fiyat noktası, teklif fiyatı, şimdiki fiyat)
+    for ulke, (_, fiyat) in sorted(simdi.items()):
+        hedef = fiyat * t["oran"]
+        pp = hepsi(f"/subscriptions/{sub_id}/pricePoints?filter[territory]={ulke}&fields[subscriptionPricePoints]=customerPrice&limit=200")[0]
+        aday = [(abs(float(x["attributes"]["customerPrice"]) - hedef), float(x["attributes"]["customerPrice"]), x["id"]) for x in pp
+                if float(x["attributes"].get("customerPrice") or 0) > 0]
+        if not aday:
+            HATALAR.append(f"{pid}: {ulke} için fiyat noktası yok, teklif o ülkesiz açılır")
+            continue
+        _, teklif, nid = min(aday)
+        secilen[ulke] = (nid, teklif, fiyat)
+    ornek = ", ".join(f"{u} {secilen[u][2]:g} → {secilen[u][1]:g}" for u in ("USA", "TUR", "DEU", "GBR", "JPN") if u in secilen)
+    kip = t.get("mod", "PAY_UP_FRONT")
+    print(("  [kuru] " if KURU else "  → ") + f"{pid}: geri kazanma {t['offerId']} ({kip} {t['sure']} ×{t.get('donem', 1)}, "
+          f"oran {t['oran']}, {len(secilen)} ülke): {ornek}")
+    if KURU:
+        return
+    fiyatlar = [{"type": "winBackOfferPrices", "id": f"${{p{i}}}",
+                 "relationships": {"territory": {"data": {"type": "territories", "id": u}},
+                                   "subscriptionPricePoint": {"data": {"type": "subscriptionPricePoints", "id": nid}}}}
+                for i, (u, (nid, _, _)) in enumerate(sorted(secilen.items()))]
+    en_az, en_cok = t.get("aradanAy", [1, 24])
+    ozellik = {"referenceName": t["ad"], "offerId": t["offerId"], "duration": t["sure"], "offerMode": kip,
+               "periodCount": t.get("donem", 1), "customerEligibilityPaidSubscriptionDurationInMonths": t.get("odenmisAy", 1),
+               "customerEligibilityTimeSinceLastSubscribedInMonths": {"minimum": en_az, "maximum": en_cok},
+               "startDate": bugun, "priority": t.get("oncelik", "HIGH"),
+               "promotionIntent": t.get("tanitim", "USE_AUTO_GENERATED_ASSETS")}
+    if t.get("beklemeAy"):
+        ozellik["customerEligibilityWaitBetweenOffersInMonths"] = t["beklemeAy"]
+    call("POST", "/winBackOffers", {"data": {"type": "winBackOffers", "attributes": ozellik,
+        "relationships": {"subscription": {"data": {"type": "subscriptions", "id": sub_id}},
+                          "prices": {"data": [{"type": f["type"], "id": f["id"]} for f in fiyatlar]}}},
+        "included": fiyatlar})
+    print(f"  {pid}: geri kazanma teklifi açıldı ({len(fiyatlar)} ülke)")
 
 
 def gonder(ay, klasor):
@@ -784,10 +850,10 @@ if __name__ == "__main__":
     elif islem in ("eski-build-kuru", "eski-build"):   # TestFlight'ta version.js'ten büyük sürümlü build'ler
         KURU = islem == "eski-build-kuru"
         bolum(f"TestFlight: {web_surumu()}'den büyük sürümlü build'ler", eski_buildler, uygulama(ayarlar()))
-    elif islem == "abonelik":       # yalnızca abonelikler (dil metinleri, ülkeler, deneme süresi); sürüme dokunmaz
-        KURU = False
+    elif islem in ("abonelik", "abonelik-kuru"):   # yalnızca abonelikler (dil metinleri, ülkeler, deneme, geri kazanma)
+        KURU = islem == "abonelik-kuru"
         ay = ayarlar()
-        bolum("Abonelikler (dil metinleri, ülkeler, deneme)", gonder_abonelik, uygulama(ay), ay)
+        bolum("Abonelikler (dil metinleri, ülkeler, deneme, geri kazanma)", gonder_abonelik, uygulama(ay), ay)
     elif islem == "incele":
         KURU = False
         incele(ayarlar(), klasor)

@@ -144,6 +144,24 @@
     "deneme": {
       "app.cashfollow.ios.premium.yearly": "ONE_WEEK"
     },
+    "geriKazanma": {
+      "app.cashfollow.ios.premium.yearly": {
+        "offerId": "yearly_winback_50",
+        "ad": "Yıllık geri dönüş: ilk yıl %50",
+        "oran": 0.5,
+        "mod": "PAY_UP_FRONT",
+        "sure": "ONE_YEAR",
+        "donem": 1,
+        "odenmisAy": 1,
+        "aradanAy": [
+          1,
+          24
+        ],
+        "beklemeAy": 12,
+        "oncelik": "HIGH",
+        "tanitim": "USE_AUTO_GENERATED_ASSETS"
+      }
+    },
     "grup": {
       "tr": "CashFollow Premium",
       "en-US": "CashFollow Premium",
