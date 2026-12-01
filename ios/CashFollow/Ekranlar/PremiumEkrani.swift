@@ -314,7 +314,7 @@ struct PremiumEkrani: View {
             ]
         }
         let aylik = abonelik.urunler.first { $0.subscription?.subscriptionPeriod.unit == .month && $0.subscription?.subscriptionPeriod.value == 1 }
-        return abonelik.urunler.compactMap { u in
+        return abonelik.urunler.compactMap { (u: Product) -> Plan? in
             guard let s = u.subscription else { return nil }
             let d = s.subscriptionPeriod
             var p = Plan(id: u.id, ad: Self.planAdi(d), fiyat: u.displayPrice, donem: Self.donemAdi(d), urun: u)
