@@ -589,7 +589,7 @@ Fiyat App Store Connect'te; kodda fiyat yok. Ücretsiz deneme süresi `magaza/ay
 (yıllıkta `ONE_WEEK`; 26 Kasım 2026'ya kadar `TWO_WEEKS` idi), `magaza.yml` → `abonelik` işlemiyle yazılır.
 **Geri kazanma teklifi** (win-back, iOS 18+; 1 Aralık 2026 kararı): yıllıkta ilk yıl %50, peşin
 (`abonelik.geriKazanma`: en az 1 ay ödemiş, 1–24 ay önce ayrılmış eski abone; iki teklif arası 12 ay). Fiyat her ülkede
-o ülkenin şimdiki yıllık fiyatının yarısına en yakın fiyat noktası; `magaza.yml` → `abonelik-kuru` ülke ülke gösterir,
+o ülkenin şimdiki yıllık fiyatının yarısını aşmayan en yüksek fiyat noktası (ABD $39.99 → $19.99); `magaza.yml` → `abonelik-kuru` ülke ülke gösterir,
 `abonelik` açar (aynı `offerId` varsa dokunmaz; teklif sonradan değiştirilemez, yenisi başka `offerId` ile). App Store,
 abonelik ayarları ve uygulama açılınca StoreKit mesajı teklifi kendiliğinden gösterir; ödeme ekranı da uygun kullanıcıya
 yıllık satırında teklif fiyatını, "%50 indirim" rozetini ve sonraki fiyatı gösterir (`Abonelik.geriKazanma`); satın alma

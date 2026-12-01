@@ -693,7 +693,7 @@ def gonder_geri_kazanma(sub_id, pid, t):
     """Geri kazanma teklifi (win-back; ayarlar.json → abonelik.geriKazanma): aboneliği bitmiş, en az odenmisAy ay ödemiş
     ve aradanAy [en az, en çok] ay önce ayrılmış olana; App Store'da, abonelik ayarlarında ve uygulama açılınca (StoreKit
     mesajı) kendiliğinden görünür, ödeme ekranı da gösterir (PremiumEkrani). Fiyat her ülkede o ülkenin şimdiki fiyatının
-    `oran` katına en yakın fiyat noktası. Aynı offerId varsa dokunulmaz (teklif sonradan değiştirilemez; yenisi başka
+    `oran` katını aşmayan en yüksek fiyat noktası. Aynı offerId varsa dokunulmaz (teklif sonradan değiştirilemez; yenisi başka
     offerId ile açılır, eskisi App Store Connect'te bitirilir)."""
     var = hepsi(f"/subscriptions/{sub_id}/winBackOffers?limit=50")[0]
     if any(o["attributes"].get("offerId") == t["offerId"] for o in var):
@@ -715,12 +715,12 @@ def gonder_geri_kazanma(sub_id, pid, t):
     for ulke, (_, fiyat) in sorted(simdi.items()):
         hedef = fiyat * t["oran"]
         pp = hepsi(f"/subscriptions/{sub_id}/pricePoints?filter[territory]={ulke}&fields[subscriptionPricePoints]=customerPrice&limit=200")[0]
-        aday = [(abs(float(x["attributes"]["customerPrice"]) - hedef), float(x["attributes"]["customerPrice"]), x["id"]) for x in pp
-                if float(x["attributes"].get("customerPrice") or 0) > 0]
+        aday = sorted((float(x["attributes"]["customerPrice"]), x["id"]) for x in pp if float(x["attributes"].get("customerPrice") or 0) > 0)
         if not aday:
             HATALAR.append(f"{pid}: {ulke} için fiyat noktası yok, teklif o ülkesiz açılır")
             continue
-        _, teklif, nid = min(aday)
+        # Hedefi aşmayan en yüksek nokta (ABD 39.99 → 19.99, 20 değil); hiçbiri yoksa en düşüğü
+        teklif, nid = ([a for a in aday if a[0] <= hedef + 1e-6] or aday[:1])[-1]
         secilen[ulke] = (nid, teklif, fiyat)
     ornek = ", ".join(f"{u} {secilen[u][2]:g} → {secilen[u][1]:g}" for u in ("USA", "TUR", "DEU", "GBR", "JPN") if u in secilen)
     kip = t.get("mod", "PAY_UP_FRONT")
