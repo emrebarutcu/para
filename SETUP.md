@@ -393,8 +393,9 @@ dosyaları pakete kopyalar). Bu yüzden ayrı depo değil: şema, araçlar ve iO
   (`CFOrtakAnahtarGrubu = $(DEVELOPMENT_TEAM).app.cashfollow.ortak`); takımsız derlemede (simülatör, CI) boştur ve widget
   "CashFollow'u aç" der. Uygulama kilidi açıksa tutar yazılmaz; tutarlar `privacySensitive` (kilit ekranında telefon
   kilitliyken gizli). Dokununca `cashfollow://ozet`, + düğmesi `cashfollow://harcama` (harcama formu; `AnaEkran.onOpenURL`).
-  Metinler `ios/CashFollowWidget/<dil>.lproj/Localizable.strings` (eklentinin geliştirme dili İngilizce: desteklenmeyen
-  dilde İngilizce). Xcode'da kendi ekibinle çalıştırırken iki hedefte de ekibi seç (`app.cashfollow.ios.widget`).
+  Görünümler `ios/Ortak/WidgetGorunumleri.swift`'te (uygulama da derler: ekran görüntüsü turunda `galeri16`–`galeri18`
+  widget'ları gerçek boyutlarında çizer, `Uygulama/WidgetGalerisi.swift`); metinler `ios/Ortak/<dil>.lproj/Widget.strings`
+  (eklentinin geliştirme dili İngilizce: desteklenmeyen dilde İngilizce). Xcode'da kendi ekibinle çalıştırırken iki hedefte de ekibi seç (`app.cashfollow.ios.widget`).
 - **Sürüm:** mağaza sürümü `version.js`'teki `APP_VERSION`'dır ve yalnızca yayından sonra artar (yukarıda Sürüm);
   `scripts/surum.sh` `MARKETING_VERSION`'ı da yazar, Sürüm denetimi ikisinin aynı olduğuna bakar. Build numarası
   (`CURRENT_PROJECT_VERSION`) TestFlight iş akışının çalışma sayısıdır: aynı sürüme birçok build yüklenebilir.

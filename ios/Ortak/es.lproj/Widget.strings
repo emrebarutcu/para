@@ -1,4 +1,4 @@
-/* Widget metinleri (CashFollowWidget.swift); anahtar Türkçe metin. Uygulamanın sözlüğündeki (dil/<kod>.json) karşılıklarıyla aynı */
+/* Widget metinleri (Ortak/WidgetGorunumleri.swift → WMetin); anahtar Türkçe metin. Uygulamanın sözlüğündeki (dil/<kod>.json) karşılıklarıyla aynı */
 "Bu ay ödenecek" = "A pagar este mes";
 "Bu ay ne kadar ödeyeceğin, ne kadarının ödendiği ve sıradaki ödeme." = "Cuánto pagas este mes, cuánto llevas pagado y el próximo pago.";
 "Sıradaki ödemeler" = "Próximos pagos";

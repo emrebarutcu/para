@@ -7,7 +7,7 @@ import UIKit
 // 2: aylık ödemeler ve Varlığın seyri, 3: harcama formu ve "Alabilir miyim?", 4: kredi formu, 5: döviz formu, 6: Ayarlar,
 // 7: CashFollow Premium ödeme ekranı, 8: yapay zekâ asistanı, 9: Özet'te yeri gelince görünen kartlar — biten taksit,
 // ay kapanışı, 10: banka mesajları, 11: bildirimler, 12: etiketler, 13: etiket raporu, 14: etiketli harcamanın formu,
-// 15: eski harcamaları etiketleme; "-bos" ile verisiz). Örnek veride Premium açıktır, "-ucretsiz" ile ücretsiz sürüm
+// 15: eski harcamaları etiketleme, 16–18: widget'lar (WidgetGalerisi); "-bos" ile verisiz). Örnek veride Premium açıktır, "-ucretsiz" ile ücretsiz sürüm
 // (kilitler) görünür. Turda "tanitimN" (0…5) ilk açılış akışının N. ekranı (KarsilamaEkrani, cevaplar dolu; "-bos" ile);
 // "tanitimNbos" o adımın cevabı boş (kart adı yazılmamış, kesim günü seçilmemiş).
 // Gerçek kullanımda hiçbiri yoktur. Gerçek ilk açılış akışını simülatörde denemek: yeni kurulumda "-karsilama".
@@ -262,6 +262,8 @@ struct GrafikGalerisi: View {
         } else if sayfa == 14 {
             // Etiketli harcamanın formu (Uçak bileti)
             Okunan(tool: "get_purchase", args: ["id": "p4"]) { (p: Harcama) in HarcamaFormu(duzenle: p) }
+        } else if (16...18).contains(sayfa) {
+            WidgetGalerisi(sayfa: sayfa)   // widget'lar (Ortak/WidgetGorunumleri.swift)
         } else if sayfa == 15 {
             EtiketTopluEkle(etiket: ornekEtiket, ilk: Bicim.key(Date().addingTimeInterval(-30 * 86400)), son: Bicim.key(Date()))
         } else {
