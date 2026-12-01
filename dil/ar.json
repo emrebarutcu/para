@@ -1631,7 +1631,7 @@
  "Kart borcunun ne zaman biteceği": "متى ينتهي دين بطاقتك",
  "ayda {0}": "{0} شهرياً",
  "her ay ödenir": "يُدفع شهرياً",
- "Bugün ödeme yok: {0} tarihine kadar ücretsiz, sonra {1} / {2}. Bitmeden {3} gün önce hatırlatırız; o tarihten önce iptal edersen ücret alınmaz. Kendiliğinden yenilenir.": "لا دفع اليوم: مجاناً حتى {0}، ثم {1} / {2}. سنذكّرك قبل انتهائها بـ {3} أيام؛ وإذا ألغيت قبل ذلك فلن تُحاسب. يتجدد تلقائياً.",
+ "Bugün ödeme yok: {0} tarihine kadar ücretsiz, sonra {1} / {2}. Kendiliğinden yenilenir; o tarihten önce iptal edersen ücret alınmaz.": "لا دفع اليوم: مجاناً حتى {0}، ثم {1} / {2}. يتجدد تلقائياً؛ وإذا ألغيت قبل ذلك فلن تُحاسب.",
  "Banka şifresi istemez · Reklam ve izleme yok": "لا كلمة مرور بنكية · لا إعلانات ولا تتبّع",
  "Etiketler": "الوسوم",
  "Toplam maliyet": "التكلفة الكاملة",
@@ -1667,7 +1667,5 @@
  "#{0} silindi": "حُذف #{0}",
  "{0} harcama etiketlendi": "وُسمت {0} مشتريات",
  "Sınırsız etiket; ödenen, kalan ve dağılım.": "وسوم بلا حدود؛ المدفوع والمتبقي والتوزيع.",
- "Ücretsiz sürümde {0} etiket var.": "النسخة المجانية فيها {0} وسوم.",
- "Ücretsiz deneme {0} tarihinde bitiyor": "تنتهي تجربتك المجانية في {0}",
- "Devam edersen {0} / {1} ödenir. İstemezsen o güne kadar iptal et: Ayarlar → CashFollow Premium → Aboneliği yönet.": "إذا واصلت فالسعر {0} / {1}. وإن لم ترد، ألغِ قبل ذلك: الإعدادات ← CashFollow Premium ← إدارة الاشتراك."
+ "Ücretsiz sürümde {0} etiket var.": "النسخة المجانية فيها {0} وسوم."
 }

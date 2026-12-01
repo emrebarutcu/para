@@ -78,4 +78,8 @@ Gizlilik: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Ücretsiz deneme bitmeden 2 gün önce hatırlatma: ücretin hangi gün alınacağını önceden bilin, isterseniz o güne kadar iptal edin.
+- Etiketler: harcamalara "Maldivler" gibi etiketler ekleyin; bir gezinin, düğünün ya da tadilatın toplam maliyetini tek ekranda görün.
+- Apple ile giriş: hesabınızı tek dokunuşla açın, e-posta doğrulaması gerekmez.
+- Akış'ın ilk 3 ayı ücretsiz: önümüzdeki üç ayın ödeme planını Premium olmadan görün.
+- İlk kartınızı ekleyince bugünkü alışverişin hangi gün ödeneceğini ve hesap kesimi hatırlatmasını hemen görün.
+- Yenilenen Premium ekranı: planlar ve fiyatlar daha net; ücretsiz denemede ödemenin hangi gün başlayacağı yazıyor.

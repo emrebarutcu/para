@@ -73,4 +73,9 @@ Privacidad: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Un aviso 2 días antes de que termine la prueba gratuita: sabrás cuándo empieza el cobro y podrás cancelar antes si quieres.
+- Etiquetas: añade etiquetas como «Canarias» a tus compras y mira en una pantalla el coste total de un viaje, una boda o una reforma.
+- Inicia sesión con Apple: crea tu cuenta con un toque, sin confirmar el correo.
+- Los 3 primeros meses del Flujo son gratis: mira tu plan de pagos de los próximos tres meses sin Premium.
+- ¿Pagas con pago en 4? Añádelo al empezar y las cuatro fechas de pago entran en tu plan.
+- Añade tu primera tarjeta y mira al momento cuándo se paga la compra de hoy, con un aviso antes del cierre del extracto.
+- Nueva pantalla Premium: planes y precios más claros; la prueba gratuita indica el día en que empieza el cobro.

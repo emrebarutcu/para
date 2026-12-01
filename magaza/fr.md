@@ -73,4 +73,9 @@ Confidentialité : https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Un rappel 2 jours avant la fin de l'essai gratuit : vous savez quand la facturation commence et pouvez résilier avant.
+- Étiquettes : ajoutez des étiquettes comme « Bretagne » à vos achats et voyez sur un seul écran le coût total d'un voyage, d'un mariage ou de travaux.
+- Connexion avec Apple : créez votre compte en un geste, sans confirmation par e-mail.
+- Les 3 premiers mois de la Trésorerie sont gratuits : voyez votre plan de paiement des trois prochains mois sans Premium.
+- Vous payez en 4 fois ? Ajoutez-le dès la configuration et les quatre échéances entrent dans votre plan.
+- Ajoutez votre première carte et voyez tout de suite quand l'achat du jour sera prélevé, avec un rappel avant l'arrêté du relevé.
+- Nouvel écran Premium : formules et prix plus clairs ; l'essai gratuit indique le jour où la facturation commence.

@@ -1631,7 +1631,7 @@
  "Kart borcunun ne zaman biteceği": "Cuándo terminarás de pagar tu tarjeta",
  "ayda {0}": "{0}/mes",
  "her ay ödenir": "se cobra cada mes",
- "Bugün ödeme yok: {0} tarihine kadar ücretsiz, sonra {1} / {2}. Bitmeden {3} gün önce hatırlatırız; o tarihten önce iptal edersen ücret alınmaz. Kendiliğinden yenilenir.": "Hoy no pagas nada: gratis hasta el {0}, después {1} / {2}. Te avisamos {3} días antes; si cancelas antes, no se te cobra. Se renueva automáticamente.",
+ "Bugün ödeme yok: {0} tarihine kadar ücretsiz, sonra {1} / {2}. Kendiliğinden yenilenir; o tarihten önce iptal edersen ücret alınmaz.": "Hoy no pagas nada: gratis hasta el {0}, después {1} / {2}. Se renueva automáticamente; si cancelas antes, no se te cobra.",
  "Banka şifresi istemez · Reklam ve izleme yok": "Sin contraseña del banco · Sin anuncios ni rastreo",
  "Etiketler": "Etiquetas",
  "Toplam maliyet": "Coste total",
@@ -1667,7 +1667,5 @@
  "#{0} silindi": "#{0} eliminada",
  "{0} harcama etiketlendi": "{0} compras etiquetadas",
  "Sınırsız etiket; ödenen, kalan ve dağılım.": "Etiquetas ilimitadas; pagado, pendiente y desglose.",
- "Ücretsiz sürümde {0} etiket var.": "La versión gratuita tiene {0} etiquetas.",
- "Ücretsiz deneme {0} tarihinde bitiyor": "Tu prueba gratuita termina el {0}",
- "Devam edersen {0} / {1} ödenir. İstemezsen o güne kadar iptal et: Ayarlar → CashFollow Premium → Aboneliği yönet.": "Si sigues, son {0} / {1}. Si no, cancela antes: Ajustes → CashFollow Premium → Gestionar suscripción."
+ "Ücretsiz sürümde {0} etiket var.": "La versión gratuita tiene {0} etiquetas."
 }

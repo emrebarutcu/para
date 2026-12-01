@@ -270,14 +270,13 @@ struct PremiumEkrani: View {
         }
     }
 
-    // Fiyat, dönem, deneme ve kendiliğinden yenilenme (App Store yönergesi 3.1.2). Denemede ücretin başlayacağı gün ve
-    // hatırlatma sözü yazılır: "ne zaman ödeyeceğim" kaygısı denemeye başlamayı en çok durduran şey (söz:
-    // DenemeHatirlatma, Abonelik.swift)
+    // Fiyat, dönem, deneme ve kendiliğinden yenilenme (App Store yönergesi 3.1.2). Denemede ücretin başlayacağı gün
+    // yazılır: "ne zaman ödeyeceğim" kaygısı denemeye başlamayı en çok durduran şey
     private func kisaAciklama(_ p: Plan) -> String {
         if p.deneme != nil, let bitis = p.denemeBitis {
             let gun = bitis.formatted(Bicim.tarih.day().month(.wide))
-            return L("Bugün ödeme yok: {0} tarihine kadar ücretsiz, sonra {1} / {2}. Bitmeden {3} gün önce hatırlatırız; o tarihten önce iptal edersen ücret alınmaz. Kendiliğinden yenilenir.",
-                     gun, p.fiyat, p.donem, DenemeHatirlatma.gunOnce)
+            return L("Bugün ödeme yok: {0} tarihine kadar ücretsiz, sonra {1} / {2}. Kendiliğinden yenilenir; o tarihten önce iptal edersen ücret alınmaz.",
+                     gun, p.fiyat, p.donem)
         }
         return L("{0} / {1}.", p.fiyat, p.donem) + " " + L("Kendiliğinden yenilenir, istediğin zaman iptal et.")
     }

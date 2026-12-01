@@ -1,6 +1,5 @@
 import Foundation
 import StoreKit
-import UserNotifications
 
 // CashFollow Premium (StoreKit 2): haftalık, aylık, yıllık abonelik — App Store Connect'te "CashFollow Premium" grubu; fiyat
 // ve ücretsiz deneme oradan gelir, kodda fiyat yok (örnek modu hariç). Premium = cihazdaki geçerli abonelik (girişsiz de
@@ -96,7 +95,6 @@ final class Abonelik: ObservableObject {
                                                      "environment": t.environment.rawValue,
                                                      "original_transaction_id": String(t.originalID)])
                 Analitik.takmaAd("appstore-\(t.originalID)")
-                if Self.deneme(t) { await DenemeHatirlatma.kur(t, urun) }
                 await hesabaBagla()
             case .pending:
                 hata = L("Satın alma onay bekliyor (ör. Aile Paylaşımı'nda ebeveyn onayı). Onaylanınca Premium kendiliğinden açılır.")
@@ -151,7 +149,6 @@ final class Abonelik: ObservableObject {
                 if case .verified(let r) = d.renewalInfo, r.originalTransactionID == t.originalID { yenilenecek = r.willAutoRenew }
             }
         }
-        await DenemeHatirlatma.guncelle(cihaz: cihaz, yenilenecek: yenilenecek)
     }
 
     // Uygulama açılınca ve öne gelince (Model.refresh): cihaz, hesabın satırı; cihazdaki abonelik hesaba bağlı değilse bağlanır
@@ -217,59 +214,5 @@ final class Abonelik: ObservableObject {
         let kod = (res as? HTTPURLResponse)?.statusCode ?? 0
         if kod == 200 || kod == 403 || kod == 409 { baglanan = t.originalID }
         if kod == 200 { await oku(h) }
-    }
-}
-
-// Ücretsiz deneme bitmeden hatırlatma (yerel bildirim). Ödeme ekranı "bitmeden 2 gün önce hatırlatırız" der: ne zaman
-// ücret alınacağı kaygısı denemeyi başlatmayı en çok durduran şey; söz tutulur. Deneme satın alınınca kurulur (bildirim
-// izni o an sorulur, söz verildiği yerde); abonelik yenilenmeyecekse (iptal) ya da deneme bittiyse kaldırılır.
-// Saat ödeme hatırlatmasınınki (Hatirlatma.dakika); 3 günden kısa denemede 1 gün önce.
-@MainActor
-enum DenemeHatirlatma {
-    static let onEk = "deneme-"
-    static let gunOnce = 2
-
-    static func kur(_ t: Transaction, _ urun: Product) async {
-        guard let bitis = t.expirationDate, let zaman = zamani(bitis) else { return }
-        let izin = await Bildirimler.izinIste()
-        Analitik.olay("trial_reminder_scheduled", ["granted": izin])
-        guard izin else { return }
-        let i = UNMutableNotificationContent()
-        i.title = L("Ücretsiz deneme {0} tarihinde bitiyor", bitis.formatted(Bicim.tarih.day().month(.wide)))
-        i.body = L("Devam edersen {0} / {1} ödenir. İstemezsen o güne kadar iptal et: Ayarlar → CashFollow Premium → Aboneliği yönet.",
-                   urun.displayPrice, donem(urun))
-        i.sound = .default
-        i.userInfo = ["sekme": 0, "tur": "trial_ending"]
-        let c = UNUserNotificationCenter.current()
-        try? await c.add(UNNotificationRequest(identifier: onEk + String(t.originalID), content: i,
-            trigger: UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: zaman), repeats: false)))
-    }
-
-    // Cihazdaki abonelik değişince (Abonelik.cihaziYenile): yenilenmeyecekse ya da abonelik yoksa bekleyen hatırlatma
-    // kalkar. Deneme ücretliye geçince bildirimin zamanı zaten geçmiştir.
-    static func guncelle(cihaz: Transaction?, yenilenecek: Bool?) async {
-        if let t = cihaz, yenilenecek != false, (t.expirationDate ?? .distantPast) > Date() { return }
-        let c = UNUserNotificationCenter.current()
-        let ids = await c.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(onEk) }
-        if !ids.isEmpty { c.removePendingNotificationRequests(withIdentifiers: ids) }
-    }
-
-    // Denemenin bitişinden gunOnce gün önce (kısa denemede 1 gün), seçilen saatte; geçmişse nil
-    static func zamani(_ bitis: Date, simdi: Date = Date()) -> Date? {
-        let cal = Calendar.current
-        let once = bitis.timeIntervalSince(simdi) > 3 * 86_400 ? gunOnce : 1
-        guard let g = cal.date(byAdding: .day, value: -once, to: cal.startOfDay(for: bitis)),
-              let z = cal.date(bySettingHour: Hatirlatma.dakika / 60, minute: Hatirlatma.dakika % 60, second: 0, of: g),
-              z > simdi, z < bitis else { return nil }
-        return z
-    }
-
-    private static func donem(_ u: Product) -> String {
-        switch u.subscription?.subscriptionPeriod.unit {
-        case .year: return L("yıl")
-        case .month: return L("ay")
-        case .week: return L("hafta")
-        default: return L("gün")
-        }
     }
 }

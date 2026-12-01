@@ -74,4 +74,9 @@ Privacy: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- A reminder 2 days before your free trial ends: know exactly when billing starts, and cancel before then if you like.
+- Tags: add tags like "Cornwall" to purchases and see what a trip, a wedding or a renovation cost in total on one screen.
+- Sign in with Apple: create your account in one tap, no email confirmation.
+- The first 3 months of Cash Flow are free: see your payment plan for the next three months without Premium.
+- Paying with Pay in 4? Add it while setting up and all four payment dates go into your plan.
+- Add your first card and see straight away when today's purchase is due, with a reminder before the statement closes.
+- Redesigned Premium screen: clearer plans and prices; the free trial shows the day billing starts.
