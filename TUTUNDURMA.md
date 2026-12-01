@@ -285,6 +285,12 @@ etkileri önce / sonra kohortlarıyla okunur.
   + menüsünde "Ekstreden ekle", Harcamalar'da bir kez görünen ipucu, asistan ekranında kopyalanan hazır istek;
   asistanın yönergesinde ekstre okuma kuralları (`mcp/tools.js`).
 
+## Verilen kararlar (1 Aralık 2026)
+
+- **Deneme bitişi hatırlatması yok.** Ödeme ekranında "bitmeden 2 gün önce hatırlatırız" sözü ve deneme bitmeden
+  gelen bildirim denendi (30 Kasım), kullanıcı kararıyla eklenmedi. Yeniden önerilmez; deneme şeffaflığı düğmenin
+  altındaki "Bugün ödeme yok: <tarih> tarihine kadar ücretsiz…" satırıyla kalır.
+
 ## Karar bekleyenler
 
 - Son ödeme günü tahmini (Türkiye'de kesim + 10, başka ülkede + 21) uygun mu? Aynı ekranda değiştirilebiliyor.
