@@ -47,6 +47,11 @@ Before you buy, enter the price. CashFollow shows how each month's payments chan
 - "Again" adds the same purchase with today's date
 - Subscriptions and rent: enter once, repeat every month
 
+■ Purchases add themselves
+- Pay with Apple Pay and the purchase is added automatically: any card in Wallet, whatever your bank or country
+- When your bank texts you a purchase, the amount, merchant and card are read; one automation covers all your banks
+- Set up once with the iPhone Shortcuts app; your payments and messages never leave your phone
+
 ■ See your cash flow
 - Payments by month, by card and by date
 - Add your paycheck to see your free cash each month
@@ -73,9 +78,6 @@ Privacy: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Tags: add tags like "Hawaii" to purchases and see what a trip, a wedding or a renovation cost in total on one screen.
-- Sign in with Apple: create your account in one tap, no email confirmation.
-- The first 3 months of Cash Flow are free: see your payment plan for the next three months without Premium.
-- Paying with Pay in 4? Add it while setting up and all four payment dates go into your plan.
-- Add your first card and see right away when today's purchase is due, with a reminder before the statement closes.
-- Redesigned Premium screen: clearer plans and prices; the free trial shows the day billing starts.
+- Apple Pay purchases: pay with Apple Pay and the purchase is added automatically. Works with any card in Wallet, any bank, any country; set up once with the iPhone Shortcuts app.
+- Bank text messages now work in every country: the amount, merchant and card are read from the purchase SMS; passcodes and statement messages are left out.
+- You're asked once which card it is on the first purchase; after that, purchases go to the right card on their own.

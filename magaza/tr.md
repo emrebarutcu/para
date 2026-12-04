@@ -47,6 +47,11 @@ Almadan önce fiyatı girin. CashFollow her ayın ödemesinin nasıl değişece�
 - "Yine" ile aynı harcamayı bugünün tarihiyle yeniden ekleyin
 - Abonelik ve kira gibi her ay tekrarlayan ödemeler bir kez yazılır
 
+■ Harcamalar kendiliğinden eklenir
+- Apple Pay ile ödeyince harcama kendiliğinden eklenir: Cüzdan'daki her kartla, bankanız ve ülkeniz fark etmez
+- Bankanızın harcama SMS'i gelince tutar, işyeri ve kart okunur; tek otomasyon bütün bankalarınıza yeter
+- iPhone'un Kısayollar uygulamasıyla bir kez kurulur; ödemeleriniz ve mesajlarınız telefonunuzdan çıkmaz
+
 ■ Paranızın akışını görün
 - Aya, karta ve tarihe göre ödemeler
 - Maaşınızı ekleyin, her ay elinizde kalanı görün
@@ -78,8 +83,6 @@ Gizlilik: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Etiketler: harcamalara "Maldivler" gibi etiketler ekleyin; bir gezinin, düğünün ya da tadilatın toplam maliyetini tek ekranda görün.
-- Apple ile giriş: hesabınızı tek dokunuşla açın, e-posta doğrulaması gerekmez.
-- Akış'ın ilk 3 ayı ücretsiz: önümüzdeki üç ayın ödeme planını Premium olmadan görün.
-- İlk kartınızı ekleyince bugünkü alışverişin hangi gün ödeneceğini ve hesap kesimi hatırlatmasını hemen görün.
-- Yenilenen Premium ekranı: planlar ve fiyatlar daha net; ücretsiz denemede ödemenin hangi gün başlayacağı yazıyor.
+- Apple Pay harcamaları: Apple Pay ile ödeyince harcama kendiliğinden eklenir. Cüzdan'daki her kartla, her bankada ve her ülkede; iPhone'un Kısayollar uygulamasıyla bir kez kurulur.
+- Banka mesajları artık her ülkede: harcama SMS'inden tutar, işyeri ve kart okunur; şifre ve ekstre mesajları eklenmez.
+- Kartın hangisi olduğu ilk harcamada bir kez sorulur, sonrakiler doğru karta kendiliğinden eklenir.

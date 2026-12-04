@@ -546,12 +546,15 @@ yenileme, iptal, gelir (Sales and Trends → Subscriptions); **PostHog** uygulam
   `revenue` ve `currency` (PostHog → Revenue analytics'te bu özellik seçilir); sandbox gelir sayılmaz.
 - Karşılama hunisi (iPhone ilk açılış akışı, `Uygulama/Karsilama.swift`, `Ekranlar/KarsilamaEkrani.swift`): yalnızca yeni
   kurulum. `onboarding_started` (deneme girişi, bir kez; `variant`), `onboarding_step_viewed` / `onboarding_step_completed`
-  (`step`: intro, card, cutoff, purchase, aha, assistant; `seconds`, `method`) / `onboarding_step_skipped` (`reason`, `seconds`),
+  (`step`: intro, card, cutoff, purchase, aha, auto_add, assistant; `seconds`, `method`) / `onboarding_step_skipped` (`reason`, `seconds`),
   `onboarding_aha_viewed` (`reminder_offered`: hatırlatma teklifi göründü mü), `onboarding_add_another`,
   `onboarding_closed` (`step`, `seconds`: o adımda geçen süre), `onboarding_backgrounded`, `onboarding_completed`
   (`assistant` adımı: Premium'u olmayana "Planın hazır"dan sonra yapay zekâ asistanı ekranı; "Premium'u gör" →
   `onboarding_step_completed` `method: paywall` ve `paywall_shown` `reason: onboarding_ai`, "Şimdi değil" ya da ✕ →
-  `onboarding_step_skipped` `reason: not_now`; ekran kapanınca akış biter)
+  `onboarding_step_skipped` `reason: not_now`; ekran kapanınca akış biter; `auto_add` adımı (1.5.0): "Planın hazır"dan
+  sonra, Apple Pay / SMS kurulmamışsa kendiliğinden ekleme ekranı; "Devam" → `onboarding_step_completed` `method`: wallet,
+  sms (kurulum ekranı açıldı) ya da continue, "Sonra kurarım" → `onboarding_step_skipped` `reason: later`, ✕ → `reason:
+  closed` ve akış biter; `onboarding_completed` → `auto_add_opened`: wallet, sms, none)
   (`path`: offline, account, closed), `activation_reached` (ödeme planı ilk kez göründü; `via_flow`). Akıştan gelen
   `card_added`, `purchase_added`, `reminders_enabled`, `started_without_account` olaylarında `source: onboarding`.
 - Banka e-postaları (iPhone): `inbox_added` (`count`), `inbox_test_received` (deneme e-postası geldi),
@@ -563,6 +566,9 @@ yenileme, iptal, gelir (Sales and Trends → Subscriptions); **PostHog** uygulam
 - Apple Pay (iPhone, Cüzdan otomasyonu): `wallet_received` (`result`: added, pending, queued, skipped),
   `wallet_setup_opened`, `wallet_shortcut_added`, `wallet_card_assigned` (`cash`: nakit / banka kartı mı). Tutar, işyeri
   ve kartın adı gönderilmez. Onayla eklenen harcamada `purchase_added` → `source: wallet`.
+- Kendiliğinden eklemenin tanıtımı (iPhone, `Ekranlar/OtomatikEkle.swift`): `auto_add_setup_opened` (`path`: wallet, sms;
+  `surface`: onboarding — akışın `auto_add` adımı, purchases_tip — Harcamalar'daki bir kezlik teklif), `auto_add_tip_dismissed`.
+  Etkisi: `wallet_received` / `sms_received` ilk 7 günde, `auto_add_setup_opened` olanlarla olmayanlarda; ilk hafta geri dönüş.
 - Kayıt, bildirim ve geri dönüş (iPhone; ürün çalışmasının ölçüleri): `purchase_added` olayında `source` kaydın nereden
   geldiğini söyler (`manual`, `suggestion`: işyeri önerisi, `repeat`: "Yine", `email` / `sms` / `wallet`: onay bekleyen banka e-postası,
   mesajı ya da Apple Pay işlemi, `shortcut`: "Harcama ekle" kısayolu;

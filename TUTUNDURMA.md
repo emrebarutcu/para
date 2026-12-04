@@ -161,6 +161,23 @@ Kullanıcı kararıyla (24 Kasım 2026) yapılanlar:
   `account_created` `method: apple` payı; `paywall_shown` cash_flow sayısı (3 ay tadıyla düşmeli) ve ödeme ekranı başına
   satın alma.
 
+## Kendiliğinden ekleme yeni kullanıcıya (1.5.0)
+
+Kullanıcı isteğiyle (4 Aralık 2026): Apple Pay ve banka SMS'iyle kendiliğinden ekleme yeni kullanıcıya tanıtılır.
+Elle yazmak uygulamanın en büyük yükü; kurulan otomasyon her ödemede bildirimle uygulamaya geri getirir.
+
+- **Akışta, "Planın hazır"dan sonra kendi ekranı** (`auto_add`): "Harcamaların kendiliğinden eklensin", Apple Pay
+  ödemesinden CashFollow bildirimine önizleme (kullanıcının kendi kartının adıyla), iki yol (Apple Pay, banka SMS'i;
+  dokununca Ayarlar'daki kurulum ekranı sayfa olarak açılır), "Ücretsiz; telefonundan çıkmaz". Altta "Devam" ve
+  "Sonra kurarım". Etkinleşmeden sonra gelir: aha anını geciktirmez. Kurulum Kısayollar'da olduğundan akış beklemez.
+  Asistan (Premium) ekranından önce: ücretsiz değer önce. Daha önce kurulmuşsa (ilk işlem gelmiş) çıkmaz.
+- **Harcamalar'ın tepesinde bir kezlik teklif** (yeni kurulumda; akışı atlayan, kapatan ya da "Sonra" diyen için):
+  "Apple Pay" ve "Banka SMS'i" bağlantıları; ✕ ile gizlenir, kurulunca kaybolur. Ekstre ipucu ondan sonra görünür.
+- **App Store:** açıklamada "Harcamalar kendiliğinden eklenir" bölümü (10 dil), 1.5.0'ın yenilikleri.
+- **Ölçüm (önce / sonra):** `onboarding_step_viewed` auto_add → `auto_add_setup_opened` (surface onboarding) →
+  ilk 7 günde `wallet_received` / `sms_received`; koruma: `onboarding_closed` auto_add, asistan ekranını görme ve
+  `paywall_shown` `reason: onboarding_ai` (bir ekran araya girdi), ilk hafta geri dönüş.
+
 ## Ödeme ekranı denetimi (1.5.2)
 
 Kullanıcı isteğiyle (25 Kasım 2026) `paywall-optimization` skill'iyle denetlendi. Son 30 gün (PostHog, iPhone):
