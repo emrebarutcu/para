@@ -85,10 +85,14 @@ enum Mesajlar {
         return id
     }
 
-    // Örnek veri (Ornek.swift "-mesaj"): kuyruk bu mesajlarla değiştirilir; boşsa temizlenir
-    static func ornek(_ metinler: [String]) {
+    // Örnek veri (Ornek.swift "-mesaj"): kuyruk bu mesajlar ve Apple Pay işlemleriyle değiştirilir; boşsa temizlenir
+    static func ornek(_ metinler: [String], islemler: [Islem] = []) {
         let simdi = ISO8601DateFormatter().string(from: Date())
-        yaz(metinler.enumerated().map { Satir(id: -($0.offset + 1), body: $0.element, received_at: simdi, source: "sms", hint: nil) })
+        let sms = metinler.enumerated().map { Satir(id: -($0.offset + 1), body: $0.element, received_at: simdi, source: "sms", hint: nil) }
+        let cuzdan = islemler.enumerated().map {
+            Satir(id: -(metinler.count + $0.offset + 1), body: Cuzdan.metin($0.element), received_at: simdi, source: "wallet", hint: nil, wallet: $0.element)
+        }
+        yaz(sms + cuzdan)
     }
 
     static func sil(_ ids: [Int]) {

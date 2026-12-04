@@ -7,7 +7,7 @@ import UIKit
 // 2: aylık ödemeler ve Varlığın seyri, 3: harcama formu ve "Alabilir miyim?", 4: kredi formu, 5: döviz formu, 6: Ayarlar,
 // 7: CashFollow Premium ödeme ekranı, 8: yapay zekâ asistanı, 9: Özet'te yeri gelince görünen kartlar — biten taksit,
 // ay kapanışı, 10: banka mesajları, 11: bildirimler, 12: etiketler, 13: etiket raporu, 14: etiketli harcamanın formu,
-// 15: eski harcamaları etiketleme; "-bos" ile verisiz). Örnek veride Premium açıktır, "-ucretsiz" ile ücretsiz sürüm
+// 15: eski harcamaları etiketleme, 16: Apple Pay harcamaları; "-bos" ile verisiz). Örnek veride Premium açıktır, "-ucretsiz" ile ücretsiz sürüm
 // (kilitler) görünür. Turda "tanitimN" (0…5) ilk açılış akışının N. ekranı (KarsilamaEkrani, cevaplar dolu; "-bos" ile);
 // "tanitimNbos" o adımın cevabı boş (kart adı yazılmamış, kesim günü seçilmemiş).
 // Gerçek kullanımda hiçbiri yoktur. Gerçek ilk açılış akışını simülatörde denemek: yeni kurulumda "-karsilama".
@@ -72,12 +72,24 @@ enum Ornek {
         if let data = try? JSONSerialization.data(withJSONObject: CommandLine.arguments.contains("-bos") ? bos : ulke != "TR" ? veriUS() : veri()) {
             Depo.write(Depo.stateFile(nil), String(decoding: data, as: UTF8.self))
         }
-        // "-mesaj": telefona gelmiş banka mesajları (SMS; Mesajlar.swift) kuyrukta: biri kartı sorulacak, biri emin
-        // olunamayan. Harcamalar'da "Bankadan gelenler" kartı bunlarla görünür (bankaların yazışına benzetilmiş örnekler).
-        Mesajlar.ornek(CommandLine.arguments.contains("-mesaj") ? [
+        // "-mesaj": telefona gelmiş banka mesajları (SMS; Mesajlar.swift) ve Apple Pay işlemleri (Cuzdan.swift) kuyrukta:
+        // mesajlardan biri kartı sorulacak, biri emin olunamayan; Apple Pay'de biri eşlenmiş kartla (eklenir), biri Cüzdan'daki
+        // kartı sorulacak. Harcamalar'da "Bankadan gelenler" kartı, Ayarlar → Apple Pay harcamaları'nda eşlenen kartlar
+        // bunlarla görünür (bankaların yazışına benzetilmiş örnekler).
+        let mesaj = CommandLine.arguments.contains("-mesaj")
+        let tr = ulke == "TR"
+        Cuzdan.eslesmeler = !mesaj ? [:] : tr ? ["Garanti BBVA Bonus": "bonus", "Enpara Banka Kartı": "nakit"]
+            : ["Chase Sapphire Preferred": "chase", "Debit Card": "nakit"]
+        let gun = Bicim.key(Date())
+        let islem = { (tutar: String, isyeri: String, kart: String) in Mesajlar.Islem(amount: tutar, merchant: isyeri, card: kart, cardId: nil, date: gun) }
+        Mesajlar.ornek(!mesaj ? [] : tr ? [
             "5678 ile biten kartinizla \(tarih(-1)) tarihinde MIGROS dan 1.250,00 TL tutarinda harcama yapilmistir.",
             "X Bank ***5678: \(tarih(-2)) STARBUCKS 185,00 TL. Bilgi icin 4440000",
-        ] : [])
+        ] : [
+            "Chase: You made a $64.20 transaction with TRADER JOE'S on card ending in 4821.",
+            "Bank alert: card ***4821 $18.75 BLUE BOTTLE COFFEE",
+        ], islemler: !mesaj ? [] : tr ? [islem("₺245,00", "Kahve Dünyası", "Garanti BBVA Bonus"), islem("₺89,90", "Simit Sarayı", "Yapı Kredi World")]
+            : [islem("$42.10", "Shell", "Chase Sapphire Preferred"), islem("$12.40", "Sweetgreen", "Apple Card")])
     }
 
     // "17.10.2026": bugünden n gün sonrası (örnek banka mesajlarının tarihi)
@@ -262,6 +274,8 @@ struct GrafikGalerisi: View {
         } else if sayfa == 14 {
             // Etiketli harcamanın formu (Uçak bileti)
             Okunan(tool: "get_purchase", args: ["id": "p4"]) { (p: Harcama) in HarcamaFormu(duzenle: p) }
+        } else if sayfa == 16 {
+            NavigationStack { CuzdanAyarlari() }
         } else if sayfa == 15 {
             EtiketTopluEkle(etiket: ornekEtiket, ilk: Bicim.key(Date().addingTimeInterval(-30 * 86400)), son: Bicim.key(Date()))
         } else {
