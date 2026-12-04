@@ -123,7 +123,7 @@ activation_reached (payment plan shown for the first time; via_flow)   ← ACTIV
 
 # Core actions
 card_added, purchase_added (source: manual, suggestion, repeat, email, sms, shortcut, quick, web, onboarding),
-add_opened, merchant_suggestion_used, quick_line_used, debt_added, payment_recorded
+add_opened, merchant_suggestion_used, preset_used (id; country presets, e.g. NL vakantiegeld), quick_line_used, debt_added, payment_recorded
 inbox_added, inbox_test_received, inbox_card_assigned, inbox_notifications
 sms_received (result, ai), sms_setup_opened, sms_shortcut_added, sms_tried
 shortcut_run (intent), statement_tip_opened, statement_prompt_copied, assistant_opened (source), assistant_add, afford_card_suggestion_used

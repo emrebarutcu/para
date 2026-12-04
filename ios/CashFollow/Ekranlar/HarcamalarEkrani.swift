@@ -518,7 +518,7 @@ struct HarcamaFormu: View {
     var kisayol: KisayolHarcamasi? = nil   // "Harcama ekle" kısayolu (Kisayollar.swift): verilen tutar, ad ve taksit dolu
     @AppStorage("harcama.sonKart") private var sonKart = ""
     @AppStorage("harcama.sonBnpl") private var sonBnpl = "klarna"
-    @State private var bnpl = false            // Pay in 4: 4 ödeme, 2 haftada bir (ülkede varsa; para.js features)
+    @State private var bnpl = false            // şimdi al sonra öde: sağlayıcının planı (Pay in 4 ya da 3 aylık; para.js features)
     @State private var taksitli = false        // taksidin ikinci planda olduğu ülkede taksit seçimi açık mı
     @State private var bonus = 0               // bonus ödemesi (Japonya): 0 yok, 1 tek bonus, 2 iki bonusa bölünmüş
     @State private var saglayici = "klarna"
@@ -581,7 +581,7 @@ struct HarcamaFormu: View {
                             }
                         }
                         if model.bnplAllowed || duzenle?.bnpl != nil, !tekrar {
-                            Toggle(L("Pay in 4 (şimdi al sonra öde)"), isOn: $bnpl.animation())
+                            Toggle(saglayicilar.allSatisfy({ ($0.count ?? 4) == 4 }) ? L("Pay in 4 (şimdi al sonra öde)") : L("Şimdi al sonra öde"), isOn: $bnpl.animation())
                                 .font(.subheadline).tint(Tema.metin)
                             if bnpl {
                                 HStack {
@@ -594,7 +594,7 @@ struct HarcamaFormu: View {
                                 }
                                 .font(.subheadline)
                                 if let t = Bicim.parse(amount), t > 0 {
-                                    Text(L("Bugün {0}, sonra 2 haftada bir 3 × {1}", Bicim.tl(ilkOdeme(t)), Bicim.tl(floor(t * 100 / 4) / 100)))
+                                    Text(odemeMetni(t))
                                         .font(.footnote).foregroundStyle(Tema.metin3)
                                 }
                             }
@@ -711,12 +711,20 @@ struct HarcamaFormu: View {
     private var saglayicilar: [Sabitler.Kategori] { model.bnplProviders(current: duzenle?.bnpl?.provider) }
 
     // Taksit sayısı: taksidin ikinci planda olduğu ülkede "Taksitli" kapalıysa peşin
-    private var taksitSayisi: Int { tekrar ? 1 : bnpl ? 4 : (model.installmentsPrimary || taksitli) ? count : 1 }
+    private var taksitSayisi: Int { tekrar ? 1 : bnpl ? plan.count : (model.installmentsPrimary || taksitli) ? count : 1 }
 
-    // Pay in 4'ün ilk ödemesi: kuruş artığı ilk ödemede (taksit.js bnplAmounts)
-    private func ilkOdeme(_ t: Double) -> Double {
-        let kurus = (t * 100).rounded(), taban = floor(kurus / 4)
-        return (kurus - taban * 3) / 100
+    // Seçili sağlayıcının planı (taksit.js bnplPlan): Pay in 4 iki haftada bir; in3, Riverty, Billink 3 ödeme, ayda bir
+    private var plan: (count: Int, days: Int) {
+        let s = saglayicilar.first { $0.id == saglayici }
+        return (s?.count ?? 4, s?.days ?? 14)
+    }
+
+    // "Bugün 25,02 €, sonra 2 haftada bir 3 × 24,99 €": kuruş artığı ilk ödemede (taksit.js bnplAmounts)
+    private func odemeMetni(_ t: Double) -> String {
+        let n = Double(plan.count), kurus = (t * 100).rounded(), taban = floor(kurus / n)
+        let ilk = Bicim.tl((kurus - taban * (n - 1)) / 100), sonra = Bicim.tl(taban / 100)
+        return plan.days >= 28 ? L("Bugün {0}, sonra ayda bir {1} × {2}", ilk, plan.count - 1, sonra)
+            : L("Bugün {0}, sonra 2 haftada bir {1} × {2}", ilk, plan.count - 1, sonra)
     }
 
     // Bonus ödemesi yalnızca Japonya'da, kartla, tekrarlamayan harcamada (taksit.js bonus)

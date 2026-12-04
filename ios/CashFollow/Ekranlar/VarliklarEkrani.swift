@@ -223,6 +223,8 @@ struct HareketFormu: View {
     @State private var people: [Kisi] = []
     @State private var error: String?
     @State private var saving = false
+    @State private var sablonlar: [Motor.Sablon] = []   // ülkenin hazır kalemleri (Hollanda: vakantiegeld, huur…)
+    @State private var sablon: Motor.Sablon?            // seçilen hazır kalem: tekrarı (yıllık, 10 kez…) onunla
 
     private var market: Bool { kind == "FON" || kind == "BIST" }
     private var asset: String { market ? "\(kind):\(ticker.trimmingCharacters(in: .whitespaces).uppercased())" : kind }
@@ -240,6 +242,7 @@ struct HareketFormu: View {
                     case .gelir, .gider:
                         TextField(L("Tutar ({0})", Bicim.homeSymbol), text: $amount).keyboardType(.decimalPad)
                         TextField(gercekTur == .gelir ? L("Ne geliri? (ör. Maaş)") : L("Ne için? (ör. Kira)"), text: $desc)
+                        if duzenle == nil, !sablonlar.isEmpty { sablonSatiri }
                     case .doviz:
                         Picker(L("Hangisi"), selection: $kind) {
                             ForEach(dovizler) { a in Text(Bicim.paraAdi(a.code, a.name)).tag(a.code) }
@@ -274,9 +277,9 @@ struct HareketFormu: View {
                 }
                 if (gercekTur == .gelir || gercekTur == .gider) && duzenle?.repeat == nil {
                     Section {
-                        Toggle(L("Her ay tekrarla"), isOn: $monthly)
+                        Toggle(sablon.map { s in s.repeat > 1 ? s.label + " · " + L("{0} kez", s.repeat) : s.label } ?? L("Her ay tekrarla"), isOn: $monthly)
                     } footer: {
-                        Text(gercekTur == .gelir ? L("Maaş gibi düzenli gelirler her ay Nakit grafiğine girer.") : L("Kartla ödenen harcamaları Harcamalar'dan ekle; burası nakit ödemeler için."))
+                        Text(sablon.map(\.hint) ?? (gercekTur == .gelir ? L("Maaş gibi düzenli gelirler her ay Nakit grafiğine girer.") : L("Kartla ödenen harcamaları Harcamalar'dan ekle; burası nakit ödemeler için.")))
                     }
                 }
                 if gercekTur == .doviz {
@@ -311,6 +314,32 @@ struct HareketFormu: View {
         }
     }
 
+    // Hazır kalemler: dokununca açıklama, ilk tarih ve tekrar dolar; tutarı kullanıcı yazar
+    private var sablonSatiri: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(sablonlar) { s in
+                    Button {
+                        sablon = s
+                        desc = s.desc
+                        date = Bicim.date(s.date) ?? date
+                        monthly = true
+                        Analitik.olay("preset_used", ["id": s.id])
+                    } label: {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(s.desc).font(.subheadline.weight(.semibold)).foregroundStyle(Tema.metin).lineLimit(1)
+                            Text(s.repeat > 1 ? s.label + " · " + L("{0} kez", s.repeat) : s.label).font(.caption).foregroundStyle(Tema.metin3).lineLimit(1)
+                        }
+                        .padding(.horizontal, 12).padding(.vertical, 7)
+                        .background(sablon?.id == s.id ? Tema.yuzey3 : Tema.yuzey2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .onChange(of: desc) { _, yeni in if let s = sablon, yeni != s.desc { sablon = nil } }
+    }
+
     private var dovizler: [Sabitler.Varlik] {
         let tum = (model.constants?.assets ?? []) + (model.constants?.currencies ?? [])
         var seen = Set<String>()
@@ -339,6 +368,7 @@ struct HareketFormu: View {
             if let p = people.first(where: { $0.name == e.person }) { person = p.id }
             return
         }
+        if tur == .gelir || tur == .gider, !maas { sablonlar = model.motor?.presets(side: tur == .gelir ? "in" : "out") ?? [] }
         switch tur {
         case .gelir:
             direction = "in"
@@ -367,14 +397,17 @@ struct HareketFormu: View {
             "description": desc.trimmingCharacters(in: .whitespaces), "date": Bicim.key(date), "person": person,
         ]
         let tekrarlanabilir = gercekTur == .gelir || gercekTur == .gider
-        if tekrarlanabilir && monthly && duzenle?.repeat == nil { a["repeat"] = 0 }
+        if tekrarlanabilir && monthly && duzenle?.repeat == nil {
+            a["repeat"] = sablon?.repeat ?? 0
+            if let n = sablon?.every, n != 1 { a["repeat_every"] = n }
+        }
         if gercekTur == .doviz { a["settle"] = settle }
         if let p = Bicim.parse(price), p > 0, market || (gercekTur == .doviz && settle) { a["price"] = p }
         // Fon / hisse kodu ve bugünkü fiyatı Worker'dan (add_entry kodu bunlarla doğrular)
         if market { await model.fetchPrices([asset]) }
         do {
             if let e = duzenle { a["id"] = e.id; try model.write("update_entry", a) } else { try model.write("add_entry", a) }
-            Analitik.olay(duzenle == nil ? "entry_added" : "entry_edited", ["type": gercekTur.rawValue, "repeat": monthly])
+            Analitik.olay(duzenle == nil ? "entry_added" : "entry_edited", ["type": gercekTur.rawValue, "repeat": monthly, "preset": sablon?.id ?? ""])
             dismiss()
         } catch {
             self.error = error.localizedDescription

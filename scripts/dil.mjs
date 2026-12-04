@@ -111,6 +111,8 @@ const V = require(path.join(ROOT, "varlik.js"));
 // Her ana para biriminin varlıkları (web, ana para birimi TL değilken diğer para birimlerini de adıyla gösterir)
 const Pa = require(path.join(ROOT, "para.js"));
 for (const c of ["TRY", ...Pa.CURRENCIES.map(c => c.code)]) for (const a of V.assetsFor(c)) add(a.name, "varlik.js");
+// Ülkelerin hazır düzenli gelir / giderleri (para.js presets): açıklama ve ipucu
+for (const f of Object.values(Pa.FEATURES)) for (const x of f.presets ?? []) { add(x.desc, "para.js"); add(x.hint, "para.js"); }
 
 const missing = [...keys].filter(([k]) => typeof dict[k] !== "string" || !dict[k]);
 // Yer tutucular aynı mı ({0}, {1}…)
