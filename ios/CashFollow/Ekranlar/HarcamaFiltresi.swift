@@ -27,13 +27,13 @@ struct HarcamaFiltresi: View {
     }
 
     // Seçili süzgeçlerin kısa adı (listenin üstünde): "Bonus · Taksitli · Market"
-    static func turAdi(_ t: String) -> String {
+    static func turAdi(_ t: String, bnplAdi: String = "Pay in 4") -> String {
         switch t {
         case "installment": return L("Taksitli")
         case "single": return L("Tek çekim")
         case "repeat": return L("Tekrarlayan")
         case "bonus": return L("Bonus ödemesi")
-        default: return "Pay in 4"
+        default: return bnplAdi
         }
     }
 
@@ -64,7 +64,7 @@ struct HarcamaFiltresi: View {
                         Akan(aralik: 8, satirAraligi: 8) {
                             Cip(ad: L("Tümü"), secili: tur == nil) { tur = nil }
                             ForEach(["installment", "single", "repeat"] + (model.constants?.bnpl == true ? ["bnpl"] : []) + (model.bonusAllowed ? ["bonus"] : []), id: \.self) { t in
-                                Cip(ad: Self.turAdi(t), secili: tur == t) { tur = t }
+                                Cip(ad: Self.turAdi(t, bnplAdi: model.bnplAdi), secili: tur == t) { tur = t }
                             }
                         }
                     }

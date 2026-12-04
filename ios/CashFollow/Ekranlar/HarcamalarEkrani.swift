@@ -140,7 +140,7 @@ struct HarcamalarEkrani: View {
         if let kart {
             parca.append(kart == "nakit" ? L("Nakit") : ((try? model.read("list_cards") as KartListesi)?.cards.first { $0.id == kart }?.name ?? kart))
         }
-        if let tur { parca.append(HarcamaFiltresi.turAdi(tur)) }
+        if let tur { parca.append(HarcamaFiltresi.turAdi(tur, bnplAdi: model.bnplAdi)) }
         if let k = kategori { parca.append(k.ad) }
         return parca.isEmpty ? nil : parca.joined(separator: " · ")
     }
