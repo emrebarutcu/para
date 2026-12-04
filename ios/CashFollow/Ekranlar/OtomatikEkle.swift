@@ -27,7 +27,7 @@ struct OtomatikOnizleme: View {
         VStack(spacing: 8) {
             // Önce ödeme (Apple Pay), sonra CashFollow'un bildirimi
             HStack(spacing: 10) {
-                Image(systemName: "wallet.pass.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                Image(systemName: "wave.3.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: 30, height: 30)
                     .background(Color.black, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 Text(L("Apple Pay ile ödedin")).font(.subheadline.weight(.medium)).foregroundStyle(Tema.metin2)
@@ -70,7 +70,7 @@ struct OtomatikSecenekleri: View {
     var body: some View {
         Kart(dolgu: 0) {
             VStack(spacing: 0) {
-                satir(.wallet, "wallet.pass", L("Apple Pay ile ödeyince"), L("Cüzdan'daki her kartla; bankan ve ülken fark etmez"))
+                satir(.wallet, "wave.3.right", L("Apple Pay ile ödeyince"), L("Cüzdan'daki her kartla; bankan ve ülken fark etmez"))
                 Ayirici().padding(.leading, 56)
                 satir(.sms, "message", L("Bankan harcama SMS'i gönderince"), L("Tek otomasyon bütün bankalarına yeter"))
             }
