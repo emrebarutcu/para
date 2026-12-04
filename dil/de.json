@@ -1685,5 +1685,17 @@
  "Cüzdan'daki kart eşlenmedi": "Wallet-Karte nicht zugeordnet",
  "Apple Pay'den eklendi": "Über Apple Pay hinzugefügt",
  "Bir Apple Pay harcaması onay bekliyor": "Eine Apple Pay-Ausgabe wartet auf Bestätigung",
- "“{0}” hangi kartın?": "Welche Karte ist „{0}“?"
+ "“{0}” hangi kartın?": "Welche Karte ist „{0}“?",
+ "Apple Pay ile ödedin": "Mit Apple Pay bezahlt",
+ "şimdi": "jetzt",
+ "Apple Pay ile ödeyince": "Wenn du mit Apple Pay zahlst",
+ "Cüzdan'daki her kartla; bankan ve ülken fark etmez": "Mit jeder Karte in Wallet – egal welche Bank, egal welches Land",
+ "Bankan harcama SMS'i gönderince": "Wenn deine Bank dir eine Umsatz-SMS schickt",
+ "Tek otomasyon bütün bankalarına yeter": "Eine Automation reicht für alle deine Banken",
+ "Harcamaların kendiliğinden eklensin": "Lass deine Ausgaben sich selbst eintragen",
+ "Apple Pay ile ödeyince ya da bankan SMS gönderince harcama kendiliğinden eklenir. Bir kez kurarsın.": "Wenn du mit Apple Pay zahlst oder deine Bank eine SMS schickt, wird die Ausgabe automatisch eingetragen. Du richtest es einmal ein.",
+ "Banka SMS'i": "Bank-SMS",
+ "Ödeme yapınca CashFollow kaydı kendisi tutar; tek tek yazman gerekmez. Bir kez kurarsın.": "Wenn du zahlst, trägt CashFollow es für dich ein – du musst nichts eintippen. Du richtest es einmal ein.",
+ "Ücretsiz. Ödemelerin ve mesajların telefonundan çıkmaz. İstersen sonra Ayarlar'dan kurarsın.": "Kostenlos. Deine Zahlungen und Nachrichten verlassen dein iPhone nicht. Du kannst es auch später in den Einstellungen einrichten.",
+ "Sonra kurarım": "Später einrichten"
 }

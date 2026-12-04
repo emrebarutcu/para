@@ -5,6 +5,7 @@ import SwiftUI
 // (HarcamaFiltresi).
 struct HarcamalarEkrani: View {
     @AppStorage("ipucu.ekstre.gizli") private var ekstreIpucuGizli = false
+    @AppStorage(Otomatik.gizliAnahtar) private var otomatikGizli = false
     @EnvironmentObject private var model: Model
     @State private var search = ""
     @State private var kisi = ""                 // "" hepsi, yoksa kişinin kimliği
@@ -35,7 +36,13 @@ struct HarcamalarEkrani: View {
                     }
                 }
                 if search.isEmpty, !model.epostalar.isEmpty { EpostaKarti() }
-                if search.isEmpty, !ekstreIpucuGizli { EkstreIpucu(gizle: { withAnimation { ekstreIpucuGizli = true } }) }
+                // Yeni kurulumda önce kendiliğinden ekleme (Apple Pay, SMS) tanıtılır; ekstre ipucu ondan sonra
+                if search.isEmpty, model.epostalar.isEmpty, !otomatikGizli, Otomatik.teklif {
+                    OtomatikTeklifi(gizle: {
+                        Analitik.olay("auto_add_tip_dismissed")
+                        withAnimation { otomatikGizli = true }
+                    })
+                } else if search.isEmpty, !ekstreIpucuGizli { EkstreIpucu(gizle: { withAnimation { ekstreIpucuGizli = true } }) }
                 if search.isEmpty {
                     Secici(secim: $gorunum, ogeler: [("liste", L("Liste")), ("kategori", L("Kategoriler")), ("etiket", L("Etiketler"))])
                 }

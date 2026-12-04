@@ -1685,5 +1685,17 @@
  "Cüzdan'daki kart eşlenmedi": "지갑 카드가 연결되지 않음",
  "Apple Pay'den eklendi": "Apple Pay에서 추가됨",
  "Bir Apple Pay harcaması onay bekliyor": "Apple Pay 구매 하나가 승인을 기다리고 있습니다",
- "“{0}” hangi kartın?": "'{0}'은(는) 어떤 카드인가요?"
+ "“{0}” hangi kartın?": "'{0}'은(는) 어떤 카드인가요?",
+ "Apple Pay ile ödedin": "Apple Pay로 결제했어요",
+ "şimdi": "지금",
+ "Apple Pay ile ödeyince": "Apple Pay로 결제하면",
+ "Cüzdan'daki her kartla; bankan ve ülken fark etmez": "지갑의 모든 카드로, 은행과 국가에 상관없이",
+ "Bankan harcama SMS'i gönderince": "은행에서 결제 문자가 오면",
+ "Tek otomasyon bütün bankalarına yeter": "자동화 하나로 모든 은행을",
+ "Harcamaların kendiliğinden eklensin": "지출이 저절로 추가되게",
+ "Apple Pay ile ödeyince ya da bankan SMS gönderince harcama kendiliğinden eklenir. Bir kez kurarsın.": "Apple Pay로 결제하거나 은행에서 문자가 오면 지출이 자동으로 추가돼요. 한 번만 설정하면 돼요.",
+ "Banka SMS'i": "은행 문자",
+ "Ödeme yapınca CashFollow kaydı kendisi tutar; tek tek yazman gerekmez. Bir kez kurarsın.": "결제하면 CashFollow가 대신 기록해요. 하나하나 입력할 필요가 없어요. 한 번만 설정하면 돼요.",
+ "Ücretsiz. Ödemelerin ve mesajların telefonundan çıkmaz. İstersen sonra Ayarlar'dan kurarsın.": "무료. 결제 내역과 메시지는 휴대폰 밖으로 나가지 않아요. 나중에 설정에서도 할 수 있어요.",
+ "Sonra kurarım": "나중에 설정할게요"
 }

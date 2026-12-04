@@ -1685,5 +1685,17 @@
  "Cüzdan'daki kart eşlenmedi": "Cartão da Carteira não associado",
  "Apple Pay'den eklendi": "Adicionado a partir do Apple Pay",
  "Bir Apple Pay harcaması onay bekliyor": "Uma compra com Apple Pay aguarda aprovação",
- "“{0}” hangi kartın?": "Qual cartão é \"{0}\"?"
+ "“{0}” hangi kartın?": "Qual cartão é \"{0}\"?",
+ "Apple Pay ile ödedin": "Você pagou com Apple Pay",
+ "şimdi": "agora",
+ "Apple Pay ile ödeyince": "Quando você paga com Apple Pay",
+ "Cüzdan'daki her kartla; bankan ve ülken fark etmez": "Com qualquer cartão da Carteira; banco e país não importam",
+ "Bankan harcama SMS'i gönderince": "Quando seu banco manda um SMS de compra",
+ "Tek otomasyon bütün bankalarına yeter": "Uma automação serve para todos os seus bancos",
+ "Harcamaların kendiliğinden eklensin": "Deixe seus gastos se adicionarem sozinhos",
+ "Apple Pay ile ödeyince ya da bankan SMS gönderince harcama kendiliğinden eklenir. Bir kez kurarsın.": "Quando você paga com Apple Pay ou seu banco manda um SMS, o gasto é adicionado automaticamente. Você configura uma vez.",
+ "Banka SMS'i": "SMS do banco",
+ "Ödeme yapınca CashFollow kaydı kendisi tutar; tek tek yazman gerekmez. Bir kez kurarsın.": "Quando você paga, o CashFollow registra por você; não precisa digitar cada um. Você configura uma vez.",
+ "Ücretsiz. Ödemelerin ve mesajların telefonundan çıkmaz. İstersen sonra Ayarlar'dan kurarsın.": "Grátis. Seus pagamentos e mensagens não saem do seu celular. Você também pode configurar depois em Ajustes.",
+ "Sonra kurarım": "Configuro depois"
 }

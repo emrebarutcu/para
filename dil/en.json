@@ -1685,5 +1685,17 @@
  "Cüzdan'daki kart eşlenmedi": "Wallet card not matched",
  "Apple Pay'den eklendi": "Added from Apple Pay",
  "Bir Apple Pay harcaması onay bekliyor": "An Apple Pay purchase is waiting for approval",
- "“{0}” hangi kartın?": "Which card is “{0}”?"
+ "“{0}” hangi kartın?": "Which card is “{0}”?",
+ "Apple Pay ile ödedin": "You paid with Apple Pay",
+ "şimdi": "now",
+ "Apple Pay ile ödeyince": "When you pay with Apple Pay",
+ "Cüzdan'daki her kartla; bankan ve ülken fark etmez": "Any card in Wallet; your bank and country don't matter",
+ "Bankan harcama SMS'i gönderince": "When your bank texts you a purchase",
+ "Tek otomasyon bütün bankalarına yeter": "One automation covers all your banks",
+ "Harcamaların kendiliğinden eklensin": "Let your purchases add themselves",
+ "Apple Pay ile ödeyince ya da bankan SMS gönderince harcama kendiliğinden eklenir. Bir kez kurarsın.": "When you pay with Apple Pay or your bank sends an SMS, the purchase is added automatically. You set it up once.",
+ "Banka SMS'i": "Bank SMS",
+ "Ödeme yapınca CashFollow kaydı kendisi tutar; tek tek yazman gerekmez. Bir kez kurarsın.": "When you pay, CashFollow records it for you; no need to type each one. You set it up once.",
+ "Ücretsiz. Ödemelerin ve mesajların telefonundan çıkmaz. İstersen sonra Ayarlar'dan kurarsın.": "Free. Your payments and messages never leave your phone. You can also set it up later in Settings.",
+ "Sonra kurarım": "I'll set it up later"
 }
