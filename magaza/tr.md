@@ -6,7 +6,7 @@ değiştirme.
 
 ## Name (≤30)
 
-CashFollow: Taksit Takibi
+CashFollow: Kart Taksit Takibi
 
 ## Subtitle (≤30)
 
@@ -14,7 +14,7 @@ Kredi kartı, harcama ve borç
 
 ## Keywords (≤100, virgülle)
 
-gelir,gider,bütçe,ekstre,takip,para,ödeme,nakit,limit,alacak,masraf,altın,hesaplama,kart,kesim,akışı
+gelir,gider,bütçe,ekstre,takip,para,ödeme,nakit,limit,alacak,masraf,altın,hesaplama,sms,kesim,akışı
 
 ## Promotional text (≤170)
 

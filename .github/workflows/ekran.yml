@@ -131,7 +131,7 @@ jobs:
           # dilde, o ülkenin para birimiyle (magaza/ayarlar.json → ekranlar; Ornek.swift Vitrin). İki geçiş: önce ekranların
           # kendisi çekilir ve uygulamanın Documents/vitrin klasörüne konur, sonra -vitrin turu başlıklı hâlini çizer.
           # Önek: vitrin- Türkçe, <dil>-vitrin- ötekiler
-          VITRIN=sekme0,galeri3,sekme1,sekme3,sekme2,sekme4
+          VITRIN=sekme0,galeri3,otomatik,sekme1,sekme3,sekme2,sekme4
           vitrin() {  # önek, uygulama argümanları…
             vonek=$1; shift
             tur "ham-$vonek" light "$VITRIN" "$@"

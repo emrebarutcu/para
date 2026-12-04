@@ -1697,5 +1697,7 @@
  "Banka SMS'i": "SMS della banca",
  "Ödeme yapınca CashFollow kaydı kendisi tutar; tek tek yazman gerekmez. Bir kez kurarsın.": "Quando paghi, CashFollow la registra per te; non devi scriverle una per una. Si configura una volta.",
  "Ücretsiz. Ödemelerin ve mesajların telefonundan çıkmaz. İstersen sonra Ayarlar'dan kurarsın.": "Gratis. Pagamenti e messaggi non lasciano mai il telefono. Puoi configurarlo anche più tardi in Impostazioni.",
- "Sonra kurarım": "Lo configuro dopo"
+ "Sonra kurarım": "Lo configuro dopo",
+ "Apple Pay ile öde,|kendiliğinden eklensin": "Paga con Apple Pay,|si aggiunge da sola",
+ "Kahve": "Caffè"
 }

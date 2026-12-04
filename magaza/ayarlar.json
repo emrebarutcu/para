@@ -29,6 +29,7 @@
       "tr": [
         "vitrin-sekme0-light.png",
         "vitrin-galeri3-light.png",
+        "vitrin-otomatik-light.png",
         "vitrin-sekme1-light.png",
         "vitrin-sekme3-light.png",
         "vitrin-sekme2-light.png",
@@ -37,6 +38,7 @@
       "en-US": [
         "en-vitrin-sekme0-light.png",
         "en-vitrin-galeri3-light.png",
+        "en-vitrin-otomatik-light.png",
         "en-vitrin-sekme1-light.png",
         "en-vitrin-sekme3-light.png",
         "en-vitrin-sekme2-light.png",
@@ -45,6 +47,7 @@
       "ja": [
         "ja-vitrin-sekme0-light.png",
         "ja-vitrin-galeri3-light.png",
+        "ja-vitrin-otomatik-light.png",
         "ja-vitrin-sekme1-light.png",
         "ja-vitrin-sekme3-light.png",
         "ja-vitrin-sekme2-light.png",
@@ -53,6 +56,7 @@
       "en-GB": [
         "gb-vitrin-sekme0-light.png",
         "gb-vitrin-galeri3-light.png",
+        "gb-vitrin-otomatik-light.png",
         "gb-vitrin-sekme1-light.png",
         "gb-vitrin-sekme3-light.png",
         "gb-vitrin-sekme2-light.png",
@@ -61,6 +65,7 @@
       "de-DE": [
         "de-vitrin-sekme0-light.png",
         "de-vitrin-galeri3-light.png",
+        "de-vitrin-otomatik-light.png",
         "de-vitrin-sekme1-light.png",
         "de-vitrin-sekme3-light.png",
         "de-vitrin-sekme2-light.png",
@@ -69,6 +74,7 @@
       "fr-FR": [
         "fr-vitrin-sekme0-light.png",
         "fr-vitrin-galeri3-light.png",
+        "fr-vitrin-otomatik-light.png",
         "fr-vitrin-sekme1-light.png",
         "fr-vitrin-sekme3-light.png",
         "fr-vitrin-sekme2-light.png",
@@ -77,6 +83,7 @@
       "es-ES": [
         "es-vitrin-sekme0-light.png",
         "es-vitrin-galeri3-light.png",
+        "es-vitrin-otomatik-light.png",
         "es-vitrin-sekme1-light.png",
         "es-vitrin-sekme3-light.png",
         "es-vitrin-sekme2-light.png",
@@ -85,6 +92,7 @@
       "it": [
         "it-vitrin-sekme0-light.png",
         "it-vitrin-galeri3-light.png",
+        "it-vitrin-otomatik-light.png",
         "it-vitrin-sekme1-light.png",
         "it-vitrin-sekme3-light.png",
         "it-vitrin-sekme2-light.png",
@@ -93,6 +101,7 @@
       "nl-NL": [
         "nl-vitrin-sekme0-light.png",
         "nl-vitrin-galeri3-light.png",
+        "nl-vitrin-otomatik-light.png",
         "nl-vitrin-sekme1-light.png",
         "nl-vitrin-sekme3-light.png",
         "nl-vitrin-sekme2-light.png",
@@ -101,6 +110,7 @@
       "ar-SA": [
         "ar-vitrin-sekme0-light.png",
         "ar-vitrin-galeri3-light.png",
+        "ar-vitrin-otomatik-light.png",
         "ar-vitrin-sekme1-light.png",
         "ar-vitrin-sekme3-light.png",
         "ar-vitrin-sekme2-light.png",

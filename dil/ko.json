@@ -1697,5 +1697,7 @@
  "Banka SMS'i": "은행 문자",
  "Ödeme yapınca CashFollow kaydı kendisi tutar; tek tek yazman gerekmez. Bir kez kurarsın.": "결제하면 CashFollow가 대신 기록해요. 하나하나 입력할 필요가 없어요. 한 번만 설정하면 돼요.",
  "Ücretsiz. Ödemelerin ve mesajların telefonundan çıkmaz. İstersen sonra Ayarlar'dan kurarsın.": "무료. 결제 내역과 메시지는 휴대폰 밖으로 나가지 않아요. 나중에 설정에서도 할 수 있어요.",
- "Sonra kurarım": "나중에 설정할게요"
+ "Sonra kurarım": "나중에 설정할게요",
+ "Apple Pay ile öde,|kendiliğinden eklensin": "Apple Pay로 결제하면|자동으로 기록",
+ "Kahve": "커피"
 }

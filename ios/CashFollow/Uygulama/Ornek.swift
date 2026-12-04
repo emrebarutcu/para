@@ -45,9 +45,17 @@ enum Ornek {
         case "sekme3": b = L("Kartlar, limitler,|borçlar tek yerde")
         case "sekme2": b = L("Her taksit|ne zaman bitiyor")
         case "sekme4": b = L("Neyin var,|nasıl değişiyor")
+        case "otomatik": b = L("Apple Pay ile öde,|kendiliğinden eklensin")
         default: return nil
         }
         return b.replacingOccurrences(of: "|", with: "\n")
+    }
+    // "otomatik" adımı: Harcamalar'ın üstünde Apple Pay'den eklenen harcamanın bildirimi (örnek verinin kartıyla,
+    // EpostaBildirim.bildir'in metniyle)
+    static var bildirimMetni: String {
+        let kart = ulke == "TR" ? "Bonus" : ulke == "US" ? "Chase Sapphire" : "Visa Platinum"
+        let tutar = ulke == "TR" ? 245 : olcek == 1 ? 6.45 : (6.45 * olcek).rounded()
+        return [L("Kahve"), Bicim.tl(tutar), kart].joined(separator: " · ")
     }
     static func vitrinGoruntusu(_ adim: String) -> UIImage? {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -341,6 +349,9 @@ struct TurEkrani: View {
                 GrafikGalerisi(sayfa: n)
             } else if ad.hasPrefix("tanitim"), let n = Int(ad.dropFirst(7).prefix(while: \.isNumber)) {
                 KarsilamaEkrani(baslangic: n, ornek: true, ornekBos: ad.hasSuffix("bos"))
+            } else if ad == "otomatik" {
+                // Harcamalar ve üstünde "Apple Pay'den eklendi" bildirimi (mağaza görüntüsü)
+                Sekmeler(sekme: $sekme).overlay(alignment: .top) { OrnekBildirim(metin: Ornek.bildirimMetni) }
             } else {
                 Sekmeler(sekme: $sekme)
             }
@@ -359,6 +370,7 @@ struct TurEkrani: View {
 
     private func adim(_ ad: String) async {
         if ad.hasPrefix("sekme"), let n = Int(ad.dropFirst(5)) { sekme = n }
+        if ad == "otomatik" { sekme = 2 }
         // Çizilsin, veriler (araçlar, grafikler) yüklensin; ilk adımda soğuk başlangıç için biraz daha. Varlıklar'ın
         // seyri kur geçmişini ağdan okur: 1,2 saniyede her zaman yetişmiyor (grafik yerine yükleniyor işareti çekilmişti)
         let vitrinde = Ornek.vitrin && Ornek.vitrinBasligi(ad) != nil   // yalnızca hazır bir görüntü çizilir
@@ -368,6 +380,33 @@ struct TurEkrani: View {
             try? await Task.sleep(for: .milliseconds(100))
         }
         if i + 1 < adimlar.count { i += 1 }
+    }
+}
+
+// iOS bildirim balonu gibi: "Apple Pay'den eklendi" (mağaza görüntüsünde Harcamalar'ın üstünde)
+struct OrnekBildirim: View {
+    let metin: String
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: "creditcard.fill").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                .frame(width: 38, height: 38)
+                .background(Tema.marka, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            VStack(alignment: .leading, spacing: 1) {
+                HStack {
+                    Text(L("Apple Pay'den eklendi")).font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Text(L("şimdi")).font(.caption).foregroundStyle(.secondary)
+                }
+                Text(metin).font(.subheadline).lineLimit(1)
+            }
+        }
+        .foregroundStyle(Color.primary)
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .shadow(color: .black.opacity(0.18), radius: 18, y: 6)
+        .padding(.horizontal, 10)
+        .padding(.top, 6)
     }
 }
 
