@@ -8,9 +8,11 @@ import SwiftUI
 enum Otomatik {
     static var kurulu: Bool { Cuzdan.son != nil || Mesajlar.son != nil }
     static let gizliAnahtar = "otomatik.teklif.gizli"
-    // Harcamalar'daki teklif: yeni kurulumda (ekran görüntüsünde "-otomatik"), kurulmadıysa. Gizlenince bir daha çıkmaz
+    // Harcamalar'daki teklif: yeni kurulumda, kurulmadıysa. Gizlenince bir daha çıkmaz. Ekran görüntülerinde (örnek veri,
+    // simülatör her seferinde yeni kurulum) yalnızca "-otomatik" ile: mağaza görüntülerine girmesin
     @MainActor static var teklif: Bool {
-        (Karsilama.yeniKurulum || CommandLine.arguments.contains("-otomatik")) && !kurulu
+        if CommandLine.arguments.contains("-otomatik") { return !kurulu }
+        return Karsilama.yeniKurulum && !CommandLine.arguments.contains("-ornek") && !kurulu
     }
 
     enum Yol: String, Identifiable {
