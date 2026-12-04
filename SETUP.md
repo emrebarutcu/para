@@ -149,6 +149,11 @@ Varlık, nakit ya da içgörü hesabına dokunan değişiklikten sonra çalışt
 
 ### Yükseltme notları
 
+- **1.5.0** — **Apple Pay harcamaları** (iPhone, her ülkede; Kısayollar'ın Cüzdan otomasyonu, bölüm 6 → Apple Pay
+  harcamaları) ve **banka mesajları her ülkede** (otomasyonun sözcüğü hesabın para birimine göre: TL, $, €…; kurallar
+  ve telefondaki model her dilde okur). Geçiş yok. İsteğe bağlı: `app_config`'e `wallet_shortcut_url` (hazır kısayol;
+  boşken kurulum eylem seçilerek anlatılır). MCP: `list_inbox` satırlarında `source: "wallet"`, `walletCard`, `cash`
+  (yalnızca iPhone'un kendi listesinde; sunucudaki asistan görmez).
 - **1.4.0** — **Etiketler** (yukarıda 4 → Etiketler; `ETIKETLER.md`): harcamaya birden fazla etiket ve etiketin raporu
   (gezinin toplam maliyeti, ödenen / kalan, dağılım), eski harcamaları etiketleme, yeniden adlandırma / birleştirme,
   silme. **Yayından önce** (web `main`'e birleşince yayına çıkar; `sql.yml` geçiş dosyasını birleşmede kendisi
@@ -551,13 +556,16 @@ yenileme, iptal, gelir (Sales and Trends → Subscriptions); **PostHog** uygulam
   `card_added`, `purchase_added`, `reminders_enabled`, `started_without_account` olaylarında `source: onboarding`.
 - Banka e-postaları (iPhone): `inbox_added` (`count`), `inbox_test_received` (deneme e-postası geldi),
   `inbox_card_assigned` (`set_last4`: son 4 hane karta yazıldı mı), `inbox_notifications` (`enabled`).
-- Banka mesajları (iPhone, SMS): `sms_received` (`result`: added, pending, queued, skipped, off; `ai`: telefondaki
-  model de okudu mu), `sms_setup_opened` (kurulumdan Kısayollar açıldı), `sms_shortcut_added` (hazır kısayolun bağlantısı açıldı),
+- Banka mesajları (iPhone, SMS): `sms_received` (`result`: added, pending, queued, skipped; 1.5.0'dan önce Türkiye
+  dışında off; `ai`: telefondaki model de okudu mu), `sms_setup_opened` (kurulumdan Kısayollar açıldı), `sms_shortcut_added` (hazır kısayolun bağlantısı açıldı),
   `sms_tried` (bir mesaj denendi; `ai`).
   Mesajın metni, tutarı ya da işyeri gönderilmez. Mesajdan onayla eklenen harcamada `purchase_added` → `source: sms`.
+- Apple Pay (iPhone, Cüzdan otomasyonu): `wallet_received` (`result`: added, pending, queued, skipped),
+  `wallet_setup_opened`, `wallet_shortcut_added`, `wallet_card_assigned` (`cash`: nakit / banka kartı mı). Tutar, işyeri
+  ve kartın adı gönderilmez. Onayla eklenen harcamada `purchase_added` → `source: wallet`.
 - Kayıt, bildirim ve geri dönüş (iPhone; ürün çalışmasının ölçüleri): `purchase_added` olayında `source` kaydın nereden
-  geldiğini söyler (`manual`, `suggestion`: işyeri önerisi, `repeat`: "Yine", `email` / `sms`: onay bekleyen banka e-postası ya da
-  mesajı, `shortcut`: "Harcama ekle" kısayolu;
+  geldiğini söyler (`manual`, `suggestion`: işyeri önerisi, `repeat`: "Yine", `email` / `sms` / `wallet`: onay bekleyen banka e-postası,
+  mesajı ya da Apple Pay işlemi, `shortcut`: "Harcama ekle" kısayolu;
   web'de `web`) — otomatik ve yarı otomatik kaydın payı bununla, kayıt süresi `add_opened` ile `purchase_added` arasından
   ölçülür. `merchant_suggestion_used` (öneriye dokunuldu), `notification_opened` (`kind`: payment, cutoff,
   installment_finished, month_summary, inbox), `installment_finished_shown` (kutlama kartı ilk kez göründü; `count`),
@@ -1116,12 +1124,16 @@ Adres yenilenirse eskisine gelen e-postalar reddedilir. Sıradaki iyileştirmele
 ### Banka mesajları (SMS) — iPhone
 
 Bankanın harcama **mesajı** da harcama olarak eklenir; e-postanın tersine sunucudan geçmez, hesap gerektirmez ve mesaj
-telefondan çıkmaz. Yalnızca Türkiye'deki hesaplarda (`bankEmails` özelliği, e-postalarla aynı).
+telefondan çıkmaz. Her ülkede (1.5.0'dan önce yalnızca Türkiye): mesaj hesabın para birimiyle okunur. Banka e-postası
+olmayan ülkede `Model.checkInbox` yalnızca telefondaki listeyi işler; köprü araçları buna `ctx.inbox.phone` ile izin
+verir (`tools.js` → `checkInboxAllowed`; sunucudaki asistanda banka araçları yine yalnızca Türkiye'de).
 
-- **Nasıl çalışır:** kullanıcı Kısayollar'da bir kez otomasyon kurar (Mesaj → "TL" içerirse → Hemen Çalıştır →
-  CashFollow'un **Banka mesajından harcama ekle** eylemi, giriş: Kısayol Girdisi). Adımlar uygulamada: Ayarlar →
-  **Banka mesajları (SMS)**. Eylem `Uygulama/Kisayollar.swift` (App Intents; uygulama öne gelmez), giriş
-  `Mesajlar.geldi`.
+- **Nasıl çalışır:** kullanıcı Kısayollar'da bir kez otomasyon kurar (Mesaj → para biriminin sözcüğünü içerirse →
+  Hemen Çalıştır → CashFollow'un **Banka mesajından harcama ekle** eylemi, giriş: Kısayol Girdisi). Sözcük
+  `eposta.js` → `smsWords` (köprüde `constants().smsWords`): TRY "TL", USD/CAD/AUD/NZD "$", EUR "€" (ikincisi "EUR":
+  bazı bankalar öyle yazar, onun için ikinci otomasyon önerilir), GBP "£", JPY "円", CHF "CHF"…; listede olmayan para
+  biriminde kodu. Adımlar uygulamada: Ayarlar → **Banka mesajları (SMS)**. Eylem `Uygulama/Kisayollar.swift` (App
+  Intents; uygulama öne gelmez), giriş `Mesajlar.geldi`.
 - **"Kısayolu ekle" düğmesi (hazır kısayol):** bağlantı Supabase'de, **`app_config`** tablosunda, anahtarı
   **`sms_shortcut_url`** (Supabase → Table Editor → `app_config` → değeri yaz ya da sil; sürüm gerekmez). Uygulama her
   açılışta ve kurulum ekranı açılınca okur, telefonda saklar (`Cekirdek/UzakAyar.swift`). Doluysa kurulum ekranı önce
@@ -1134,16 +1146,21 @@ telefondan çıkmaz. Yalnızca Türkiye'deki hesaplarda (`bankEmails` özelliği
   silinirse tablodaki değer de silinir. Düğme yalnızca kısayolu ekler; tetikleyiciyi (otomasyonu) iOS yine kullanıcıya
   kurdurur.
 - **Kurulum neden elle:** iOS bir uygulamanın otomasyon (tetikleyici) kurmasına izin vermez; paylaşılan kısayol
-  bağlantıları da tetikleyiciyi taşımaz. Bu yüzden kullanıcıdan banka adı ya da kelime istenmez: tek otomasyon, sabit
-  "TL" sözüyle bütün bankaların mesajlarını yakalar. İçinde TL geçen kişisel mesajlar da uygulamaya gelir; telefonda
-  elenir ve hiçbir yere yazılmaz (model yokken: harcama sözü de karttan söz eden bir şey de yoksa alınmaz).
-- **Okuma:** önce kurallar (`eposta.js` → `smsKind`, `sms`): tek kullanımlık şifre mesajı (tutarı ve işyerini de yazar,
-  harcamadan önce gelir) ve ekstre, karta ödeme, havale, kampanya gibi harcama olmayan mesajlar **hiçbir yere yazılmaz**.
-  Kalanı telefondaki model de okur (`Uygulama/MesajZekasi.swift`: Apple Intelligence, FoundationModels; iOS 26 ve
-  sonrası, destekleyen iPhone'larda ve açıksa; 10 saniyede yanıt gelmezse beklenmez): harcama mı, işyeri, tutar. İşyeri
-  yalnızca mesajda gerçekten geçiyorsa kullanılır; modelin tutarı kuralın okuduğuyla uyuşmazsa ya da ikisi harcama olup
-  olmadığında anlaşamazsa harcama eklenmez, **onaya düşer**. Model yoksa yalnızca kurallar çalışır; şablon bankaya göre
-  değildir (tutar, son 4 hane, taksit her bankada benzer yazılır), tanınmayan biçimde işyeri boş kalabilir.
+  bağlantıları da tetikleyiciyi taşımaz. Bu yüzden kullanıcıdan banka adı ya da kelime istenmez: tek otomasyon, para
+  biriminin sözcüğüyle bütün bankaların mesajlarını yakalar. O sözcüğün geçtiği kişisel mesajlar da uygulamaya gelir;
+  telefonda elenir ve hiçbir yere yazılmaz (model yokken: harcama sözü de karttan söz eden bir şey de yoksa alınmaz).
+- **Okuma:** önce kurallar (`eposta.js` → `smsKind`, `sms`; `home`: hesabın para birimi): tek kullanımlık şifre mesajı
+  (tutarı ve işyerini de yazar, harcamadan önce gelir), reddedilen işlem ve ekstre, karta ödeme, havale, kampanya gibi
+  harcama olmayan mesajlar **hiçbir yere yazılmaz**. Kurallar Türkçe kalıpların yanında İngilizce, Almanca, Fransızca,
+  İspanyolca, İtalyanca, Felemenkçe, Portekizce, Japonca ve Korece başlıca karşılıkları da tanır ("ending in 1234",
+  "endet auf", "chez CARREFOUR", "ご利用先："…); para birimleri `CURRENCY` ("$" / "¥" / "kr" hesabın para birimine göre
+  çözülür), Türkiye dışında boşluklu ve kesmeli binlik ("1 250,00 €", "CHF 1'250.00"). Türkiye dışında metindeki tarih
+  okunmaz (gün / ay sırası ülkeye göre değişir), mesajın geldiği gün kullanılır. Kalanı telefondaki model de okur
+  (`Uygulama/MesajZekasi.swift`: Apple Intelligence, FoundationModels; iOS 26 ve sonrası, destekleyen iPhone'larda ve
+  açıksa; 10 saniyede yanıt gelmezse beklenmez; yönergesi İngilizce, mesaj her dilde olabilir): harcama mı, işyeri,
+  tutar. İşyeri yalnızca mesajda gerçekten geçiyorsa kullanılır; modelin tutarı kuralın okuduğuyla uyuşmazsa ya da ikisi
+  harcama olup olmadığında anlaşamazsa harcama eklenmez, **onaya düşer**. Model yoksa (ya da mesajın dilini
+  desteklemiyorsa) yalnızca kurallar çalışır; şablon bankaya göre değildir, tanınmayan biçimde işyeri boş kalabilir.
 - **İşleme:** mesaj telefondaki kuyruğa girer (`Uygulama/Mesajlar.swift`, `mesajlar.json`; eksi kimlik, `source: "sms"`)
   ve banka e-postalarıyla aynı yoldan işlenir (`Model.checkInbox`, `tools.js` → `smsItem`): okunan ve kartı bulunan
   harcama ilk kişiye eklenir, kalan Harcamalar → **Bankadan gelenler**'de bekler (kart sorusu, Ekle, Yok say aynı). Aynı
@@ -1153,9 +1170,42 @@ telefondan çıkmaz. Yalnızca Türkiye'deki hesaplarda (`bankEmails` özelliği
 - **Deneme:** Ayarlar → Banka mesajları → "Bir mesajı dene" (`try_bank_email` aracına `sms: true`; hiçbir şey kaydedilmez).
 - **Sistemin gösterdiği metinler** (eylemin adı, açıklaması, parametresi) uygulamanın sözlüğüne (`dil/<kod>.json`)
   ulaşmaz: `Uygulama/<dil>.lproj/Localizable.strings`'tedir, anahtar Türkçe metnin kendisidir (geliştirme dili Türkçe).
-- **Sınanmayanlar:** simülatörde Apple Intelligence yoktur; modelin Türkçe banka mesajlarındaki doğruluğu ve Kısayollar
+- **Sınanmayanlar:** simülatörde Apple Intelligence yoktur; modelin banka mesajlarındaki doğruluğu ve Kısayollar
   otomasyonunun davranışı gerçek telefonda denenir. Testlerdeki mesajlar bankaların yazış biçimine benzetilmiş
   örneklerdir (`ios/test/kopru.test.mjs`); gerçek mesaj örnekleri geldikçe eklenir.
+
+### Apple Pay harcamaları (Cüzdan) — iPhone
+
+Cüzdan'daki bir kartla **Apple Pay** ödemesi yapılınca harcama kendiliğinden eklenir (1.5.0). Banka uygulamalarının
+bildirimleri okunamaz (iOS hiçbir uygulamaya başka uygulamanın bildirimini vermez, Kısayollar'da "bildirim gelince"
+tetikleyicisi yoktur); Cüzdan'ın işlemi ise Kısayollar'a hazır alanlarla gelir: bankaya, dile ve ülkeye göre değişmez,
+model gerekmez. Her ülkede; hesap gerekmez, işlem telefondan çıkmaz.
+
+- **Nasıl çalışır:** kullanıcı Kısayollar'da bir kez otomasyon kurar (Cüzdan → kartlar → Hemen Çalıştır → CashFollow'un
+  **Apple Pay harcaması ekle** eylemi; Tutar, İşyeri ve Kart alanlarına Kısayol Girdisi'nin aynı adlı bilgileri). Adımlar
+  uygulamada: Ayarlar → **Apple Pay harcamaları** (`Ekranlar/CuzdanAyarlari.swift`). Eylem `Uygulama/Kisayollar.swift`
+  → `ApplePayHarcamasiEkle` (iOS 17+ "İşlem" tetikleyicisi), giriş `Cuzdan.geldi`. Hazır kısayol: `app_config` →
+  **`wallet_shortcut_url`** (`Yapilandirma.cuzdanKisayolu`; SMS'teki gibi bir kez elle oluşturulur: yeni kısayol →
+  eylem **Apple Pay harcaması ekle**, Tutar / İşyeri / Kart: Kısayol Girdisi → Tutar / İşyeri / Kart → adı
+  `CashFollow Apple Pay` → iCloud bağlantısı). Doluysa otomasyonun son adımında listeden bu kısayol seçilir.
+- **Okuma:** tutar Cüzdan'ın yazdığı gibi gelir ("₺450,00", "$45.00", "45,00 €"): `eposta.js` → `wallet` sayıyı ve
+  para birimini okur (yazmıyorsa hesabınki); eksi işaretli tutar iadedir. Gün telefonun günü, taksit 1.
+- **Kart:** Cüzdan kartın adını verir, numarasını vermez. Kart `tools.js` → `walletItem` / `walletCard` ile bulunur:
+  kullanıcının eşlediği (telefonda `Cuzdan.eslesmeler`: Cüzdan'daki ad → kart kimliği ya da `"nakit"`: banka kartı;
+  kuyruk her işlenişte satıra `cardId` olarak yazılır, `Mesajlar.birlestir`), yoksa adı bir kartın adıyla aynıysa ya da
+  adında kartın son 4 hanesi geçiyorsa (tek eşleşme). Bulunamazsa Harcamalar → **Bankadan gelenler**'de "Apple Pay ·
+  “Bonus” hangi kartın?" sorulur (kartlar ve Nakit); cevap saklanır, bu karttan bekleyenler ve sonrakiler kendiliğinden
+  eklenir. Eşlemeler Ayarlar → Apple Pay harcamaları → **Eşlenen kartlar**'da görünür, sola kaydırınca unutulur.
+- **İşleme:** banka mesajlarıyla aynı kuyruk (`mesajlar.json`, `source: "wallet"`, alanlar `wallet`) ve aynı yol
+  (`Model.cuzdanGeldi` → `yerelIsle` → `checkInbox`). Yabancı para (yurt dışında ödeme), iade ve aynı kartta aynı gün
+  aynı tutarda harcama varsa (elle girilmiş ya da SMS'i de gelmiş) onaya düşer. Aynı işlem iki otomasyondan gelirse
+  (aynı tutar, işyeri ve kart, 2 dakika içinde) bir kez işlenir.
+- **Sınırlar:** yalnızca Apple Pay ödemeleri (temassız, uygulama içi ve web'de Apple Pay); kartın kendisiyle ya da
+  numarası girilerek yapılanlar gelmez (onlar için banka mesajı ya da e-postası). Kısayol Girdisi'nin bilgi adları
+  (Tutar, İşyeri, Kart) iOS sürümüne ve diline göre değişebilir.
+- **Sınanmayanlar:** Cüzdan tetikleyicisi simülatörde çalışmaz; otomasyonun davranışı (hangi ödemelerde tetiklendiği,
+  tutarın metin olarak nasıl geldiği, kartın adı) gerçek telefonda denenir. Köprü testi: `ios/test/kopru.test.mjs`
+  ("Apple Pay: …").
 
 ## 7. Yapay zekâ asistanları (MCP)
 

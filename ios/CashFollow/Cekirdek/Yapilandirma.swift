@@ -26,6 +26,16 @@ enum Yapilandirma {
         if let i = a.firstIndex(of: "-kisayol"), i + 1 < a.count { return UzakAyar.kisayolAdresi(a[i + 1]) }
         return UzakAyar.kisayolAdresi(UzakAyar.deger("sms_shortcut_url"))
     }
+    // Apple Pay harcamaları için hazır kısayol (Ayarlar → Apple Pay harcamaları → "Kısayolu ekle"): içinde CashFollow'un
+    // "Apple Pay harcaması ekle" eylemi vardır; Tutar, İşyeri ve Kart alanları Kısayol Girdisi'nin (Cüzdan'ın verdiği
+    // işlemin) aynı adlı bilgilerine bağlıdır. Bağlantı app_config'te (wallet_shortcut_url); boşken kurulum eylem seçilerek
+    // anlatılır. "-cuzdan-kisayol <adres>": ekran görüntüsünde düğmeli hâli göstermek için.
+    static let cuzdanKisayoluAdi = "CashFollow Apple Pay"
+    static var cuzdanKisayolu: URL? {
+        let a = CommandLine.arguments
+        if let i = a.firstIndex(of: "-cuzdan-kisayol"), i + 1 < a.count { return UzakAyar.kisayolAdresi(a[i + 1]) }
+        return UzakAyar.kisayolAdresi(UzakAyar.deger("wallet_shortcut_url"))
+    }
     // Günler cihazın saat diliminde (ABD'de akşam "bugün" yarına kaymasın); hesaba da yazılır (Model.refresh)
     static var timeZone: TimeZone { .current }
 }

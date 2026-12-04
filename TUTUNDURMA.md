@@ -226,7 +226,8 @@ etkileri önce / sonra kohortlarıyla okunur.
 7. **Nakit açığı uyarısı:** bakiye sıfırın altına düşecekse iki gün önce bildirim, ayda en fazla bir kez
    (`Motor.cash`).
 8. **App Intents / Kısayollar** (yapıldı, 1.2.0): "Bu ay ne ödeyeceğim?" ve "Harcama ekle". Siri, Spotlight, eylem düğmesi ve Cüzdan
-   otomasyonu buradan gelir.
+   otomasyonu buradan gelir. Banka SMS'i (1.3.0, her ülkede 1.5.0) ve Apple Pay harcamaları (Cüzdan otomasyonu, 1.5.0)
+   yapıldı; tetikleyiciler gerçek telefonda doğrulanacak (SETUP.md → Apple Pay harcamaları → Sınanmayanlar).
 9. **Web eşitliği:** ✓ (1.1.0)
    - Başlarken paneli;
    - veri yokken sıfırlı panellerin gizlenmesi;

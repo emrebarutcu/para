@@ -2,9 +2,10 @@ import BackgroundTasks
 import SwiftUI
 import UserNotifications
 
-// Banka e-postaları arka planda (yalnızca Türkiye, girişli): uygulama kapalıyken iOS ara sıra uyandırır (en erken 15 dk
-// sonra; ne zaman olacağına iOS karar verir, telefonun kullanımına göre). Yeni e-postalar işlenir; eklenen harcamalar ve
-// onay bekleyen yeni e-postalar yerel bildirimle söylenir, dokununca Harcamalar açılır (BildirimTemsilcisi).
+// Bankadan gelenlerin bildirimleri. Banka mesajı ve Apple Pay işlemi gelince (her ülkede) sonucu hemen söylenir
+// (Model.yerelIsle). Banka e-postaları arka planda (yalnızca Türkiye, girişli): uygulama kapalıyken iOS ara sıra uyandırır
+// (en erken 15 dk sonra; ne zaman olacağına iOS karar verir, telefonun kullanımına göre). Yeni e-postalar işlenir; eklenen
+// harcamalar ve onay bekleyen yeni e-postalar yerel bildirimle söylenir, dokununca Harcamalar açılır (BildirimTemsilcisi).
 // Görev kimliği ve arka plan izni: ios/CashFollow-Info.plist.
 @MainActor
 enum EpostaBildirim {
@@ -53,7 +54,8 @@ enum EpostaBildirim {
     }
 
     // mesaj: banka mesajından (SMS; Mesajlar.swift) geldi, başlıklar ona göre
-    static func bildir(eklenen: [Harcama], bekleyen: [Eposta], mesaj: Bool = false) async {
+    // kaynak: "sms" (banka mesajı) ya da "wallet" (Apple Pay) tek satır için; nil: arka planda okunan e-postalar
+    static func bildir(eklenen: [Harcama], bekleyen: [Eposta], kaynak: String? = nil) async {
         let c = UNUserNotificationCenter.current()
         let izin = await c.notificationSettings().authorizationStatus
         guard izin == .authorized || izin == .provisional else { return }
@@ -62,7 +64,7 @@ enum EpostaBildirim {
 
         if !eklenen.isEmpty, eklenince {
             let i = icerik()
-            i.title = mesaj ? L("Banka mesajından eklendi")
+            i.title = kaynak == "wallet" ? L("Apple Pay'den eklendi") : kaynak == "sms" ? L("Banka mesajından eklendi")
                 : eklenen.count == 1 ? L("E-postadan eklendi") : L("E-postadan {0} harcama eklendi", eklenen.count)
             var satirlar = eklenen.prefix(3).map(satir)
             if eklenen.count > 3 { satirlar.append(L("ve {0} harcama daha", eklenen.count - 3)) }
@@ -73,7 +75,7 @@ enum EpostaBildirim {
         if !bekleyince { goruldu(yeni.map(\.emailId)) }
         if bekleyince, let ilk = yeni.first {
             let i = icerik()
-            i.title = mesaj ? L("Bir banka mesajı onay bekliyor")
+            i.title = kaynak == "wallet" ? L("Bir Apple Pay harcaması onay bekliyor") : kaynak == "sms" ? L("Bir banka mesajı onay bekliyor")
                 : yeni.count == 1 ? L("Bir e-posta onay bekliyor") : L("{0} e-posta onay bekliyor", yeni.count)
             i.body = bekleyenSatiri(ilk)
             try? await c.add(UNNotificationRequest(identifier: "eposta-bekliyor-\(ilk.emailId)", content: i, trigger: nil))
@@ -102,7 +104,10 @@ enum EpostaBildirim {
         if e.needsReview?.hasPrefix("No card with last4") == true, let l = e.parsed.cardLast4 {
             return [L("•••• {0} hangi kartın?", l), ne].filter { !$0.isEmpty }.joined(separator: " ")
         }
-        return ne.isEmpty ? (EpostaKarti.neden(e.needsReview, e.parsed) ?? (e.source == "sms" ? L("Banka mesajı") : L("Banka e-postası"))) : ne
+        if e.needsReview == "Wallet card not matched" {
+            return [e.walletCard.map { L("“{0}” hangi kartın?", $0) } ?? L("Hangi kartla?"), ne].filter { !$0.isEmpty }.joined(separator: " ")
+        }
+        return ne.isEmpty ? (EpostaKarti.neden(e.needsReview, e.parsed) ?? EpostaKarti.kaynakAdi(e)) : ne
     }
 }
 

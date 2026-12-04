@@ -11,7 +11,8 @@
 //   native.random(n)       → n rastgele bayt (dizi)
 //   native.log(level, msg)
 // Banka e-postaları (check_inbox, list_inbox): Swift işlenmemişleri setInbox ile verir (yukarıda inbox). Telefona gelen
-// banka mesajları (SMS) aynı listeye eksi kimlikle ve source "sms" ile girer; onlar yalnızca telefonda durur.
+// banka mesajları (SMS) ve Apple Pay işlemleri aynı listeye eksi kimlikle ve source "sms" / "wallet" ile girer; onlar
+// yalnızca telefonda durur.
 (function (root) {
   const T = root.Taksit, V = root.Varlik, K = root.Kategori, Tablo = root.Tablo, N = root.Nakit, P = root.Para;
 
@@ -96,19 +97,22 @@
   }
   // Banka mesajı (SMS) kuyruğa alınmasın mı: şifre, ekstre gibi harcama olmayan mesajlar hiçbir yere yazılmaz
   // (eposta.js sms; hint: telefondaki modelin okuduğu, Mesajlar.swift)
+  // Hesabın para birimiyle okunur: tutarın yazılışı ("1 250,00 €"), "$" hangi dolar
   function smsSkip(text, hintJson) {
-    return !!root.Eposta.sms(String(text ?? ""), hintJson ? JSON.parse(hintJson) : null).skip;
+    return !!root.Eposta.sms(String(text ?? ""), hintJson ? JSON.parse(hintJson) : null, null, home).skip;
   }
   // Kuralların gördüğü tür: "otp" ise model hiç çağrılmaz (eposta.js smsKind)
   function smsKind(text) {
-    return root.Eposta.smsKind(String(text ?? ""));
+    return root.Eposta.smsKind(String(text ?? ""), home);
   }
   function inboxReleased() {
     const out = inbox.released;
     inbox.released = [];
     return JSON.stringify(out);
   }
+  // phone: liste telefondaki banka mesajlarını ve Apple Pay işlemlerini de taşır; onlar her ülkede (tools.js checkInboxAllowed)
   const inboxCtx = {
+    phone: true,
     pending: async () => inbox.rows,
     claim: async ids => {
       const ok = ids.map(Number).filter(id => inbox.granted.has(id));
@@ -287,6 +291,7 @@
       bnplAll: T.BNPL.map(provider),              // bütün sağlayıcılar: kayıtlı harcamanın sağlayıcısı başka ülkeninse adı
       cashDefault: V.cashDefault(home),
       inboxBanks: root.Eposta.BANKS,   // banka e-postaları: denenmiş bankalar (eposta.js)
+      smsWords: root.Eposta.smsWords(home),   // banka mesajları: otomasyonun "Mesaj şunu içerir" sözcükleri (eposta.js)
     });
   }
 
