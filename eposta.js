@@ -72,7 +72,7 @@
   // ya da tarihin ardından başlamaz ("14:32 250,00 €" → 250,00).
   const NUM = String.raw`\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?`;
   const NUM_SPACE = String.raw`(?<![:/\d])\d{1,3}(?:[   '’]\d{3})+(?:[.,]\d{1,2})?|${NUM}`;
-  const amountRe = num => new RegExp(String.raw`(?<![a-z])(${CUR})\s*(${num})(?![\d])|(?<![\d.,])(${num})\s*(${CUR})(?![a-z])`, "g");
+  const amountRe = num => new RegExp(String.raw`(?<![a-z])(${CUR})\s*(${num})(?![\d])|(?<![\d.,*x•])(${num})\s*(${CUR})(?![a-z\d])`, "g");
   const AMOUNT = amountRe(NUM), AMOUNT_SPACE = amountRe(NUM_SPACE);
 
   // Harcama tutarı olmayan sayılar: limit, borç, puan, bakiye, kullanılabilir limit, ayın toplamı (누적)…

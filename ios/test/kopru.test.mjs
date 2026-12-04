@@ -479,6 +479,9 @@ test("banka mesajları: ABD ve Almanya'da da okunur, şifre ve reddedilen işlem
     [[45, "USD", "STARBUCKS", "1234"], [1250.99, "USD", "AMAZON.COM", "9999"]]);
   assert.equal(list[0].needsReview, null);
   assert.equal(list[1].needsReview, "No card with last4 9999");
+  // Maskeli kart numarası tutarın önünde: "***4821 $18.75" → 18,75 (4821 değil)
+  const maske = JSON.parse(JSON.stringify(E.parse({ body: "Bank alert: card ***4821 $18.75 BLUE BOTTLE COFFEE", home: "USD" })));
+  assert.deepEqual([maske.amount, maske.currency, maske.last4], [18.75, "USD", "4821"]);
   K.setInbox(JSON.stringify([satir(-1, harcama)]), "[-1]");
   assert.deepEqual((await e.call("check_inbox")).ok.added.map(p => [p.description, p.total]), [["STARBUCKS", 45]]);
 
