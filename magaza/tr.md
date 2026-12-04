@@ -14,11 +14,11 @@ Kredi kartı, harcama ve borç
 
 ## Keywords (≤100, virgülle)
 
-gelir,gider,bütçe,ekstre,takip,para,ödeme,nakit,limit,alacak,masraf,altın,döviz,kart,kesim,akışı,fon
+gelir,gider,bütçe,ekstre,takip,para,ödeme,nakit,limit,alacak,masraf,altın,hesaplama,kart,kesim,akışı
 
 ## Promotional text (≤170)
 
-Kartlarınızdaki taksitler, ekstreler ve son ödeme günleri ay ay tek planda. Almadan önce sorun: "Bunu alabilir miyim?" Banka şifresi gerekmez.
+Yeni: Apple Pay ile ödeyince ya da bankanızdan SMS gelince harcama kendiliğinden eklenir. Taksitler, ekstreler ve son ödeme günleri ay ay tek planda.
 
 ## Description (≤4000)
 

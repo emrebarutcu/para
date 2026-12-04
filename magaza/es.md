@@ -17,7 +17,7 @@ gastos,presupuesto,cuotas,control,finanzas,facturas,ahorro,extracto,vencimiento,
 
 ## Promotional text (≤170)
 
-Mira cada pago con tarjeta antes de que llegue: plazos, pago en 4 y extractos, mes a mes. Antes de comprar, pregunta: «¿Me lo puedo permitir?» Sin claves del banco.
+Novedad: paga con Apple Pay o recibe un SMS de compra de tu banco y el gasto se añade solo. Plazos, pago en 4 y vencimientos, mes a mes.
 
 ## Description (≤4000)
 

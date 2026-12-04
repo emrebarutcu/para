@@ -17,7 +17,7 @@ haushaltsbuch,ausgaben,finanzen,rechnung,fällig,abrechnung,schulden,fixkosten,a
 
 ## Promotional text (≤170)
 
-Jede Kartenzahlung sehen, bevor sie abgebucht wird: Raten, Pay in 4 und Abrechnungen, Monat für Monat. Vor dem Kauf fragen: „Kann ich mir das leisten?“ Ohne Bank-Login.
+Neu: Mit Apple Pay bezahlen oder eine Umsatz-SMS bekommen – die Ausgabe trägt sich selbst ein. Raten, Pay in 4 und Fälligkeiten, Monat für Monat.
 
 ## Description (≤4000)
 

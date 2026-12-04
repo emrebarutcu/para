@@ -17,7 +17,7 @@ dépenses,mensualités,crédit,dette,relevé,prélèvement,abonnement,suivi,comp
 
 ## Promotional text (≤170)
 
-Voyez chaque paiement par carte avant son prélèvement : mensualités, paiement en 4 fois et relevés, mois par mois. Avant d'acheter : « Puis-je me le permettre ? »
+Nouveau : payez avec Apple Pay ou recevez un SMS d'achat de votre banque, la dépense s'ajoute toute seule. Mensualités et échéances, mois par mois.
 
 ## Description (≤4000)
 

@@ -17,7 +17,7 @@ spese,bilancio,budget,debiti,bollette,risparmio,estratto,conto,finanze,abbonamen
 
 ## Promotional text (≤170)
 
-Vedi ogni pagamento con carta prima che arrivi: rate, paga in 4 ed estratti conto, mese per mese. Prima di comprare chiedi: «Posso permettermelo?» Senza login in banca.
+Novità: paga con Apple Pay o ricevi un SMS di spesa dalla banca e la spesa si aggiunge da sola. Rate, paga in 4 e scadenze, mese per mese.
 
 ## Description (≤4000)
 

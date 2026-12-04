@@ -18,7 +18,7 @@ credit,payment,plan,instalment,pay,later,buy,now,3,4,budget,statement,apr,loan,r
 
 ## Promotional text (≤170)
 
-See every card payment before it leaves your account: instalments, Pay in 4 and statements, month by month. Ask "Can I afford it?" before you buy. No bank login needed.
+New: pay with Apple Pay or get a purchase text from your bank, and the purchase adds itself. Instalments, Pay in 4 and due dates, month by month.
 
 ## Description (≤4000)
 

@@ -17,7 +17,7 @@ huishoudboekje,uitgaven,betalingen,afbetalen,schulden,rekeningen,lasten,sparen,a
 
 ## Promotional text (≤170)
 
-Zie elke kaartbetaling voordat die wordt afgeschreven: termijnen, betalen in 4 en afschriften, maand voor maand. Vraag vóór je koopt: 'Kan ik het betalen?'
+Nieuw: betaal met Apple Pay of krijg een aankoop-sms van je bank en de uitgave voegt zichzelf toe. Termijnen, betalen in 4 en vervaldata per maand.
 
 ## Description (≤4000)
 
