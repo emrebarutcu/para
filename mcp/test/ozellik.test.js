@@ -119,6 +119,15 @@ test("Hollanda: in3, Riverty ve Billink 3 ödeme, 30 günde bir; Klarna Pay in 4
   assert.deepEqual([r.purchase.installments, r.purchase.bnpl.everyDays], [3, 30]);
   assert.equal((await run(nl, "update_purchase", { id: k.purchase.id, bnpl: "riverty", amount: 90 })).purchase.installments, 3);
   assert.match((await run(ctxFor("DE"), "add_purchase", { description: "x", amount: 40, card: "nakit", bnpl: "in3" })).error, /bnpl must be one of/);
+  // Elle verilmiş ödeme sayısı sağlayıcı değişince kalır
+  const six = await run(nl, "add_purchase", { description: "Bank", amount: 600, card: "nakit", bnpl: "klarna", installments: 6, date: "2026-11-01" });
+  assert.equal((await run(nl, "update_purchase", { id: six.purchase.id, bnpl: "in3" })).purchase.installments, 6);
+  // Sağlayıcıların planı yalnızca Hollanda hesabının bilgisinde
+  assert.match(instructionsFor({ home: "EUR", country: "NL" }), /in3 \(3 payments, every 30 days\)/);
+  assert.doesNotMatch(instructionsFor({ home: "EUR", country: "DE" }), /in3|Riverty|30 days/);
+  const desc = ctx => toolsFor(ctx).find(t => t.name === "add_purchase").inputSchema.properties.bnpl.description;
+  assert.match(desc({ home: "EUR", country: "NL" }), /Riverty \(3 payments, every 30 days\)/);
+  assert.doesNotMatch(desc({ home: "USD", country: "US" }), /in3|Riverty/);
 });
 
 test("Hollanda'nın hazır düzenli gelir / giderleri: ilk tarih ve tekrar", () => {

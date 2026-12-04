@@ -342,7 +342,7 @@ struct HarcamaSatiri: View {
                     if let sag = sagAlt { Text(sag).monospacedDigit() }
                 }
                 .font(.footnote).foregroundStyle(Tema.metin3)
-                let plan = p.bnpl.map { "\($0.name) · Pay in \($0.payments)" } ?? p.bonus?.name ?? p.repeat?.label ?? (p.installments > 1 ? L("{0} taksit", p.installments) : L("Peşin"))
+                let plan = p.bnpl.map(\.planAdi) ?? p.bonus?.name ?? p.repeat?.label ?? (p.installments > 1 ? L("{0} taksit", p.installments) : L("Peşin"))
                 Text([plan, p.categoryName].compactMap { $0 }.joined(separator: " · ")).font(.footnote).foregroundStyle(Tema.metin3)
                 if let t = p.tags, !t.isEmpty {
                     Text(t.map { "#" + $0 }.joined(separator: " ")).font(.footnote.weight(.medium)).foregroundStyle(Tema.metin2).lineLimit(1)
@@ -541,6 +541,8 @@ struct HarcamaFormu: View {
     @State private var sim: Simulasyon?
     @State private var error: String?
     @State private var oneriler: [Isyeri] = []   // adın altındaki işyeri önerileri
+    @State private var sablonlar: [Motor.Sablon] = []   // ülkenin hazır giderleri (Hollanda: huur, zorgverzekering…; para.js presets)
+    @State private var sablon: Motor.Sablon?            // seçilen hazır gider: nakit, tekrarıyla (10 kez, 3 ayda bir…)
     @State private var kaynak = "manual"         // ölçüm: manual | suggestion | repeat | email
     @FocusState private var tutarOdak: Bool
 
@@ -568,6 +570,7 @@ struct HarcamaFormu: View {
                                 .font(.footnote).foregroundStyle(Tema.metin3)
                         }
                         if !oneriler.isEmpty { oneriSatiri }
+                        if duzenle == nil, !sablonlar.isEmpty, desc.isEmpty || sablon != nil { sablonSatiri }
                     }
 
                     Kart {
@@ -647,7 +650,7 @@ struct HarcamaFormu: View {
                             }
                         }
                         if duzenle == nil, !bnpl, bonusEtkin == 0 {
-                            Toggle(L("Her ay tekrarlar (abonelik, kira)"), isOn: $tekrar.animation())
+                            Toggle(sablon?.tekrar ?? L("Her ay tekrarlar (abonelik, kira)"), isOn: $tekrar.animation())
                                 .font(.subheadline).tint(Tema.metin)
                         }
                     }
@@ -711,7 +714,14 @@ struct HarcamaFormu: View {
     private var saglayicilar: [Sabitler.Kategori] { model.bnplProviders(current: duzenle?.bnpl?.provider) }
 
     // Taksit sayısı: taksidin ikinci planda olduğu ülkede "Taksitli" kapalıysa peşin
-    private var taksitSayisi: Int { tekrar ? 1 : bnpl ? plan.count : (model.installmentsPrimary || taksitli) ? count : 1 }
+    private var taksitSayisi: Int { tekrar ? 1 : bnpl ? bnplSayisi : (model.installmentsPrimary || taksitli) ? count : 1 }
+
+    // Şimdi al sonra öde'nin ödeme sayısı: düzenlenen harcamanın sağlayıcısı değişmediyse kayıttaki (asistan 2–12
+    // yazabilir), yoksa sağlayıcının planı
+    private var bnplSayisi: Int {
+        if let b = duzenle?.bnpl, b.provider == saglayici { return b.payments }
+        return plan.count
+    }
 
     // Seçili sağlayıcının planı (taksit.js bnplPlan): Pay in 4 iki haftada bir; in3, Riverty, Billink 3 ödeme, ayda bir
     private var plan: (count: Int, days: Int) {
@@ -721,10 +731,10 @@ struct HarcamaFormu: View {
 
     // "Bugün 25,02 €, sonra 2 haftada bir 3 × 24,99 €": kuruş artığı ilk ödemede (taksit.js bnplAmounts)
     private func odemeMetni(_ t: Double) -> String {
-        let n = Double(plan.count), kurus = (t * 100).rounded(), taban = floor(kurus / n)
+        let k = max(bnplSayisi, 2), n = Double(k), kurus = (t * 100).rounded(), taban = floor(kurus / n)
         let ilk = Bicim.tl((kurus - taban * (n - 1)) / 100), sonra = Bicim.tl(taban / 100)
-        return plan.days >= 28 ? L("Bugün {0}, sonra ayda bir {1} × {2}", ilk, plan.count - 1, sonra)
-            : L("Bugün {0}, sonra 2 haftada bir {1} × {2}", ilk, plan.count - 1, sonra)
+        if plan.days >= 28 { return L("Bugün {0}, sonra ayda bir {1} × {2}", ilk, k - 1, sonra) }
+        return L("Bugün {0}, sonra 2 haftada bir {1} × {2}", ilk, k - 1, sonra)
     }
 
     // Bonus ödemesi yalnızca Japonya'da, kartla, tekrarlamayan harcamada (taksit.js bonus)
@@ -802,6 +812,28 @@ struct HarcamaFormu: View {
         }
         yeniEtiket = ""
         return true
+    }
+
+    // Hazır giderler: dokununca ad, ilk tarih, nakit ve tekrar dolar; tutarı kullanıcı yazar. Seçiliye yeniden dokununca
+    // bırakılır.
+    private var sablonSatiri: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(sablonlar) { s in
+                    SablonDugmesi(sablon: s, secili: sablon?.id == s.id) {
+                        if sablon?.id == s.id { sablon = nil; return }
+                        sablon = s
+                        desc = s.desc
+                        date = Bicim.date(s.date) ?? date
+                        card = "nakit"
+                        bnpl = false
+                        tekrar = true
+                        kaynak = "preset"
+                        Analitik.olay("preset_used", ["id": s.id])
+                    }
+                }
+            }
+        }
     }
 
     // İşyeri önerileri: "Migros" / "Bonus · Peşin · Market"; dokununca ad, kart, taksit ve kategori dolar
@@ -933,7 +965,10 @@ struct HarcamaFormu: View {
                 count = min(max(k.taksit ?? 1, 1), 60)
                 kaynak = "shortcut"
                 if amount.isEmpty { tutarOdak = true }
-            } else { tutarOdak = true }
+            } else {
+                tutarOdak = true
+                sablonlar = model.motor?.presets(side: "out") ?? []
+            }
             taksitli = count > 1
         }
         yuklendi = true
@@ -962,7 +997,10 @@ struct HarcamaFormu: View {
         ]
         if bonusEtkin > 0 { a["bonus"] = bonusEtkin == 2 ? "twice" : "once"; a["installments"] = nil }
         else if duzenle?.bonus != nil { a["bonus"] = NSNull() }
-        if tekrar { a["repeat"] = 0 }
+        if tekrar {
+            a["repeat"] = sablon?.repeat ?? 0
+            if let n = sablon?.every, n != 1 { a["repeat_every"] = n }
+        }
         if bnpl { a["bnpl"] = saglayici } else if duzenle?.bnpl != nil { a["bnpl"] = NSNull() }
         if !category.isEmpty { a["category"] = category } else if duzenle?.category != nil { a["category"] = NSNull() }
         if !etiketler.isEmpty { a["tags"] = etiketler } else if !(duzenle?.tags ?? []).isEmpty { a["tags"] = NSNull() }

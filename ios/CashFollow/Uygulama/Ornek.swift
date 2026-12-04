@@ -292,7 +292,7 @@ struct GrafikGalerisi: View {
         } else if sayfa == 16 {
             HareketFormu(tur: .gelir)   // ülkenin hazır gelirleri (Hollanda: vakantiegeld…)
         } else if sayfa == 17 {
-            HareketFormu(tur: .gider)   // hazır giderler (huur, zorgverzekering…)
+            HarcamaFormu()   // boş harcama formu: ülkenin hazır giderleri (huur, zorgverzekering…)
         } else if sayfa == 18 {
             // Şimdi al sonra öde'li harcamanın formu (ABD'de Klarna Pay in 4, Hollanda'da in3)
             Okunan(tool: "get_purchase", args: ["id": "p12"]) { (p: Harcama) in HarcamaFormu(duzenle: p) }

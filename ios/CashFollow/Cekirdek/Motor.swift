@@ -171,6 +171,11 @@ final class Motor {
     struct Sablon: Decodable, Identifiable, Hashable {
         let id: String; let side: String; let desc: String; let hint: String; let date: String
         let `repeat`: Int; let every: Int?; let label: String
+        // "12 ayda bir", "Ayda bir · 10 kez"
+        var tekrar: String {
+            guard self.repeat > 1 else { return label }
+            return label + " · " + L("{0} kez", self.repeat)
+        }
     }
     func presets(side: String) -> [Sablon] {
         guard let json = kopru.invokeMethod("presets", withArguments: [side])?.toString() else { return [] }

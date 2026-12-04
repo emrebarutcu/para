@@ -325,7 +325,7 @@ bilgiyi ülkeye göre verir, doğrulama da ona göre) aynı tabloya bakar.
 | `apr` (kartın faizi, döner kredi) | US, CA, GB, AU, NZ, JP | yok |
 | `markets` (fon / hisse, para piyasası fonları), `bankEmails`, `excelImport` | TR | yok |
 | `bonus` (bonus ödemesi, ボーナス払い; kartta bonus ayları) | JP | yok |
-| `presets` (hazır düzenli gelir / giderler: gelir / gider formunda dokununca açıklama, ilk tarih ve tekrar dolar) | NL: vakantiegeld (yılda bir, Mayıs), dertiende maand, toeslagen, huur, zorgverzekering, energie, gemeentebelastingen (10 taksit), motorrijtuigenbelasting (3 ayda bir) | yok |
+| `presets` (hazır düzenli gelir / giderler: dokununca açıklama, ilk tarih ve tekrar dolar; gelirler gelir formunda, giderler harcama formunda nakit — web'de gelir formundaki gider harcama formuna geçer) | NL: vakantiegeld (yılda bir, Mayıs), dertiende maand, toeslagen, huur, zorgverzekering, energie, gemeentebelastingen (10 taksit), motorrijtuigenbelasting (3 ayda bir) | yok |
 
 Kayıtlı veri bozulmaz: ülkede olmayan bir sağlayıcıyla (ya da APR'yle) kaydedilmiş harcama / kart görünür, düzenlenir, o değer
 kalır; yalnızca yeni bir yabancı değer seçilemez. Sağlayıcıların adları `taksit.js` `BNPL_NAMES`'te. Yeni bir özellik:
@@ -564,10 +564,10 @@ yenileme, iptal, gelir (Sales and Trends → Subscriptions); **PostHog** uygulam
   Mesajın metni, tutarı ya da işyeri gönderilmez. Mesajdan onayla eklenen harcamada `purchase_added` → `source: sms`.
 - Kayıt, bildirim ve geri dönüş (iPhone; ürün çalışmasının ölçüleri): `purchase_added` olayında `source` kaydın nereden
   geldiğini söyler (`manual`, `suggestion`: işyeri önerisi, `repeat`: "Yine", `email` / `sms`: onay bekleyen banka e-postası ya da
-  mesajı, `shortcut`: "Harcama ekle" kısayolu;
+  mesajı, `shortcut`: "Harcama ekle" kısayolu, `preset`: ülkenin hazır gideri;
   web'de `web`) — otomatik ve yarı otomatik kaydın payı bununla, kayıt süresi `add_opened` ile `purchase_added` arasından
-  ölçülür. `merchant_suggestion_used` (öneriye dokunuldu), `preset_used` (gelir / gider formunda ülkenin hazır kalemine
-  dokunuldu; `id`, ör. vakantiegeld; kayıtta `entry_added` → `preset`), `notification_opened` (`kind`: payment, cutoff,
+  ölçülür. `merchant_suggestion_used` (öneriye dokunuldu), `preset_used` (gelir ya da harcama formunda ülkenin hazır kalemine
+  dokunuldu; `id`, ör. vakantiegeld; kayıtta `entry_added` → `preset`, harcamada `source: preset`), `notification_opened` (`kind`: payment, cutoff,
   installment_finished, month_summary, inbox), `installment_finished_shown` (kutlama kartı ilk kez göründü; `count`),
   `month_summary_opened` (`source`: overview, notification), `month_summary_shared`. Kısayollar (App Intents,
   `Uygulama/Kisayollar.swift`): `shortcut_run` (`intent`: add_purchase, due_this_month); tepedeki iyi haber satırı
@@ -1042,7 +1042,7 @@ Tasarım ve kararlar: `ETIKETLER.md`. Öncelik sadelik: etiket ekle, toplamı g�
   açık gelir), harcama satırında `#etiket` (dokununca rapor), Harcamalar → **Etiketler** görünümü, rapor penceresi.
 - **iPhone:** formda Etiketler (`HarcamalarEkrani.swift` `etiketAlani`), Harcamalar → Etiketler ve rapor
   (`EtiketlerEkrani.swift`; üç iş sağ üstteki menüde), harcama ayrıntısında etiket (dokununca rapor). Örnek veride
-  "Kapadokya" (ABD'de "Hawaii", Hollanda'da "Lissabon"); galeri 12–15. Galeri 16–17 gelir / gider formu (ülkenin hazır
+  "Kapadokya" (ABD'de "Hawaii", Hollanda'da "Lissabon"); galeri 12–15. Galeri 16 gelir formu, 17 boş harcama formu (ülkenin hazır
   kalemleri), 18 şimdi al sonra öde'li harcama (`-ulke NL` ile in3).
 - **Asistan:** `add_purchase` / `update_purchase` `tags` (düzenlemede verilen liste eskisinin yerine geçer, null siler),
   `list_purchases` `tag`, `from` / `to`; `tag_summary` (etiketsiz: bütün etiketler), `tag_purchases` (kimlikle ya da

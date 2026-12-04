@@ -2344,7 +2344,8 @@ function purchaseRow({ p, pays, plan, left, paid, next }, today) {
   meta.append(tag);
   if (p.date) meta.append(el("span", "", fmtDayShort(p.date) + " " + T.yearOf(T.parseDate(p.date).idx)));
   if (code !== HOME) meta.append(el("span", "", L(V.asset(code).name)));
-  if (T.bnpl(p)) meta.append(el("span", "", `${T.bnplName(p)} · Pay in ${plan}`));   // şimdi al sonra öde: 2 haftada bir
+  // Şimdi al sonra öde: Pay in 4 (2 haftada bir) adıyla; ayda bir ödenen (in3, Riverty, Billink) taksit sayısıyla
+  if (T.bnpl(p)) meta.append(el("span", "", `${T.bnplName(p)} · ${T.bnplDays(p) >= 28 ? L("{0} taksit", plan) : `Pay in ${plan}`}`));
   else if (T.bonus(p) && cardById(p.cardId)) meta.append(el("span", "", T.bonusName(p, cardById(p.cardId))));   // bonus ödemesi (Japonya)
   else if (plan > 1 || !rule) meta.append(el("span", "", plan > 1 ? L("{0} taksit", plan) : L("Peşin")));
   if (rule) meta.append(el("span", "", R.label(p) + (rule.n ? " · " + L("{0} kez", rule.n) : "")));
@@ -4544,7 +4545,7 @@ function collectPurchase() {
   const foreign = asset !== HOME;   // döviz / altın: kartsız, peşin
   const desc = f.desc.value.trim();
   const amount = V.round(parseAmount(f.amount.value), asset);
-  // Şimdi al sonra öde (ülkede varsa): 4 ödeme, 2 haftada bir; tekrarlamaz
+  // Şimdi al sonra öde (ülkede varsa): sağlayıcının planı (taksit.js bnplPlan); tekrarlamaz
   const bnpl = !foreign && els.bnplChips.children.length && f.bnpl.checked ? f.bnplProvider.value || null : null;
   // Taksidin öne çıkmadığı ülkede "Peşin" seçiliyse tek ödeme
   const single = FEAT.installments === "secondary" && f.plan.value !== "1";
@@ -4553,7 +4554,9 @@ function collectPurchase() {
   // Bonus ödemesi (Japonya, FEAT.bonus): kartlı, tarihli, tekrarlamayan harcamada; 1 tek bonus, 2 iki bonusa bölünmüş
   const bonusOk = bonusAllowed() && !foreign && !bnpl && !!cardById(f.card.value) && rep.repeat == null;
   const bonus = bonusOk && date ? Number(f.bonus.value) || 0 : 0;
-  const count = foreign ? 1 : bnpl ? T.bnplPlan(bnpl).count : bonus || (single ? 1 : Math.round(Number(f.count.value || 1)));
+  // Düzenlenen harcamanın sağlayıcısı değişmediyse kayıttaki ödeme sayısı (asistan 2–12 yazabilir), yoksa planınki
+  const bnplCount = editing && T.bnpl(editing) && editing.bnpl === bnpl ? editing.count : T.bnplPlan(bnpl).count;
+  const count = foreign ? 1 : bnpl ? bnplCount : bonus || (single ? 1 : Math.round(Number(f.count.value || 1)));
   const errors = [];
   if (!(amount > 0)) errors.push("amount");
   if (!desc) errors.push("desc");
@@ -5630,6 +5633,11 @@ els.entryForm.addEventListener("input", e => {
     if (!V.MARKETS[f.asset.value] && f.dir.value === "out") f.dir.value = "in";
   }
   if (e.target.name === "price") priceTouched = true;
+  // Hazır kalemden sonra açıklama, varlık, yön ya da tekrar değişince ipucu ve seçili kalem kalkar
+  if (!["amount", "date", "person", "price", "settle"].includes(e.target.name)) {
+    els.entryPresetHint.textContent = "";
+    for (const c of els.entryPresetChips.children) c.classList.remove("active");
+  }
   if (e.target.name === "dir" || e.target.name === "settle") syncChecked(els.entryForm);
   if (e.target.name === "dir" && e.target.value === "out" && !entryMarket()) {
     // Çıkış harcamadır: yazılanlar harcama formuna taşınır

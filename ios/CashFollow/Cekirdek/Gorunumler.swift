@@ -264,6 +264,12 @@ struct SimdiAl: Decodable, Hashable {
     let perPayment: Double
     let owedToProvider: Double
     let nextCharge: Odeme?
+    let everyDays: Int?   // ödemeler arası gün (Pay in 4: 14; in3, Riverty, Billink: 30)
+
+    // Listede: "Klarna · Pay in 4"; ayda bir ödenende "in3 · 3 taksit"
+    var planAdi: String {
+        (everyDays ?? 14) >= 28 ? "\(name) · " + L("{0} taksit", payments) : "\(name) · Pay in \(payments)"
+    }
 }
 
 // Bonus ödemesi (Japonya, ボーナス払い; taksit.js bonus): 1 ya da 2 bonus, adı ("Yaz bonusu"…), ödemeler
