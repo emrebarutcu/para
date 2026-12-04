@@ -1042,7 +1042,8 @@ Tasarım ve kararlar: `ETIKETLER.md`. Öncelik sadelik: etiket ekle, toplamı g�
   açık gelir), harcama satırında `#etiket` (dokununca rapor), Harcamalar → **Etiketler** görünümü, rapor penceresi.
 - **iPhone:** formda Etiketler (`HarcamalarEkrani.swift` `etiketAlani`), Harcamalar → Etiketler ve rapor
   (`EtiketlerEkrani.swift`; üç iş sağ üstteki menüde), harcama ayrıntısında etiket (dokununca rapor). Örnek veride
-  "Kapadokya" (ABD'de "Hawaii"); galeri 12–15.
+  "Kapadokya" (ABD'de "Hawaii", Hollanda'da "Lissabon"); galeri 12–15. Galeri 16–17 gelir / gider formu (ülkenin hazır
+  kalemleri), 18 şimdi al sonra öde'li harcama (`-ulke NL` ile in3).
 - **Asistan:** `add_purchase` / `update_purchase` `tags` (düzenlemede verilen liste eskisinin yerine geçer, null siler),
   `list_purchases` `tag`, `from` / `to`; `tag_summary` (etiketsiz: bütün etiketler), `tag_purchases` (kimlikle ya da
   tarih aralığıyla ekle / çıkar), `rename_tag` (boş ad siler).

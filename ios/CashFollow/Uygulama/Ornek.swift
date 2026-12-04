@@ -289,6 +289,13 @@ struct GrafikGalerisi: View {
             Okunan(tool: "get_purchase", args: ["id": "p4"]) { (p: Harcama) in HarcamaFormu(duzenle: p) }
         } else if sayfa == 15 {
             EtiketTopluEkle(etiket: ornekEtiket, ilk: Bicim.key(Date().addingTimeInterval(-30 * 86400)), son: Bicim.key(Date()))
+        } else if sayfa == 16 {
+            HareketFormu(tur: .gelir)   // ülkenin hazır gelirleri (Hollanda: vakantiegeld…)
+        } else if sayfa == 17 {
+            HareketFormu(tur: .gider)   // hazır giderler (huur, zorgverzekering…)
+        } else if sayfa == 18 {
+            // Şimdi al sonra öde'li harcamanın formu (ABD'de Klarna Pay in 4, Hollanda'da in3)
+            Okunan(tool: "get_purchase", args: ["id": "p12"]) { (p: Harcama) in HarcamaFormu(duzenle: p) }
         } else {
             galeri
         }
