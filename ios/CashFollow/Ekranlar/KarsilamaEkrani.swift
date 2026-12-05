@@ -39,8 +39,9 @@ struct KarsilamaKapisi: View {
 
 struct KarsilamaEkrani: View {
     enum Adim: Int {
-        case giris, kart, kesim, harcama, sonuc, asistan
-        var ad: String { ["intro", "card", "cutoff", "purchase", "aha", "assistant"][rawValue] }   // analitikte adımın adı
+        // Sıra: … sonuc → otomatik → asistan (otomatik sonradan eklendi; ham değerler ekran görüntülerindeki "tanitimN")
+        case giris, kart, kesim, harcama, sonuc, asistan, otomatik
+        var ad: String { ["intro", "card", "cutoff", "purchase", "aha", "assistant", "auto_add"][rawValue] }   // analitikte adımın adı
     }
 
     @EnvironmentObject private var model: Model
@@ -73,6 +74,8 @@ struct KarsilamaEkrani: View {
     @State private var odemeAcik = false
     @State private var saglayici: String?       // Pay in 4 yolu: sağlayıcı (klarna…); nil ise kart / nakit yolu
     @State private var hatirlatmaAcildi = false
+    @State private var otomatikYol: Otomatik.Yol?   // açık kurulum ekranı (Apple Pay / SMS)
+    @State private var otomatikAcildi: String?      // akışta açılan kurulum (analitik: wallet / sms)
     @State private var bekliyor = false
     @State private var akisBasi = Date()
     @State private var adimBasi = Date()
@@ -91,6 +94,7 @@ struct KarsilamaEkrani: View {
                 case .harcama: harcama
                 case .sonuc: sonuc
                 case .asistan: asistanAdimi
+                case .otomatik: otomatikAdimi
                 }
             }
             .padding(.horizontal, 20)
@@ -119,6 +123,7 @@ struct KarsilamaEkrani: View {
         .sheet(isPresented: $odemeAcik, onDismiss: { bitir(hatirlatma: hatirlatmaAcildi) }) {
             PremiumEkrani(neden: "onboarding_ai")
         }
+        .sheet(item: $otomatikYol) { OtomatikKurulum(yol: $0) }
     }
 
     // ── Adımlar ─────────────────────────────────────────────────────────────────
@@ -264,6 +269,24 @@ struct KarsilamaEkrani: View {
             }
         }
         .sensoryFeedback(.success, trigger: ozet != nil)
+    }
+
+    // Harcamaların kendiliğinden eklenmesi (Apple Pay, banka SMS'i): ücretsiz, her ülkede. "Planın hazır"dan sonra, değeri
+    // görmüş kullanıcıya: elle yazmanın yükünü kaldırır, uygulamaya her ödemede geri getirir (bildirim). Kurulum Kısayollar'da
+    // olduğundan akış kurulumu beklemez: ekran açılır, dönünce "Devam"
+    private var otomatikAdimi: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            baslik(L("Harcamaların kendiliğinden eklensin"),
+                   L("Ödeme yapınca CashFollow kaydı kendisi tutar; tek tek yazman gerekmez. Bir kez kurarsın."))
+            OtomatikOnizleme(kart: kartId != nil && !kartAdiBos ? kartAdiTemiz : nil)
+            OtomatikSecenekleri(kaynak: "onboarding", acik: Binding(get: { otomatikYol }, set: { y in
+                otomatikYol = y
+                if let y { otomatikAcildi = y.rawValue }
+            }))
+            Text(L("Ücretsiz. Ödemelerin ve mesajların telefonundan çıkmaz. İstersen sonra Ayarlar'dan kurarsın."))
+                .font(.footnote).foregroundStyle(Tema.metin3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     // Premium'un yapay zekâ asistanı: kullanıcının kendi sıradaki ödemesiyle örnek bir soru ve cevap
@@ -506,6 +529,9 @@ struct KarsilamaEkrani: View {
                 } else {
                     AltKaydet(eksik: nil, baslik: L("Devam")) { sonucSonrasi() }
                 }
+            case .otomatik:
+                AltKaydet(eksik: nil, baslik: L("Devam")) { otomatiktenSonra(atlandi: false) }
+                if otomatikAcildi == nil { ikincil(L("Sonra kurarım")) { otomatiktenSonra(atlandi: true) } }
             case .asistan:
                 AltKaydet(eksik: nil, baslik: L("Premium'u gör")) { premiumuAc() }
                 ikincil(L("Şimdi değil")) { asistaniAtla() }
@@ -586,7 +612,7 @@ struct KarsilamaEkrani: View {
                                             paraBirimi: Locale.current.currency?.identifier, ulkeler: model.constants?.countries ?? [])
             ulkeKesin = !ulke.isEmpty
         }
-        adim = Adim(rawValue: min(max(baslangic, 0), 5)) ?? .giris
+        adim = Adim(rawValue: min(max(baslangic, 0), 6)) ?? .giris
         if adim.rawValue >= Adim.sonuc.rawValue { sonucuHazirla() }
         adimGosterildi(adim)
     }
@@ -735,9 +761,25 @@ struct KarsilamaEkrani: View {
         }
     }
 
-    // "Planın hazır"dan sonra: Premium'u olmayana yapay zekâ asistanı ekranı, olana akışın sonu
+    // "Planın hazır"dan sonra: kendiliğinden ekleme (kurulmadıysa), sonra Premium'u olmayana yapay zekâ asistanı ekranı
     private func sonucSonrasi() {
-        if ornek || abonelik.premium { bitir(hatirlatma: hatirlatmaAcildi) } else { git(.asistan) }
+        if ornek { return }
+        if Otomatik.kurulu { asistanaYaDaSona() } else { git(.otomatik) }
+    }
+
+    private func otomatiktenSonra(atlandi: Bool) {
+        guard !ornek else { return }
+        if atlandi {
+            Karsilama.olay("onboarding_step_skipped", ["step": adim.ad, "reason": "later", "seconds": saniye(adimBasi, 600)])
+        } else {
+            Karsilama.olay("onboarding_step_completed", ["step": adim.ad, "step_index": adim.rawValue,
+                                                         "seconds": saniye(adimBasi, 600), "method": otomatikAcildi ?? "continue"])
+        }
+        asistanaYaDaSona()
+    }
+
+    private func asistanaYaDaSona() {
+        if abonelik.premium { bitir(hatirlatma: hatirlatmaAcildi) } else { git(.asistan) }
     }
 
     private func premiumuAc() {
@@ -756,6 +798,10 @@ struct KarsilamaEkrani: View {
     private func kapat() {
         guard !ornek else { return }
         if adim == .asistan { return asistaniAtla() }   // akış zaten tamamlandı: ✕ "Şimdi değil" demek
+        if adim == .otomatik {
+            Karsilama.olay("onboarding_step_skipped", ["step": adim.ad, "reason": "closed", "seconds": saniye(adimBasi, 600)])
+            return bitir(hatirlatma: hatirlatmaAcildi)
+        }
         Karsilama.olay("onboarding_closed", ["step": adim.ad, "seconds": saniye(adimBasi, 600)])
         bitir(yol: "closed")
     }
@@ -763,7 +809,7 @@ struct KarsilamaEkrani: View {
     private func bitir(yol: String = "offline", hatirlatma: Bool = false) {
         guard !ornek else { return }
         Karsilama.bitir(yol: yol, ["seconds_total": saniye(akisBasi, 1800), "card": kartId != nil, "purchase": eklenen > 0,
-                                   "reminders": hatirlatma, "steps_skipped": atlanan])
+                                   "reminders": hatirlatma, "steps_skipped": atlanan, "auto_add_opened": otomatikAcildi ?? "none"])
         model.showWelcome = false
     }
 

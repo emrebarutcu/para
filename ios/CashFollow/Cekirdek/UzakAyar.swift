@@ -4,6 +4,7 @@ import Foundation
 // herkese açık değerler: herkes okur (girişsiz de, publishable anahtarla), yalnızca Supabase panelinden yazılır.
 // Her açılışta okunur (Model.refresh) ve bu telefonda saklanır: çevrimdışıyken son okunan kullanılır.
 //   sms_shortcut_url   Ayarlar → Banka mesajları → "Kısayolu ekle"nin açtığı hazır kısayol (Yapilandirma.mesajKisayolu)
+//   wallet_shortcut_url  Ayarlar → Apple Pay harcamaları → "Kısayolu ekle"nin açtığı hazır kısayol (Yapilandirma.cuzdanKisayolu)
 enum UzakAyar {
     private static let anahtar = "uzak.ayarlar"
 

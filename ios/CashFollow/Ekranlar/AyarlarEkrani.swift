@@ -115,14 +115,15 @@ struct AyarlarEkrani: View {
                     Text(L("Adını değiştirmek için dokun, silmek için sola kaydır. İlk kişi sensin; diğerlerinin senin kartlarındaki harcamaları sana borç sayılır."))
                 }
 
-                // Banka mesajları (SMS) ve e-postaları yalnızca Türkiye'de
-                if model.bankEmailsAllowed {
-                    Section {
-                        NavigationLink { MesajAyarlari() } label: { Text(L("Banka mesajları (SMS)")) }
+                // Apple Pay ve banka mesajları (SMS) her ülkede; banka e-postaları yalnızca Türkiye'de
+                Section {
+                    NavigationLink { CuzdanAyarlari() } label: { Text(L("Apple Pay harcamaları")) }
+                    NavigationLink { MesajAyarlari() } label: { Text(L("Banka mesajları (SMS)")) }
+                    if model.bankEmailsAllowed {
                         NavigationLink { EpostaAyarlari() } label: { Text(L("Banka e-postaları")) }
-                    } footer: {
-                        Text(L("Bankanın harcama bildirimleri kendiliğinden harcama olarak eklenir."))
                     }
+                } footer: {
+                    Text(L("Bankanın harcama bildirimleri kendiliğinden harcama olarak eklenir."))
                 }
 
                 Section {
@@ -456,7 +457,8 @@ struct EpostaAyarlari: View {
 
 // Ayarlar → Banka mesajları (SMS): bankanın harcama mesajını Kısayollar otomasyonu uygulamaya verir (Mesajlar.swift,
 // Kisayollar.swift). Kurulum adımları, telefondaki modelin (Apple Intelligence) durumu, gelen son mesajın sonucu ve bir
-// mesajı deneme (try_bank_email sms: hiçbir şey kaydedilmez). Hesap gerekmez; mesajlar telefondan çıkmaz.
+// mesajı deneme (try_bank_email sms: hiçbir şey kaydedilmez). Hesap gerekmez; mesajlar telefondan çıkmaz. Her ülkede:
+// otomasyonun sözcüğü hesabın para birimine göre (TL, $, €…).
 struct MesajAyarlari: View {
     @EnvironmentObject private var model: Model
     @Environment(\.openURL) private var openURL
@@ -466,6 +468,11 @@ struct MesajAyarlari: View {
     @State private var hata: String?
     @State private var modelNotu: String?   // denemede telefondaki modelin okuduğu ya da neden yanıt vermediği
     @State private var kisayol = Yapilandirma.mesajKisayolu   // app_config'ten (UzakAyar); ekran açılınca yeniden okunur
+
+    // Otomasyonun "Mesaj şunu içerir" sözcüğü: hesabın para birimi mesajlarda nasıl yazılıyorsa (eposta.js smsWords; TL,
+    // $, €…); ikincisi varsa onun için ikinci bir otomasyon
+    private var sozcukler: [String] { model.constants?.smsWords ?? ["TL"] }
+    private var sozcuk: String { sozcukler.first ?? "TL" }
 
     struct Deneme: Decodable {
         let parsed: Eposta.Okunan
@@ -495,23 +502,27 @@ struct MesajAyarlari: View {
                     }
                     .fontWeight(.semibold)
                     adim(2, L("Kısayollar uygulamasını aç, alttan Otomasyon'a geç ve yeni otomasyon ekle."))
-                    adim(3, L("Mesaj'ı seç. \"Mesaj şunu içerir\" alanına TL yaz."))
+                    adim(3, L("Mesaj'ı seç. \"Mesaj şunu içerir\" alanına {0} yaz.", sozcuk))
                     adim(4, L("\"Hemen Çalıştır\"ı seç, \"Çalıştığında Bildir\"i kapat."))
                     adim(5, L("Listeden \"{0}\" kısayolunu seç.", Yapilandirma.mesajKisayoluAdi))
                 } else {
                     adim(1, L("Kısayollar uygulamasını aç, alttan Otomasyon'a geç ve yeni otomasyon ekle."))
-                    // Tek otomasyon bütün bankaları yakalasın: harcama mesajlarının hepsinde "TL" geçer; gerisini uygulama eler
-                    adim(2, L("Mesaj'ı seç. \"Mesaj şunu içerir\" alanına TL yaz."))
+                    // Tek otomasyon bütün bankaları yakalasın: harcama mesajlarının hepsinde para birimi geçer ("TL", "$"…);
+                    // gerisini uygulama eler
+                    adim(2, L("Mesaj'ı seç. \"Mesaj şunu içerir\" alanına {0} yaz.", sozcuk))
                     adim(3, L("\"Hemen Çalıştır\"ı seç, \"Çalıştığında Bildir\"i kapat."))
                     adim(4, L("Eylem olarak CashFollow'un \"Banka mesajından harcama ekle\" eylemini seç."))
                     adim(5, L("Eylemdeki Mesaj alanına dokun ve \"Kısayol Girdisi\"ni seç."))
+                }
+                if sozcukler.count > 1 {
+                    Text(L("Bankan tutarı {0} diye yazıyorsa aynı otomasyonu {0} için de kur.", sozcukler[1])).foregroundStyle(Tema.metin2)
                 }
                 Button(L("Kısayollar'ı aç")) {
                     Analitik.olay("sms_setup_opened")
                     if let u = URL(string: "shortcuts://") { openURL(u) }
                 }
             } header: { Text(L("Kurulum")) } footer: {
-                Text(L("Bir kez kurulur ve bütün bankaların için çalışır: içinde TL geçen her mesaj CashFollow'a verilir; harcama olmayanlar (şifre, ekstre, kişisel mesajlar) elenir ve hiçbir yere yazılmaz. Bankanın kart harcamasında SMS göndermesi gerekir: yalnızca uygulama bildirimi geliyorsa bankanın ayarlarından SMS'i aç."))
+                Text(L("Bir kez kurulur ve bütün bankaların için çalışır: içinde {0} geçen her mesaj CashFollow'a verilir; harcama olmayanlar (şifre, ekstre, kişisel mesajlar) elenir ve hiçbir yere yazılmaz. Bankanın kart harcamasında SMS göndermesi gerekir: yalnızca uygulama bildirimi geliyorsa bankanın ayarlarından SMS'i aç ya da Apple Pay harcamalarını kur.", sozcuk))
             }
             .font(.footnote)
 
