@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import UserNotifications
 
@@ -124,6 +125,16 @@ struct AyarlarEkrani: View {
                     }
                 } footer: {
                     Text(L("Bankanın harcama bildirimleri kendiliğinden harcama olarak eklenir."))
+                }
+
+                // Siri: iOS kısayolu yalnızca cümlede uygulamanın adı geçerse çalıştırır (Kisayollar.swift); Apple'ın ipucu
+                // doğru cümleyi gösterir, kısayolu ada gerek kalmadan söylemek isteyen Kısayollar'da kendisi kurar
+                Section {
+                    SiriTipView(intent: HarcamaEkleKisayolu())
+                    SiriTipView(intent: BuAyKisayolu())
+                    ShortcutsLink()
+                } header: { Text(verbatim: "Siri") } footer: {
+                    Text(L("Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver."))
                 }
 
                 Section {

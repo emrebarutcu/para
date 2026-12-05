@@ -66,11 +66,17 @@ struct BuAyKisayolu: AppIntent {
 
 struct CashFollowKisayollari: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        // iOS, bir uygulamanın kısayolunu yalnızca cümlede uygulamanın adı geçerse çalıştırır ("Hey Siri, harcama ekle"
+        // CashFollow'a gitmez; onun için kullanıcı Kısayollar'da kendi kısayolunu kurar: Ayarlar → Siri). Türkçede ad
+        // ekle söylenir ("CashFollow'a", "CashFollow'da"): o biçimler de ayrı cümle.
         AppShortcut(intent: BuAyKisayolu(),
-                    phrases: ["\(.applicationName) bu ay ne ödeyeceğim", "\(.applicationName) ile bu ayın ödemesi"],
+                    phrases: ["\(.applicationName) bu ay ne ödeyeceğim", "\(.applicationName) ile bu ayın ödemesi",
+                              "\(.applicationName)'da bu ay ne ödeyeceğim", "\(.applicationName)'a bu ay ne kadar ödeyeceğim"],
                     shortTitle: "Bu ay ne ödeyeceğim?", systemImageName: "calendar")
         AppShortcut(intent: HarcamaEkleKisayolu(),
-                    phrases: ["\(.applicationName) ile harcama ekle", "\(.applicationName) harcama ekle"],
+                    phrases: ["\(.applicationName) ile harcama ekle", "\(.applicationName) harcama ekle",
+                              "\(.applicationName)'a harcama ekle", "\(.applicationName)'da harcama ekle",
+                              "\(.applicationName)'a harcama yaz"],
                     shortTitle: "Harcama ekle", systemImageName: "plus.circle")
     }
 }
