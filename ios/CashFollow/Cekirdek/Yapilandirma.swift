@@ -27,7 +27,7 @@ enum Yapilandirma {
         return UzakAyar.kisayolAdresi(UzakAyar.deger("sms_shortcut_url"))
     }
     // Apple Pay harcamaları için hazır kısayol (Ayarlar → Apple Pay harcamaları → "Kısayolu ekle"): içinde CashFollow'un
-    // "Apple Pay harcaması ekle" eylemi vardır; Tutar, İşyeri ve Kart alanları Kısayol Girdisi'nin (Cüzdan'ın verdiği
+    // "Cüzdan ödemesini ekle" eylemi vardır; Tutar, İşyeri ve Kart alanları Kısayol Girdisi'nin (Cüzdan'ın verdiği
     // işlemin) aynı adlı bilgilerine bağlıdır. Bağlantı app_config'te (wallet_shortcut_url); boşken kurulum eylem seçilerek
     // anlatılır. "-cuzdan-kisayol <adres>": ekran görüntüsünde düğmeli hâli göstermek için.
     static let cuzdanKisayoluAdi = "CashFollow Apple Pay"

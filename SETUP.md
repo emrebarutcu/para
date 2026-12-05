@@ -1188,11 +1188,11 @@ tetikleyicisi yoktur); Cüzdan'ın işlemi ise Kısayollar'a hazır alanlarla ge
 model gerekmez. Her ülkede; hesap gerekmez, işlem telefondan çıkmaz.
 
 - **Nasıl çalışır:** kullanıcı Kısayollar'da bir kez otomasyon kurar (Cüzdan → kartlar → Hemen Çalıştır → CashFollow'un
-  **Apple Pay harcaması ekle** eylemi; Tutar, İşyeri ve Kart alanlarına Kısayol Girdisi'nin aynı adlı bilgileri). Adımlar
+  **Cüzdan ödemesini ekle** eylemi; Tutar, İşyeri ve Kart alanlarına Kısayol Girdisi'nin aynı adlı bilgileri). Adımlar
   uygulamada: Ayarlar → **Apple Pay harcamaları** (`Ekranlar/CuzdanAyarlari.swift`). Eylem `Uygulama/Kisayollar.swift`
   → `ApplePayHarcamasiEkle` (iOS 17+ "İşlem" tetikleyicisi), giriş `Cuzdan.geldi`. Hazır kısayol: `app_config` →
   **`wallet_shortcut_url`** (`Yapilandirma.cuzdanKisayolu`; SMS'teki gibi bir kez elle oluşturulur: yeni kısayol →
-  eylem **Apple Pay harcaması ekle**, Tutar / İşyeri / Kart: Kısayol Girdisi → Tutar / İşyeri / Kart → adı
+  eylem **Cüzdan ödemesini ekle**, Tutar / İşyeri / Kart: Kısayol Girdisi → Tutar / İşyeri / Kart → adı
   `CashFollow Apple Pay` → iCloud bağlantısı). Doluysa otomasyonun son adımında listeden bu kısayol seçilir.
 - **Okuma:** tutar Cüzdan'ın yazdığı gibi gelir ("₺450,00", "$45.00", "45,00 €"): `eposta.js` → `wallet` sayıyı ve
   para birimini okur (yazmıyorsa hesabınki); eksi işaretli tutar iadedir. Gün telefonun günü, taksit 1.

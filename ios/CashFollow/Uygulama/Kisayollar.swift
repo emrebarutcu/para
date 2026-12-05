@@ -6,7 +6,7 @@ import SwiftUI
 //   Harcama ekle           → uygulamayı açar, harcama formu verilen tutar / ad / taksitle dolu gelir; kaydı kullanıcı onaylar
 //   Bu ay ne ödeyeceğim?   → uygulamayı açmadan söyler: bu ay ödenecek, ödenen ve kalan (get_overview; Özet'in tepesiyle aynı)
 //   Banka mesajından harcama ekle → banka SMS'i otomasyonu metni verir, uygulamayı açmadan okunur ve eklenir (aşağıda)
-//   Apple Pay harcaması ekle      → Cüzdan otomasyonu Apple Pay ödemesinin tutarını, işyerini ve kartını verir (aşağıda)
+//   Cüzdan ödemesini ekle      → Cüzdan otomasyonu Apple Pay ödemesinin tutarını, işyerini ve kartını verir (aşağıda)
 // Başlık ve parametre adları Türkçe yazılır; çevirileri <dil>.lproj/Localizable.strings, Siri cümleleri AppShortcuts.strings
 // (uygulamanın kendi sözlüğü burada kullanılamaz: sistem bu metinleri derleme zamanında okur). Söylenen cevap ise
 // uygulamanın sözlüğünden çevrilir (dil/<kod>.json).
@@ -105,15 +105,16 @@ struct BankaMesajiEkle: AppIntent {
     }
 }
 
-// Kısayollar eylemi: "Apple Pay harcaması ekle". Kullanıcı Kısayollar'da bir kez otomasyon kurar (Cüzdan → kartlar →
+// Kısayollar eylemi: "Cüzdan ödemesini ekle". Kullanıcı Kısayollar'da bir kez otomasyon kurar (Cüzdan → kartlar →
 // Hemen Çalıştır → bu eylem; Tutar, İşyeri ve Kart alanlarına Kısayol Girdisi'nin aynı adlı bilgileri); Cüzdan'daki bir
 // kartla Apple Pay ödemesi yapılınca alanlar buraya verilir (Cuzdan.swift). Uygulama öne gelmez. Kurulum adımları:
 // Ayarlar → Apple Pay harcamaları (CuzdanAyarlari). Hazır kısayol paylaşılmışsa (Yapilandirma.cuzdanKisayolu) alanları
 // o bağlar, otomasyonda yalnızca kısayol seçilir. Tutar metin olarak alınır ("₺450,00", "$45.00"): Cüzdan para birimiyle
 // yazar, sayı ve para birimi telefonda okunur (eposta.js wallet).
+// Eylemin başlığında ve açıklamasında (her dilde) "Apple" / "Siri" geçemez: App Store yüklemeyi ITMS-90626 ile işaretler.
 struct ApplePayHarcamasiEkle: AppIntent {
-    static let title: LocalizedStringResource = "Apple Pay harcaması ekle"
-    static let description = IntentDescription("Cüzdan otomasyonunun verdiği Apple Pay ödemesini CashFollow'a harcama olarak ekler. Kartın hangisi olduğu bir kez sorulur.")
+    static let title: LocalizedStringResource = "Cüzdan ödemesini ekle"
+    static let description = IntentDescription("Cüzdan otomasyonunun verdiği ödemeyi CashFollow'a harcama olarak ekler. Kartın hangisi olduğu bir kez sorulur.")
     static let openAppWhenRun = false
 
     // Alanlar kendiliğinden bağlanmaz: Kısayol Girdisi işlemin tamamıdır, kullanıcı her alana onun bir bilgisini seçer

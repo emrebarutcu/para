@@ -1,7 +1,7 @@
 import Foundation
 
 // Apple Pay harcamaları (Cüzdan): Kısayollar'ın "İşlem" otomasyonu (iOS 17+; Cüzdan'daki bir kartla Apple Pay ödemesi
-// yapılınca) tutarı, işyerini ve kartın Cüzdan'daki adını "Apple Pay harcaması ekle" eylemine verir (Kisayollar.swift).
+// yapılınca) tutarı, işyerini ve kartın Cüzdan'daki adını "Cüzdan ödemesini ekle" eylemine verir (Kisayollar.swift).
 // Metin değil hazır alanlardır: bankaya, dile ve ülkeye göre değişmez, model gerekmez. Banka mesajlarıyla aynı kuyruğa
 // girer (Mesajlar.swift, source "wallet") ve aynı yoldan işlenir (Model.checkInbox → tools.js walletItem): kartı bilinen
 // harcama eklenir, gerisi Harcamalar'da onaya düşer. Cüzdan'daki kartın hangi CashFollow kartı olduğu (ya da nakit: banka

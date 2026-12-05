@@ -1671,7 +1671,7 @@
  "Banka e-postası, mesajı ya da Apple Pay'den eklenen harcamalar ve onayını bekleyenler. Uygulama açıkken bildirim gelmez; iPhone kapalıyken ne zaman bakacağına iOS karar verir.": "銀行のメール、メッセージ、Apple Payから追加された購入と、承認待ちの購入です。Appを開いている間は通知しません。閉じているときにいつ確認するかはiOSが決めます。",
  "Cüzdan'daki bir kartla Apple Pay ödemesi yapınca iPhone'un Kısayollar uygulaması tutarı, işyerini ve kartı CashFollow'a verir; harcama kendiliğinden eklenir. Bankandan ve ülkenden bağımsız çalışır; hiçbir şey telefonundan çıkmaz.": "ウォレットのカードでApple Payを使って支払うと、ショートカットAppが金額、加盟店、カードをCashFollowに渡し、購入が自動で追加されます。銀行や国に関係なく使え、データがiPhoneの外に出ることはありません。",
  "Cüzdan'ı seç ve Apple Pay ile ödediğin kartları işaretle.": "「ウォレット」を選び、Apple Payで支払うカードにチェックを入れます。",
- "Yeni boş otomasyon oluştur ve CashFollow'un \"Apple Pay harcaması ekle\" eylemini ekle.": "新規の空のオートメーションを作成し、CashFollowの「Apple Payの購入を追加」アクションを追加します。",
+ "Yeni boş otomasyon oluştur ve CashFollow'un \"Cüzdan ödemesini ekle\" eylemini ekle.": "新規の空のオートメーションを作成し、CashFollowの「ウォレットの支払いを追加」アクションを追加します。",
  "Eylemdeki Tutar alanına dokun ve \"Kısayol Girdisi\"ni seç; sonra ona yeniden dokunup Tutar'ı seç. İşyeri ve Kart alanlarını da aynı yolla bağla.": "アクションの「金額」欄をタップして「ショートカットの入力」を選び、もう一度タップして「金額」を選びます。「加盟店」と「カード」も同じようにつなぎます。",
  "Yalnızca Apple Pay ile yapılan ödemeler gelir (iOS 17 ve sonrası); kartın kendisiyle ya da numarası girilerek yapılanlar gelmez. Kartın hangisi olduğu ilk harcamada bir kez sorulur.": "届くのはApple Payでの支払いだけです（iOS 17以降）。カード本体やカード番号の入力で支払ったものは届きません。どのカードかは最初の購入のときに一度だけ確認します。",
  "Unut": "忘れる",
