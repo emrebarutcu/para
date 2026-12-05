@@ -36,7 +36,7 @@ struct CuzdanAyarlari: View {
                     adim(1, L("Kısayollar uygulamasını aç, alttan Otomasyon'a geç ve yeni otomasyon ekle."))
                     adim(2, L("Cüzdan'ı seç ve Apple Pay ile ödediğin kartları işaretle."))
                     adim(3, L("\"Hemen Çalıştır\"ı seç, \"Çalıştığında Bildir\"i kapat."))
-                    adim(4, L("Yeni boş otomasyon oluştur ve CashFollow'un \"Apple Pay harcaması ekle\" eylemini ekle."))
+                    adim(4, L("Yeni boş otomasyon oluştur ve CashFollow'un \"Cüzdan ödemesini ekle\" eylemini ekle."))
                     adim(5, L("Eylemdeki Tutar alanına dokun ve \"Kısayol Girdisi\"ni seç; sonra ona yeniden dokunup Tutar'ı seç. İşyeri ve Kart alanlarını da aynı yolla bağla."))
                 }
                 Button(L("Kısayollar'ı aç")) {

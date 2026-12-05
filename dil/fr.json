@@ -1671,7 +1671,7 @@
  "Banka e-postası, mesajı ya da Apple Pay'den eklenen harcamalar ve onayını bekleyenler. Uygulama açıkken bildirim gelmez; iPhone kapalıyken ne zaman bakacağına iOS karar verir.": "Achats ajoutés depuis un e-mail, un message de la banque ou Apple Pay, et ceux qui attendent votre validation. Pas de notification quand l'app est ouverte ; quand elle est fermée, iOS décide quand vérifier.",
  "Cüzdan'daki bir kartla Apple Pay ödemesi yapınca iPhone'un Kısayollar uygulaması tutarı, işyerini ve kartı CashFollow'a verir; harcama kendiliğinden eklenir. Bankandan ve ülkenden bağımsız çalışır; hiçbir şey telefonundan çıkmaz.": "Quand vous payez avec Apple Pay avec une carte de l'app Cartes, l'app Raccourcis transmet le montant, le commerçant et la carte à CashFollow, et l'achat est ajouté automatiquement. Cela fonctionne quels que soient votre banque et votre pays ; rien ne quitte votre téléphone.",
  "Cüzdan'ı seç ve Apple Pay ile ödediğin kartları işaretle.": "Choisissez Cartes et cochez les cartes avec lesquelles vous payez par Apple Pay.",
- "Yeni boş otomasyon oluştur ve CashFollow'un \"Apple Pay harcaması ekle\" eylemini ekle.": "Créez une automatisation vierge et ajoutez l'action « Ajouter un achat Apple Pay » de CashFollow.",
+ "Yeni boş otomasyon oluştur ve CashFollow'un \"Cüzdan ödemesini ekle\" eylemini ekle.": "Créez une automatisation vierge et ajoutez l'action « Ajouter un paiement Cartes » de CashFollow.",
  "Eylemdeki Tutar alanına dokun ve \"Kısayol Girdisi\"ni seç; sonra ona yeniden dokunup Tutar'ı seç. İşyeri ve Kart alanlarını da aynı yolla bağla.": "Touchez le champ Montant de l'action et choisissez « Entrée de raccourci » ; touchez-le à nouveau et choisissez Montant. Reliez de la même façon les champs Commerçant et Carte.",
  "Yalnızca Apple Pay ile yapılan ödemeler gelir (iOS 17 ve sonrası); kartın kendisiyle ya da numarası girilerek yapılanlar gelmez. Kartın hangisi olduğu ilk harcamada bir kez sorulur.": "Seuls les paiements effectués avec Apple Pay arrivent (iOS 17 et versions ultérieures) ; ceux faits avec la carte physique ou en saisissant son numéro n'arrivent pas. La carte n'est demandée qu'une fois, au premier achat.",
  "Unut": "Oublier",
@@ -1699,5 +1699,8 @@
  "Ücretsiz. Ödemelerin ve mesajların telefonundan çıkmaz. İstersen sonra Ayarlar'dan kurarsın.": "Gratuit. Vos paiements et messages ne quittent jamais votre téléphone. Vous pourrez aussi le configurer plus tard dans Réglages.",
  "Sonra kurarım": "Je le ferai plus tard",
  "Apple Pay ile öde,|kendiliğinden eklensin": "Payez avec Apple Pay,|tout s'ajoute seul",
- "Kahve": "Café"
+ "Kahve": "Café",
+ "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "Pour dire seulement « Ajouter une dépense » : dans Raccourcis, crée un nouveau raccourci, ajoute l'action « Ajouter une dépense » de CashFollow et nomme le raccourci « Ajouter une dépense ».",
+ "\"Harcama ekle\" kısayolunu ekle": "Ajouter le raccourci « Ajouter une dépense »",
+ "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Ajoute le raccourci une fois ; ensuite, dis simplement « Dis Siri, ajouter une dépense » sans le nom de l'app."
 }

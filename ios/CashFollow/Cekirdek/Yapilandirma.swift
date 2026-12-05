@@ -27,7 +27,7 @@ enum Yapilandirma {
         return UzakAyar.kisayolAdresi(UzakAyar.deger("sms_shortcut_url"))
     }
     // Apple Pay harcamaları için hazır kısayol (Ayarlar → Apple Pay harcamaları → "Kısayolu ekle"): içinde CashFollow'un
-    // "Apple Pay harcaması ekle" eylemi vardır; Tutar, İşyeri ve Kart alanları Kısayol Girdisi'nin (Cüzdan'ın verdiği
+    // "Cüzdan ödemesini ekle" eylemi vardır; Tutar, İşyeri ve Kart alanları Kısayol Girdisi'nin (Cüzdan'ın verdiği
     // işlemin) aynı adlı bilgilerine bağlıdır. Bağlantı app_config'te (wallet_shortcut_url); boşken kurulum eylem seçilerek
     // anlatılır. "-cuzdan-kisayol <adres>": ekran görüntüsünde düğmeli hâli göstermek için.
     static let cuzdanKisayoluAdi = "CashFollow Apple Pay"
@@ -35,6 +35,15 @@ enum Yapilandirma {
         let a = CommandLine.arguments
         if let i = a.firstIndex(of: "-cuzdan-kisayol"), i + 1 < a.count { return UzakAyar.kisayolAdresi(a[i + 1]) }
         return UzakAyar.kisayolAdresi(UzakAyar.deger("wallet_shortcut_url"))
+    }
+    // Siri için hazır "Harcama ekle" kısayolu (Ayarlar → Siri → "Kısayolu ekle"): içinde yalnızca CashFollow'un "Harcama
+    // ekle" eylemi vardır, kısayolun adı o dilde "Harcama ekle". Kişisel kısayol adıyla çalıştığından "Hey Siri, harcama
+    // ekle" uygulama adı söylemeden CashFollow'u açar. Bağlantı app_config'te: siri_shortcut_url_<dil> (tr, en, de…),
+    // yoksa siri_shortcut_url; boşken Ayarlar kurulumu anlatır. "-siri-kisayol <adres>": ekran görüntüsü için.
+    static var siriKisayolu: URL? {
+        let a = CommandLine.arguments
+        if let i = a.firstIndex(of: "-siri-kisayol"), i + 1 < a.count { return UzakAyar.kisayolAdresi(a[i + 1]) }
+        return UzakAyar.kisayolAdresi(UzakAyar.deger("siri_shortcut_url_\(Dil.kod)") ?? UzakAyar.deger("siri_shortcut_url"))
     }
     // Günler cihazın saat diliminde (ABD'de akşam "bugün" yarına kaymasın); hesaba da yazılır (Model.refresh)
     static var timeZone: TimeZone { .current }

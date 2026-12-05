@@ -1671,7 +1671,7 @@
  "Banka e-postası, mesajı ya da Apple Pay'den eklenen harcamalar ve onayını bekleyenler. Uygulama açıkken bildirim gelmez; iPhone kapalıyken ne zaman bakacağına iOS karar verir.": "Aankopen uit een e-mail of bericht van de bank of uit Apple Pay, en aankopen die op je goedkeuring wachten. Als de app open is, komt er geen melding; als hij dicht is, bepaalt iOS wanneer er gekeken wordt.",
  "Cüzdan'daki bir kartla Apple Pay ödemesi yapınca iPhone'un Kısayollar uygulaması tutarı, işyerini ve kartı CashFollow'a verir; harcama kendiliğinden eklenir. Bankandan ve ülkenden bağımsız çalışır; hiçbir şey telefonundan çıkmaz.": "Betaal je met Apple Pay met een kaart in Wallet, dan geeft de Opdrachten-app het bedrag, de winkel en de kaart door aan CashFollow en wordt de aankoop automatisch toegevoegd. Het werkt los van je bank of land; er verlaat niets je telefoon.",
  "Cüzdan'ı seç ve Apple Pay ile ödediğin kartları işaretle.": "Kies Wallet en vink de kaarten aan waarmee je met Apple Pay betaalt.",
- "Yeni boş otomasyon oluştur ve CashFollow'un \"Apple Pay harcaması ekle\" eylemini ekle.": "Maak een nieuwe lege automatisering en voeg de actie 'Apple Pay-aankoop toevoegen' van CashFollow toe.",
+ "Yeni boş otomasyon oluştur ve CashFollow'un \"Cüzdan ödemesini ekle\" eylemini ekle.": "Maak een nieuwe lege automatisering en voeg de actie 'Wallet-betaling toevoegen' van CashFollow toe.",
  "Eylemdeki Tutar alanına dokun ve \"Kısayol Girdisi\"ni seç; sonra ona yeniden dokunup Tutar'ı seç. İşyeri ve Kart alanlarını da aynı yolla bağla.": "Tik in de actie op het veld Bedrag en kies 'Opdrachtinvoer'; tik er dan nog eens op en kies Bedrag. Koppel de velden Winkel en Kaart op dezelfde manier.",
  "Yalnızca Apple Pay ile yapılan ödemeler gelir (iOS 17 ve sonrası); kartın kendisiyle ya da numarası girilerek yapılanlar gelmez. Kartın hangisi olduğu ilk harcamada bir kez sorulur.": "Alleen betalingen met Apple Pay komen binnen (iOS 17 en later); betalingen met de fysieke kaart of door het kaartnummer in te voeren niet. Bij de eerste aankoop wordt één keer gevraagd welke kaart het is.",
  "Unut": "Vergeten",
@@ -1699,5 +1699,8 @@
  "Ücretsiz. Ödemelerin ve mesajların telefonundan çıkmaz. İstersen sonra Ayarlar'dan kurarsın.": "Gratis. Je betalingen en berichten verlaten je telefoon niet. Je kunt het ook later instellen in Instellingen.",
  "Sonra kurarım": "Later instellen",
  "Apple Pay ile öde,|kendiliğinden eklensin": "Betaal met Apple Pay,|het staat er vanzelf",
- "Kahve": "Koffie"
+ "Kahve": "Koffie",
+ "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "Wil je alleen „Aankoop toevoegen” zeggen: maak in Opdrachten een nieuwe opdracht, voeg de CashFollow-actie „Aankoop toevoegen” toe en noem de opdracht „Aankoop toevoegen”.",
+ "\"Harcama ekle\" kısayolunu ekle": "Opdracht „Aankoop toevoegen” toevoegen",
+ "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Voeg de opdracht één keer toe; daarna zeg je gewoon „Hé Siri, aankoop toevoegen” zonder de appnaam."
 }

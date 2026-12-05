@@ -1671,7 +1671,7 @@
  "Banka e-postası, mesajı ya da Apple Pay'den eklenen harcamalar ve onayını bekleyenler. Uygulama açıkken bildirim gelmez; iPhone kapalıyken ne zaman bakacağına iOS karar verir.": "Ausgaben aus Bank-E-Mails, -Nachrichten oder Apple Pay und solche, die auf deine Bestätigung warten. Bei geöffneter App kommt keine Mitteilung; ist sie geschlossen, entscheidet iOS, wann nachgesehen wird.",
  "Cüzdan'daki bir kartla Apple Pay ödemesi yapınca iPhone'un Kısayollar uygulaması tutarı, işyerini ve kartı CashFollow'a verir; harcama kendiliğinden eklenir. Bankandan ve ülkenden bağımsız çalışır; hiçbir şey telefonundan çıkmaz.": "Wenn du mit einer Karte aus Wallet per Apple Pay bezahlst, übergibt die Kurzbefehle-App Betrag, Händler und Karte an CashFollow und die Ausgabe wird automatisch hinzugefügt. Das funktioniert unabhängig von Bank und Land; nichts verlässt dein iPhone.",
  "Cüzdan'ı seç ve Apple Pay ile ödediğin kartları işaretle.": "Wähle „Wallet“ und markiere die Karten, mit denen du per Apple Pay bezahlst.",
- "Yeni boş otomasyon oluştur ve CashFollow'un \"Apple Pay harcaması ekle\" eylemini ekle.": "Erstelle eine neue leere Automation und füge die Aktion „Apple Pay-Ausgabe hinzufügen“ von CashFollow hinzu.",
+ "Yeni boş otomasyon oluştur ve CashFollow'un \"Cüzdan ödemesini ekle\" eylemini ekle.": "Erstelle eine neue leere Automation und füge die Aktion „Wallet-Zahlung hinzufügen“ von CashFollow hinzu.",
  "Eylemdeki Tutar alanına dokun ve \"Kısayol Girdisi\"ni seç; sonra ona yeniden dokunup Tutar'ı seç. İşyeri ve Kart alanlarını da aynı yolla bağla.": "Tippe in der Aktion auf das Feld „Betrag“ und wähle „Kurzbefehlseingabe“; tippe dann erneut darauf und wähle „Betrag“. Verbinde die Felder „Händler“ und „Karte“ auf dieselbe Weise.",
  "Yalnızca Apple Pay ile yapılan ödemeler gelir (iOS 17 ve sonrası); kartın kendisiyle ya da numarası girilerek yapılanlar gelmez. Kartın hangisi olduğu ilk harcamada bir kez sorulur.": "Es kommen nur Zahlungen mit Apple Pay an (ab iOS 17); Zahlungen mit der physischen Karte oder per Kartennummer nicht. Welche Karte es ist, wirst du bei der ersten Ausgabe einmal gefragt.",
  "Unut": "Vergessen",
@@ -1699,5 +1699,8 @@
  "Ücretsiz. Ödemelerin ve mesajların telefonundan çıkmaz. İstersen sonra Ayarlar'dan kurarsın.": "Kostenlos. Deine Zahlungen und Nachrichten verlassen dein iPhone nicht. Du kannst es auch später in den Einstellungen einrichten.",
  "Sonra kurarım": "Später einrichten",
  "Apple Pay ile öde,|kendiliğinden eklensin": "Mit Apple Pay zahlen,|trägt sich selbst ein",
- "Kahve": "Kaffee"
+ "Kahve": "Kaffee",
+ "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "Um nur „Ausgabe hinzufügen“ zu sagen: Erstelle in Kurzbefehle einen neuen Kurzbefehl, füge die CashFollow-Aktion „Ausgabe hinzufügen“ hinzu und nenne den Kurzbefehl „Ausgabe hinzufügen“.",
+ "\"Harcama ekle\" kısayolunu ekle": "Kurzbefehl „Ausgabe hinzufügen“ hinzufügen",
+ "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Füge den Kurzbefehl einmal hinzu; danach reicht „Hey Siri, Ausgabe hinzufügen“ ohne den App-Namen."
 }

@@ -12,8 +12,8 @@
 "Bankanın harcama mesajını okur ve CashFollow'a harcama olarak ekler. Mesaj telefonda okunur." = "Reads your bank's spending message and adds it to CashFollow as a purchase. The message is read on your phone.";
 "Mesaj" = "Message";
 
-/* Apple Pay harcaması eylemi (Kisayollar.swift → ApplePayHarcamasiEkle) */
-"Apple Pay harcaması ekle" = "Add Apple Pay Purchase";
-"Cüzdan otomasyonunun verdiği Apple Pay ödemesini CashFollow'a harcama olarak ekler. Kartın hangisi olduğu bir kez sorulur." = "Adds an Apple Pay payment from your Wallet automation to CashFollow as a purchase. You're asked only once which card it is.";
+/* Cüzdan ödemesi eylemi (Kisayollar.swift → ApplePayHarcamasiEkle); Apple, Siri gibi adlar eylem metinlerinde olamaz (ITMS-90626) */
+"Cüzdan ödemesini ekle" = "Add Wallet Payment";
+"Cüzdan otomasyonunun verdiği ödemeyi CashFollow'a harcama olarak ekler. Kartın hangisi olduğu bir kez sorulur." = "Adds a payment from your Wallet automation to CashFollow as a purchase. You're asked only once which card it is.";
 "İşyeri" = "Merchant";
 "Kart" = "Card";
