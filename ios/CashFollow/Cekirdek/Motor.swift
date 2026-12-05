@@ -308,6 +308,7 @@ struct Sabitler: Decodable {
     let bonusMonths: [Int]?       // varsayılan bonus ayları [yaz, kış]
     let cashDefault: [String]     // nakit tanımının varsayılanı
     let inboxBanks: [String]?     // banka e-postaları: desteklenen bankalar
+    let smsWords: [String]?       // banka mesajları: otomasyonun "Mesaj şunu içerir" sözcükleri (eposta.js smsWords; ilki asıl)
 }
 
 struct Renkler: Decodable {

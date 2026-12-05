@@ -3,3 +3,8 @@
 "${applicationName} ile bu ayın ödemesi" = "${applicationName} Zahlungen diesen Monat";
 "${applicationName} ile harcama ekle" = "Ausgabe in ${applicationName} hinzufügen";
 "${applicationName} harcama ekle" = "${applicationName} Ausgabe hinzufügen";
+"${applicationName}'da bu ay ne ödeyeceğim" = "Wie viel zahle ich diesen Monat in ${applicationName}";
+"${applicationName}'a bu ay ne kadar ödeyeceğim" = "Was ist diesen Monat fällig in ${applicationName}";
+"${applicationName}'a harcama ekle" = "Neue Ausgabe in ${applicationName}";
+"${applicationName}'da harcama ekle" = "Kauf in ${applicationName} eintragen";
+"${applicationName}'a harcama yaz" = "Ausgabe zu ${applicationName} hinzufügen";

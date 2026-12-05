@@ -167,21 +167,27 @@ final class Model: ObservableObject {
         }
     }
 
-    // ── Banka e-postaları ve mesajları (yalnızca Türkiye; web'deki checkInbox) ──
+    // ── Banka e-postaları (yalnızca Türkiye), banka mesajları ve Apple Pay işlemleri (her ülkede); web'deki checkInbox ──
 
     // Okunabilen ve kartı bulunan e-postalar harcama olarak eklenir (ilk kişiye); kalanlar Harcamalar'da onaya bekler.
     // Deneme e-postası (Banka e-postaları → Deneme e-postası gönder) yalnızca işlendi yapılır.
     // Önce sunucuda işlendi yapılır: başka cihaz aynı anda okuduysa harcama iki kez eklenmez.
-    // Telefona gelen banka mesajları (SMS; Mesajlar.swift) aynı listeye eksi kimlikle girer: yalnızca telefonda durur,
-    // giriş yapılmamışsa da işlenir; sunucuya sorulmaz.
+    // Telefona gelen banka mesajları (SMS; Mesajlar.swift) ve Apple Pay işlemleri (Cuzdan.swift) aynı listeye eksi
+    // kimlikle girer: yalnızca telefonda durur, giriş yapılmamışsa da işlenir; sunucuya sorulmaz. Banka e-postası olmayan
+    // ülkede yalnızca onlar işlenir.
     // Eklenen harcamalar ve gelen deneme sayısı; denenemediyse (ağ, başka kontrol sürüyor) nil
     struct EpostaKontrolu { let eklenen: [Harcama]; let deneme: Int }
     private var inboxBusy = false
     @discardableResult
     private func checkInbox() async -> EpostaKontrolu? {
-        guard bankEmailsAllowed else { epostalar = []; sonEposta = nil; return nil }   // ülke Türkiye değilse onay bekleyenler de gizlenir
-        let s = senkron
-        guard let motor, s?.pulled ?? true, !inboxBusy else { return nil }
+        // Ülke Türkiye değilse sunucudaki e-postalar okunmaz (onay bekleyenler de gizlenir); telefondakiler işlenir
+        if !bankEmailsAllowed, Mesajlar.hepsi().isEmpty {
+            epostalar = []
+            sonEposta = nil
+            return nil
+        }
+        let s = bankEmailsAllowed ? senkron : nil
+        guard let motor, senkron?.pulled ?? true, !inboxBusy else { return nil }
         inboxBusy = true
         defer { inboxBusy = false }
         var eklenen: [Harcama] = [], deneme = 0
@@ -244,11 +250,22 @@ final class Model: ObservableObject {
     // mesaj hiçbir yere yazılmaz. Gerisi e-postalarla aynı: eklenir ya da Harcamalar'da onaya düşer. İkinci değer: mesajı
     // telefondaki model de okudu mu (kullanım verisi için).
     func mesajGeldi(_ metin: String) async -> (Mesajlar.Sonuc, Bool) {
-        guard bankEmailsAllowed, let motor else { return (.kapali, false) }
+        guard let motor else { Mesajlar.ekle(metin); return (.sirada, false) }
         if motor.smsKind(metin) == "otp" { return (.atlandi, false) }
         let ipucu = await MesajZekasi.oku(metin)
         if motor.smsSkip(metin, ipucu: ipucu) { return (.atlandi, ipucu != nil) }
         let id = Mesajlar.ekle(metin, ipucu: ipucu)
+        return (await yerelIsle(id, kaynak: "sms"), ipucu != nil)
+    }
+
+    // Apple Pay işlemi geldi (Kısayollar'ın Cüzdan otomasyonu → Cuzdan.geldi): mesaj gibi kuyruğa girer ve işlenir
+    func cuzdanGeldi(_ i: Mesajlar.Islem) async -> Mesajlar.Sonuc {
+        await yerelIsle(Mesajlar.ekle(Cuzdan.metin(i), islem: i), kaynak: "wallet")
+    }
+
+    // Kuyruğa yeni giren satır (banka mesajı ya da Apple Pay işlemi) hemen işlenir: eklenir, onaya düşer ya da (işlenemezse)
+    // sırada kalır. Uygulama arka plandaysa sonuç bildirimle söylenir.
+    private func yerelIsle(_ id: Int, kaynak: String) async -> Mesajlar.Sonuc {
         if senkron != nil { await run { try await $0.pull() } }
         let k = await checkInbox()
         if let k, !k.eklenen.isEmpty, senkron != nil { await run { try await $0.push() } }
@@ -259,10 +276,27 @@ final class Model: ObservableObject {
         else if let h = k?.eklenen.last { sonuc = .eklendi(h) }
         else { sonuc = .atlandi }
         if EpostaBildirim.acik, UIApplication.shared.applicationState != .active {
-            if case .eklendi(let h) = sonuc { await EpostaBildirim.bildir(eklenen: [h], bekleyen: [], mesaj: true) }
-            else if let bekleyen { await EpostaBildirim.bildir(eklenen: [], bekleyen: [bekleyen], mesaj: true) }
+            if case .eklendi(let h) = sonuc { await EpostaBildirim.bildir(eklenen: [h], bekleyen: [], kaynak: kaynak) }
+            else if let bekleyen { await EpostaBildirim.bildir(eklenen: [], bekleyen: [bekleyen], kaynak: kaynak) }
         }
-        return (sonuc, ipucu != nil)
+        return sonuc
+    }
+
+    // "Apple Pay: Cüzdan'daki X kartı hangisi?": cevap bu telefonda saklanır (Cuzdan.eslesmeler) ve bu karttan bekleyenler
+    // (sonrakiler de) kendiliğinden eklenir. kart: kart kimliği ya da "nakit". Cüzdan kartın adını vermediyse yalnızca bu
+    // harcama eklenir.
+    func cuzdanKarta(_ e: Eposta, kart: String) async throws {
+        if let ad = e.walletCard {
+            Cuzdan.esle(ad, kart: kart)
+            let k = await checkInbox()
+            if let k, !k.eklenen.isEmpty, senkron != nil { await run { try await $0.push() } }
+            return
+        }
+        guard let tutar = e.parsed.amount else { return }
+        var a: [String: Any] = ["description": e.parsed.merchant ?? "Apple Pay", "amount": tutar, "card": kart, "installments": 1]
+        if let d = e.parsed.date { a["date"] = d }
+        _ = try write("add_purchase", a, as: HarcamaSonucu.self)
+        await epostaBitti(e.emailId)
     }
 
     // Ayarlar → Banka e-postaları: "Şimdi kontrol et"; önce eşitlenir (kartların son 4 hanesi güncel olsun)
@@ -495,7 +529,7 @@ final class Model: ObservableObject {
         Bicim.homeDigits = c?.digits ?? 2
         // Kısa ad metinlerde ("TL bakiyemden"): İngilizcede para birimi kodu (USD), TL hariç
         Bicim.homeShort = Dil.turkceDegil ? (home == "TRY" ? "TL" : home) : (c?.short ?? home)
-        if !bankEmailsAllowed { epostalar = [] }   // banka e-postaları yalnızca Türkiye'de
+        if !bankEmailsAllowed { epostalar = epostalar.filter { $0.emailId < 0 } }   // banka e-postaları yalnızca Türkiye'de; mesajlar ve Apple Pay her yerde
         revision += 1
     }
 

@@ -11,3 +11,9 @@
 "Banka mesajından harcama ekle" = "إضافة عملية شراء من رسالة البنك";
 "Bankanın harcama mesajını okur ve CashFollow'a harcama olarak ekler. Mesaj telefonda okunur." = "يقرأ رسالة الإنفاق من بنكك ويضيفها إلى CashFollow كعملية شراء. تُقرأ الرسالة على هاتفك.";
 "Mesaj" = "الرسالة";
+
+/* Cüzdan ödemesi eylemi (Kisayollar.swift → ApplePayHarcamasiEkle); Apple, Siri gibi adlar eylem metinlerinde olamaz (ITMS-90626) */
+"Cüzdan ödemesini ekle" = "إضافة دفعة من المحفظة";
+"Cüzdan otomasyonunun verdiği ödemeyi CashFollow'a harcama olarak ekler. Kartın hangisi olduğu bir kez sorulur." = "يضيف دفعة من أتمتة المحفظة إلى CashFollow كعملية شراء. يُسأل عن البطاقة مرة واحدة فقط.";
+"İşyeri" = "التاجر";
+"Kart" = "البطاقة";

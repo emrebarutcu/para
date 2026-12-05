@@ -673,7 +673,8 @@ function withRemembered(state, p) {
 // kind: purchase (harcama bildirimi), verification (Gmail yönlendirme onayı ya da bankanın adres doğrulaması: harcama
 // eklenmez, kullanıcı bağlantıyla onaylar), test (uygulamadan gönderilen deneme: işlendi sayılır)
 function emailItem(state, row) {
-  const mail = { body: row.body, subject: row.subject, sender: row.sender, receivedAt: row.received_at };
+  if (row.source === "wallet") return walletItem(state, row);
+  const mail = { body: row.body, subject: row.subject, sender: row.sender, receivedAt: row.received_at, home: homeOf(state) };
   const parsed = E.parse(mail);
   if (row.source === "sms") return smsItem(state, row, parsed);
   if (E.isTest(mail)) return { row, parsed, card: null, reason: "Test e-mail", kind: "test" };
@@ -690,7 +691,7 @@ function emailItem(state, row) {
 // ve işlendi sayılır. Kuralla model anlaşamazsa, ya da aynı kartta aynı gün aynı tutarda bir harcama zaten varsa
 // (e-postası da gelmiş olabilir) kendiliğinden eklenmez, onaya düşer.
 function smsItem(state, row, parsed) {
-  const s = E.sms(row.body, row.hint || null, parsed);
+  const s = E.sms(row.body, row.hint || null, parsed, homeOf(state));
   if (s.skip) return { row, parsed, card: null, reason: "Not a purchase", kind: "other" };
   const p = { ...parsed, merchant: s.merchant };
   const card = emailCard(state, p);
@@ -703,6 +704,48 @@ function smsItem(state, row, parsed) {
   return { row, parsed: p, card, reason, kind: "purchase" };
 }
 
+// Apple Pay işlemi (Cüzdan; iPhone'da Kısayollar'ın "İşlem" otomasyonu verir, yalnızca telefonda durur: Cuzdan.swift).
+// row.wallet: { amount: "₺450,00" (Cüzdan'ın yazdığı gibi), merchant, card: kartın Cüzdan'daki adı, cardId: kullanıcının
+// bu ada eşlediği kart (kimlik ya da "nakit": banka kartı), date: telefonun günü }. Kart eşlenmemişse ve adı bir kartın
+// adıyla aynı değilse (ya da adında kartın son 4 hanesi geçmiyorsa) bir kez sorulur, cevap telefonda saklanır.
+function walletItem(state, row) {
+  const home = homeOf(state);
+  const w = row.wallet || {};
+  const r = E.wallet(w, home);
+  const at = new Date(row.received_at);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(w.date ?? "") ? w.date : isNaN(at) ? null : T.todayKey(at);
+  const parsed = { amount: r.amount, currency: r.currency, date, count: 1, merchant: r.merchant, last4: null, refund: r.refund };
+  const { card, cash } = walletCard(state, w);
+  const same = (card || cash) && r.amount != null
+    && state.installments.some(x => (x.cardId ?? null) === (card?.id ?? null) && x.date === date && Math.abs(x.total - r.amount) < 0.005);
+  const reason = r.amount == null ? "Tutar okunamadı"
+    : r.currency !== home ? `Yabancı para (${r.currency})`
+    : r.refund ? "İade / iptal bildirimi"
+    : !date ? "Tarih okunamadı"
+    : !card && !cash ? "Wallet card not matched"
+    : same ? "Looks like a purchase already added"
+    : null;
+  return { row, parsed, card, cash, reason, kind: "purchase" };
+}
+
+function walletCard(state, w) {
+  if (w.cardId === "nakit") return { card: null, cash: true };
+  const byId = w.cardId ? state.cards.find(c => c.id === w.cardId) : null;
+  if (byId) return { card: byId, cash: false };
+  const name = T.normalize(String(w.card ?? ""));
+  if (!name) return { card: null, cash: false };
+  const digits = String(w.card).match(/(\d{4})(?!.*\d{4})/)?.[1] ?? null;
+  const hits = state.cards.filter(c => T.normalize(c.name) === name || (digits && c.last4 === digits));
+  return { card: hits.length === 1 ? hits[0] : null, cash: false };
+}
+
+// Satırın kartı (check_inbox'ta güncel veriden): Apple Pay'de eşlenen kart ya da nakit, e-posta / mesajda son 4 hane
+function itemCard(state, x) {
+  if (x.cash) return null;
+  if (x.row.source === "wallet") return walletCard(state, x.row.wallet || {}).card;
+  return emailCard(state, x.parsed);
+}
+
 function emailView(x, { body = false } = {}) {
   const { row, parsed, card, reason, kind, verify } = x;
   const v = {
@@ -711,6 +754,8 @@ function emailView(x, { body = false } = {}) {
     sender: row.sender ?? null,
     subject: row.subject ?? null,
     ...(row.source === "sms" && { source: "sms" }),
+    ...(row.source === "wallet" && { source: "wallet", walletCard: row.wallet?.card ?? null }),
+    ...(x.cash && { cash: true }),
     kind,
     parsed: {
       amount: parsed.amount, currency: parsed.currency, date: parsed.date, installments: parsed.count,
@@ -848,8 +893,10 @@ function checkMarketsAllowed(code, ctx) {
   if (V.market(code) && !featuresOf(ctx).markets) fail("Funds and stocks (TEFAS, Borsa İstanbul) are only available for accounts in Turkey for now.");
 }
 // Banka e-postaları Türk bankalarının bildirimlerini okur: yalnızca Türkiye'deki hesaplarda (features bankEmails)
+// Banka e-postaları yalnızca Türkiye'de. iPhone'da (ctx.inbox.phone: ios/js/kopru.js) liste telefondaki banka mesajlarını
+// (SMS) ve Apple Pay işlemlerini de taşır: onlar her ülkede.
 function checkInboxAllowed(ctx) {
-  if (!featuresOf(ctx).bankEmails) fail("Bank e-mails (Turkish bank notifications) are only available for accounts in Turkey for now.");
+  if (!featuresOf(ctx).bankEmails && !ctx.inbox?.phone) fail("Bank e-mails (Turkish bank notifications) are only available for accounts in Turkey for now.");
 }
 
 // Fon / hisse kodu biliniyor mu (fiyat kaynağına göre); kaynak alınamadıysa doğrulanamaz, kabul edilir
@@ -2372,7 +2419,7 @@ export const TOOLS = [
           added = await ctx.mutate(fresh => {
             const personId = fresh.people[0].id;
             return toAdd.map(x => {
-              const card = emailCard(fresh, x.parsed);
+              const card = itemCard(fresh, x);
               const p = withRemembered(fresh, { id: uid(), personId, ...emailPurchase(x.parsed, card) });
               fresh.installments.push(p);
               return purchaseView(fresh, p, ctx.today);
@@ -2402,7 +2449,7 @@ export const TOOLS = [
       const [state, rows] = await Promise.all([ctx.load(), ctx.inbox.pending()]);
       const row = rows.find(r => r.id === Number(emailId)) ?? fail(`No pending e-mail with id ${emailId}.`);
       const x = emailItem(state, row);
-      if (!x.card && fields.card === undefined) {
+      if (!x.card && !x.cash && fields.card === undefined) {
         fail(`${x.reason || "Card could not be matched"}. Pass card (${state.cards.length ? list(state.cards) : "no cards yet"}) or "nakit".`);
       }
       const base = { ...emailPurchase(x.parsed, x.card), personId: undefined };

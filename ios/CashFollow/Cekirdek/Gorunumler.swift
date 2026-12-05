@@ -590,7 +590,9 @@ struct Eposta: Decodable, Identifiable, Hashable {
     let emailId: Int           // telefona gelen banka mesajında (SMS) eksi (Mesajlar.swift)
     let sender: String?
     let subject: String?
-    let source: String?        // "sms": banka mesajı; yoksa e-posta
+    let source: String?        // "sms": banka mesajı, "wallet": Apple Pay işlemi (Cuzdan.swift); yoksa e-posta
+    let walletCard: String?    // Apple Pay: kartın Cüzdan'daki adı
+    let cash: Bool?            // Apple Pay: kart nakit (banka kartı) olarak eşlendi
     let parsed: Okunan
     // Gmail yönlendirme onayı ya da bankanın adres doğrulaması (kind verification): bağlantıyla onaylanır, harcama değildir
     struct Dogrulama: Decodable, Hashable {

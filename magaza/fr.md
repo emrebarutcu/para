@@ -17,7 +17,7 @@ dépenses,mensualités,crédit,dette,relevé,prélèvement,abonnement,suivi,comp
 
 ## Promotional text (≤170)
 
-Voyez chaque paiement par carte avant son prélèvement : mensualités, paiement en 4 fois et relevés, mois par mois. Avant d'acheter : « Puis-je me le permettre ? »
+Nouveau : payez avec Apple Pay ou recevez un SMS d'achat de votre banque, la dépense s'ajoute toute seule. Mensualités et échéances, mois par mois.
 
 ## Description (≤4000)
 
@@ -46,6 +46,11 @@ Avant d'acheter, saisissez le prix. CashFollow montre comment changent les paiem
 - « Encore » ajoute le même achat à la date du jour
 - Abonnements et loyer : saisis une fois, répétés chaque mois
 
+■ Les dépenses s'ajoutent toutes seules
+- Payez avec Apple Pay et la dépense est ajoutée automatiquement : avec n'importe quelle carte de Cartes, quels que soient votre banque et votre pays
+- Quand votre banque vous envoie un SMS d'achat, le montant, le commerçant et la carte sont lus ; une seule automatisation pour toutes vos banques
+- À configurer une fois avec l'app Raccourcis de l'iPhone ; vos paiements et messages ne quittent jamais votre téléphone
+
 ■ Votre trésorerie
 - Paiements par mois, par carte et par date
 - Ajoutez votre salaire pour voir ce qu'il vous reste chaque mois
@@ -73,9 +78,6 @@ Confidentialité : https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Étiquettes : ajoutez des étiquettes comme « Bretagne » à vos achats et voyez sur un seul écran le coût total d'un voyage, d'un mariage ou de travaux.
-- Connexion avec Apple : créez votre compte en un geste, sans confirmation par e-mail.
-- Les 3 premiers mois de la Trésorerie sont gratuits : voyez votre plan de paiement des trois prochains mois sans Premium.
-- Vous payez en 4 fois ? Ajoutez-le dès la configuration et les quatre échéances entrent dans votre plan.
-- Ajoutez votre première carte et voyez tout de suite quand l'achat du jour sera prélevé, avec un rappel avant l'arrêté du relevé.
-- Nouvel écran Premium : formules et prix plus clairs ; l'essai gratuit indique le jour où la facturation commence.
+- Dépenses Apple Pay : payez avec Apple Pay et la dépense est ajoutée automatiquement. Avec n'importe quelle carte de Cartes, dans toutes les banques et tous les pays ; à configurer une fois avec l'app Raccourcis.
+- Les SMS bancaires fonctionnent maintenant dans tous les pays : le montant, le commerçant et la carte sont lus dans le SMS d'achat ; les codes et les messages de relevé sont ignorés.
+- Au premier achat, on vous demande une seule fois de quelle carte il s'agit ; ensuite, les achats vont tout seuls sur la bonne carte.

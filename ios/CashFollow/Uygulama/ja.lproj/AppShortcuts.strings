@@ -3,3 +3,8 @@
 "${applicationName} ile bu ayın ödemesi" = "${applicationName}の今月の支払い";
 "${applicationName} ile harcama ekle" = "${applicationName}で支出を追加";
 "${applicationName} harcama ekle" = "${applicationName}に支出を追加";
+"${applicationName}'da bu ay ne ödeyeceğim" = "${applicationName}で今月いくら払う";
+"${applicationName}'a bu ay ne kadar ödeyeceğim" = "${applicationName}で今月の引き落とし";
+"${applicationName}'a harcama ekle" = "${applicationName}に買い物を追加";
+"${applicationName}'da harcama ekle" = "${applicationName}で買い物を記録";
+"${applicationName}'a harcama yaz" = "${applicationName}で支出を記録";

@@ -17,7 +17,7 @@ huishoudboekje,uitgaven,betalingen,afbetalen,schulden,rekeningen,lasten,sparen,a
 
 ## Promotional text (≤170)
 
-Zie elke kaartbetaling voordat die wordt afgeschreven: termijnen, betalen in 4 en afschriften, maand voor maand. Vraag vóór je koopt: 'Kan ik het betalen?'
+Nieuw: betaal met Apple Pay of krijg een aankoop-sms van je bank en de uitgave voegt zichzelf toe. Termijnen, betalen in 4 en vervaldata per maand.
 
 ## Description (≤4000)
 
@@ -46,6 +46,11 @@ Vul vóór je koopt de prijs in. CashFollow laat zien hoe de betalingen van elke
 - 'Opnieuw' voegt dezelfde aankoop toe met de datum van vandaag
 - Abonnementen en huur: één keer invullen, herhaalt elke maand
 
+■ Uitgaven voegen zichzelf toe
+- Betaal met Apple Pay en de uitgave wordt automatisch toegevoegd: met elke kaart in Wallet, welke bank of welk land ook
+- Stuurt je bank een sms over een aankoop, dan worden bedrag, winkel en kaart gelezen; één automatisering voor al je banken
+- Eén keer ingesteld met de Opdrachten-app van de iPhone; je betalingen en berichten verlaten je telefoon niet
+
 ■ Je geldstroom
 - Betalingen per maand, per kaart en per datum
 - Voeg je salaris toe en zie wat je elke maand overhoudt
@@ -73,9 +78,6 @@ Privacy: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Labels: geef aankopen labels zoals ‘Texel’ en zie op één scherm wat een reis, een bruiloft of een verbouwing in totaal heeft gekost.
-- Inloggen met Apple: maak je account aan met één tik, zonder e-mailbevestiging.
-- De eerste 3 maanden van Cashflow zijn gratis: zie je betaalplan voor de komende drie maanden zonder Premium.
-- Betaal je met betalen in 4? Voeg het toe bij het instellen en alle vier de betaaldata komen in je plan.
-- Voeg je eerste kaart toe en zie meteen wanneer de aankoop van vandaag wordt afgeschreven, met een herinnering voor de afsluitdatum.
-- Nieuw Premium-scherm: duidelijkere abonnementen en prijzen; bij de gratis proefperiode staat op welke dag de betaling begint.
+- Apple Pay-uitgaven: betaal met Apple Pay en de uitgave wordt automatisch toegevoegd. Met elke kaart in Wallet, bij elke bank en in elk land; één keer ingesteld met de Opdrachten-app.
+- Bank-sms'jes werken nu in elk land: bedrag, winkel en kaart worden uit de aankoop-sms gelezen; codes en afschriftberichten worden niet toegevoegd.
+- Bij de eerste aankoop wordt één keer gevraagd welke kaart het is; daarna gaan aankopen vanzelf naar de juiste kaart.

@@ -4,7 +4,7 @@ import FoundationModels
 #endif
 
 // Banka mesajını telefondaki model de okur (Apple Intelligence, FoundationModels; iOS 26 ve sonrası, destekleyen
-// iPhone'larda ve açıksa). Model mesajın harcama bildirimi olup olmadığını, işyerini ve tutarı söyler; kurallar
+// iPhone'larda ve açıksa; her ülkenin bankası, her dil). Model mesajın harcama bildirimi olup olmadığını, işyerini ve tutarı söyler; kurallar
 // (eposta.js) sayıları ayrıca okur ve ikisi karşılaştırılır (eposta.js sms): uyuşmazsa harcama eklenmez, onaya düşer.
 // Mesaj telefondan çıkmaz, maliyeti yoktur. Model yoksa, kapalıysa, dili desteklemiyorsa ya da 10 saniyede yanıt
 // vermezse nil döner: yalnızca kurallar çalışır.
@@ -66,7 +66,7 @@ enum MesajZekasi {
 
     // "-zeka-dene": modelin örnek banka mesajlarını nasıl okuduğu Documents/zeka-deneme.txt dosyasına yazılır (CI: ios.yml,
     // bilgi için; simülatör Mac'in modelini kullanır). Sonuç sınanmaz: model sürümden sürüme değişir, CI'da olmayabilir.
-    // Mesajlar bankaların yazış biçimine benzetilmiş örneklerdir.
+    // Mesajlar bankaların yazış biçimine benzetilmiş örneklerdir (Türkçe, İngilizce, Almanca, Fransızca).
     static func denemeIfRequested() {
         guard CommandLine.arguments.contains("-zeka-dene") else { return }
         let ornekler = [
@@ -78,6 +78,10 @@ enum MesajZekasi {
             "1234 ile biten kartinizin 10.11.2026 tarihli ekstresi kesilmistir. Donem borcu 12.345,67 TL, son odeme tarihi 20.11.2026.",
             "Kredi kartiniza 5.000,00 TL odeme yapilmistir.",
             "Hesabiniza 15.11.2026 tarihinde AHMET YILMAZ tarafindan 2.500,00 TL havale gelmistir.",
+            "Chase: You made a $45.00 transaction with STARBUCKS on your card ending in 1234.",
+            "Your verification code is 482910. Do not share it with anyone.",
+            "Kartenzahlung über 25,90 EUR bei REWE mit Ihrer Karte endend auf 9876.",
+            "Achat de 1 250,00 € chez CARREFOUR avec votre carte ****5678.",
         ]
         let dosya = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("zeka-deneme.txt")
         try? FileManager.default.removeItem(at: dosya)
@@ -97,10 +101,12 @@ enum MesajZekasi {
         }
     }
 
+    // Mesajlar her ülkeden ve dilden gelebilir (otomasyonun sözcüğü hesabın para birimi: TL, $, €…). Yönerge İngilizce:
+    // model her dilde okur, yönergenin dili mesajınkiyle aynı olmak zorunda değildir.
     private static let yonerge = """
-    Türkiye'deki bankaların gönderdiği SMS mesajlarını okuyorsun. Mesajın, kartla yapılmış ve tamamlanmış bir harcamanın \
-    bildirimi olup olmadığını söyle. Öyleyse işyerinin adını ve harcamanın tutarını mesajda yazdığı gibi çıkar. Mesajda \
-    yazmayan bir şeyi yazma.
+    You read SMS text messages sent by banks and card issuers in any country and any language. Say whether the message \
+    reports a completed purchase made with a card (including Apple Pay or Google Pay). If it does, extract the merchant \
+    name and the purchase amount exactly as they are written in the message. Never write anything that is not in the message.
     """
 }
 
@@ -108,11 +114,11 @@ enum MesajZekasi {
 @available(iOS 26.0, *)
 @Generable
 struct BankaMesajiOkuma {
-    @Guide(description: "Mesaj kartla yapılmış, tamamlanmış bir harcamayı bildiriyorsa true. Şifre ya da doğrulama kodu, ekstre, borç, karta ödeme, iade, havale ya da kampanya mesajıysa false.")
+    @Guide(description: "true if the message reports a completed card purchase. false for a one-time password or verification code, a declined transaction, a statement, a balance or amount due, a payment to the card, a refund, a transfer or deposit, or an advertisement.")
     var harcama: Bool
-    @Guide(description: "Harcamanın yapıldığı işyerinin adı, mesajda yazdığı gibi. Yoksa boş.")
+    @Guide(description: "The merchant where the purchase was made, as written in the message. Empty if there is none.")
     var isyeri: String
-    @Guide(description: "Harcamanın tutarı, mesajda yazdığı gibi (örnek: 1.250,00). Yoksa boş.")
+    @Guide(description: "The purchase amount as written in the message, without the currency (examples: 1.250,00 or 45.00). Empty if there is none.")
     var tutar: String
 }
 #endif

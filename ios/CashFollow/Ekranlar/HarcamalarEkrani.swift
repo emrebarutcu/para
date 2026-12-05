@@ -5,6 +5,7 @@ import SwiftUI
 // (HarcamaFiltresi).
 struct HarcamalarEkrani: View {
     @AppStorage("ipucu.ekstre.gizli") private var ekstreIpucuGizli = false
+    @AppStorage(Otomatik.gizliAnahtar) private var otomatikGizli = false
     @EnvironmentObject private var model: Model
     @State private var search = ""
     @State private var kisi = ""                 // "" hepsi, yoksa kişinin kimliği
@@ -35,7 +36,13 @@ struct HarcamalarEkrani: View {
                     }
                 }
                 if search.isEmpty, !model.epostalar.isEmpty { EpostaKarti() }
-                if search.isEmpty, !ekstreIpucuGizli { EkstreIpucu(gizle: { withAnimation { ekstreIpucuGizli = true } }) }
+                // Yeni kurulumda önce kendiliğinden ekleme (Apple Pay, SMS) tanıtılır; ekstre ipucu ondan sonra
+                if search.isEmpty, model.epostalar.isEmpty, !otomatikGizli, Otomatik.teklif {
+                    OtomatikTeklifi(gizle: {
+                        Analitik.olay("auto_add_tip_dismissed")
+                        withAnimation { otomatikGizli = true }
+                    })
+                } else if search.isEmpty, !ekstreIpucuGizli { EkstreIpucu(gizle: { withAnimation { ekstreIpucuGizli = true } }) }
                 if search.isEmpty {
                     Secici(secim: $gorunum, ogeler: [("liste", L("Liste")), ("kategori", L("Kategoriler")), ("etiket", L("Etiketler"))])
                 }
@@ -148,8 +155,10 @@ struct HarcamalarEkrani: View {
 
 // Banka e-postalarından kendiliğinden eklenemeyenler (kart tanımlı değil, tutar okunamadı…; web'deki inboxPanel):
 // Ekle formu doldurur, Göster e-postanın metnini açar, Yok say işlendi yapar. Kartı bilinmeyen harcamada "•••• 1234 hangi
-// kartın?" sorulur (seçilen karta son 4 hane yazılır, bu hanedeki bekleyenler kendiliğinden eklenir). Gmail yönlendirme
-// onayı ve bankanın adres doğrulaması harcama değildir: Onayla bağlantıyı açar, Gmail'in onay kodu kopyalanabilir.
+// kartın?" sorulur (seçilen karta son 4 hane yazılır, bu hanedeki bekleyenler kendiliğinden eklenir). Apple Pay
+// işleminde Cüzdan'daki kartın adı sorulur ("“Bonus” hangi kartın?", nakit de seçilebilir): cevap telefonda saklanır,
+// bu karttan sonrakiler kendiliğinden eklenir (Cuzdan.swift). Gmail yönlendirme onayı ve bankanın adres doğrulaması
+// harcama değildir: Onayla bağlantıyı açar, Gmail'in onay kodu kopyalanabilir.
 struct EpostaKarti: View {
     @EnvironmentObject private var model: Model
     @State private var acik: Int?
@@ -196,14 +205,29 @@ struct EpostaKarti: View {
     }
 
     @ViewBuilder private func harcama(_ e: Eposta) -> some View {
-        Text(e.parsed.merchant ?? e.subject ?? (e.source == "sms" ? L("Banka mesajı") : L("Banka e-postası")))
+        Text(e.parsed.merchant ?? e.subject ?? Self.kaynakAdi(e))
             .font(.body.weight(.semibold)).foregroundStyle(Tema.metin).lineLimit(2)
         let bilgi = [tutar(e.parsed), e.parsed.date.map { Bicim.day($0) }, (e.parsed.installments ?? 1) > 1 ? L("{0} taksit", e.parsed.installments ?? 1) : nil]
             .compactMap { $0 }
         if !bilgi.isEmpty { Text(bilgi.joined(separator: " · ")).font(.footnote).monospacedDigit().foregroundStyle(Tema.metin2) }
         // Okunan ama kartı bulunamayan harcama (tools.js emailItem): kart sorulur
         let sor = (e.needsReview?.hasPrefix("No card with last4") == true || e.needsReview == "Card could not be read") && !kartlar.isEmpty
-        if sor {
+        let cuzdan = e.needsReview == "Wallet card not matched"
+        if cuzdan {
+            // Apple Pay: Cüzdan'daki kart hangi CashFollow kartı ya da nakit (banka kartı); bir kez sorulur
+            Text(e.walletCard.map { L("Apple Pay · “{0}” hangi kartın?", $0) } ?? L("Hangi kartla?"))
+                .font(.footnote.weight(.semibold)).foregroundStyle(Tema.metin).padding(.top, 2)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(kartlar) { k in
+                        Button(k.last4.map { "\(k.name) · \($0)" } ?? k.name) { cuzdanKarta(e, k.id) }
+                            .buttonStyle(.bordered).font(.subheadline)
+                    }
+                    Button(L("Nakit / banka kartı")) { cuzdanKarta(e, "nakit") }
+                        .buttonStyle(.bordered).font(.subheadline)
+                }
+            }
+        } else if sor {
             Text(e.parsed.cardLast4.map { L("•••• {0} hangi kartın?", $0) } ?? L("Hangi kartla?"))
                 .font(.footnote.weight(.semibold)).foregroundStyle(Tema.metin).padding(.top, 2)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -219,7 +243,7 @@ struct EpostaKarti: View {
         }
         if let s = e.sender { Text(s).font(.caption).foregroundStyle(Tema.metin3).lineLimit(1) }
         HStack(spacing: 16) {
-            Button(L("Ekle")) { taslak = e }.fontWeight(sor ? .regular : .semibold)
+            Button(L("Ekle")) { taslak = e }.fontWeight(sor || cuzdan ? .regular : .semibold)
             Button(acik == e.id ? L("Gizle") : L("Göster")) { withAnimation { acik = acik == e.id ? nil : e.id } }
             Button(L("Yok say")) { Task { await model.epostaBitti(e.emailId) } }
             Spacer()
@@ -274,6 +298,28 @@ struct EpostaKarti: View {
         }
     }
 
+    // Apple Pay: seçilen kart (ya da "nakit") Cüzdan'daki bu karta eşlenir; bu karttan bekleyenler eklenir
+    private func cuzdanKarta(_ e: Eposta, _ kart: String) {
+        Task {
+            do {
+                try await model.cuzdanKarta(e, kart: kart)
+                hata = nil
+                Analitik.olay("wallet_card_assigned", ["cash": kart == "nakit"])
+            } catch {
+                hata = error.localizedDescription
+            }
+        }
+    }
+
+    // Satırın kaynağı (işyeri okunamadıysa başlık)
+    static func kaynakAdi(_ e: Eposta) -> String {
+        switch e.source {
+        case "sms": return L("Banka mesajı")
+        case "wallet": return "Apple Pay"
+        default: return L("Banka e-postası")
+        }
+    }
+
     private func tutar(_ o: Eposta.Okunan) -> String? {
         guard let t = o.amount else { return nil }
         return o.currency == nil || o.currency == Bicim.home ? Bicim.tl(t) : "\(t.formatted(.number.locale(Bicim.locale))) \(o.currency ?? "")"
@@ -296,6 +342,8 @@ struct EpostaKarti: View {
         case "Not sure this is a purchase": return L("Harcama olduğundan emin olunamadı")
         case "Amount could not be confirmed": return L("Tutar doğrulanamadı")
         case "Looks like a purchase already added": return L("Bu harcama eklenmiş görünüyor")
+        // Apple Pay (tools.js walletItem)
+        case "Wallet card not matched": return L("Cüzdan'daki kart eşlenmedi")
         default: return r
         }
     }
@@ -543,7 +591,7 @@ struct HarcamaFormu: View {
     @State private var oneriler: [Isyeri] = []   // adın altındaki işyeri önerileri
     @State private var sablonlar: [Motor.Sablon] = []   // ülkenin hazır giderleri (Hollanda: huur, zorgverzekering…; para.js presets)
     @State private var sablon: Motor.Sablon?            // seçilen hazır gider: nakit, tekrarıyla (10 kez, 3 ayda bir…)
-    @State private var kaynak = "manual"         // ölçüm: manual | suggestion | repeat | email
+    @State private var kaynak = "manual"         // ölçüm: manual | suggestion | repeat | email | sms | wallet | preset
     @FocusState private var tutarOdak: Bool
 
     private let taksitler = [1, 2, 3, 6, 9, 12]
@@ -955,7 +1003,7 @@ struct HarcamaFormu: View {
             if cards.contains(where: { $0.id == sonKart }) || sonKart == "nakit" { card = sonKart }
             else if let first = cards.first { card = first.id }
             if !saglayicilar.contains(where: { $0.id == saglayici }) { saglayici = saglayicilar.first?.id ?? "other" }
-            if let e = eposta { doldur(e); kaynak = e.source == "sms" ? "sms" : "email" }
+            if let e = eposta { doldur(e); kaynak = e.source.flatMap { ["sms", "wallet"].contains($0) ? $0 : nil } ?? "email" }
             else if let y = yine { doldur(yine: y) }
             else if let m = isyeri { uygula(m); tutarOdak = true }
             else if let o = ornek { amount = o.tutar; desc = o.ad; count = o.taksit }
@@ -986,6 +1034,8 @@ struct HarcamaFormu: View {
         if let d = o.date.flatMap(Bicim.date) { date = d }
         if let c = cards.first(where: { o.cardLast4 != nil && $0.last4 == o.cardLast4 }) ?? cards.first(where: { $0.name == e.matchedCard }) {
             card = c.id
+        } else if e.cash == true {
+            card = "nakit"   // Apple Pay: banka kartı nakit olarak eşlenmiş
         }
         if amount.isEmpty { tutarOdak = true }
     }

@@ -7,7 +7,8 @@ import UIKit
 // banka e-postalarıyla aynı yoldan işlenir (Model.checkInbox): okunan ve kartı bulunan harcama eklenir, emin olunamayan
 // Harcamalar'da onaya düşer. Şifre, ekstre gibi harcama olmayan mesajlar hiçbir yere yazılmaz. Kuyruk yalnızca bu
 // telefonda durur (mesajlar.json), sunucuya gitmez; hesap gerekmez. Satırların kimliği eksidir: sunucudaki
-// e-postalarınkiyle karışmaz. Yalnızca Türkiye'deki hesaplarda (banka e-postaları gibi: Model.bankEmailsAllowed).
+// e-postalarınkiyle karışmaz. Her ülkede: kurallar ve model mesajı hesabın para birimiyle okur (banka e-postaları
+// yalnızca Türkiye'de). Apple Pay işlemleri (Cuzdan.swift) de aynı kuyruğa girer: source "wallet", metin yerine alanlar.
 enum Mesajlar {
     // Telefondaki modelin okuduğu (eposta.js sms → hint): harcama mı, işyeri ve tutar mesajda yazdığı gibi
     struct Ipucu: Codable, Equatable {
@@ -16,12 +17,24 @@ enum Mesajlar {
         let amount: String?
     }
 
+    // Apple Pay işlemi (Kısayollar'ın Cüzdan otomasyonu; tools.js walletItem): tutar Cüzdan'ın yazdığı gibi ("₺450,00"),
+    // kart: kartın Cüzdan'daki adı, cardId: kullanıcının bu ada eşlediği kart (kuyruk işlenirken eklenir: birlestir),
+    // date: telefonun günü
+    struct Islem: Codable, Equatable {
+        let amount: String
+        let merchant: String?
+        let card: String?
+        var cardId: String?
+        let date: String
+    }
+
     struct Satir: Codable {
         let id: Int
         let body: String
         let received_at: String
         let source: String
         var hint: Ipucu?
+        var wallet: Islem?
     }
 
     // Eylemin sonucu (Kısayollar'a metin olarak döner; Ayarlar → Banka mesajları'nda son mesajın durumu)
@@ -30,7 +43,6 @@ enum Mesajlar {
         case bekliyor           // Harcamalar'da onay bekliyor
         case sirada             // sıraya alındı (uygulama açılınca ya da eşitlenince işlenir)
         case atlandi            // harcama mesajı değil (şifre, ekstre…) ya da aynı mesaj ikinci kez
-        case kapali             // bu hesapta kullanılamıyor (Türkiye dışı)
 
         var kod: String {
             switch self {
@@ -38,7 +50,6 @@ enum Mesajlar {
             case .bekliyor: return "pending"
             case .sirada: return "queued"
             case .atlandi: return "skipped"
-            case .kapali: return "off"
             }
         }
         var metin: String {
@@ -47,7 +58,6 @@ enum Mesajlar {
             case .bekliyor: return L("Onay bekliyor: Harcamalar'a bak")
             case .sirada: return L("Sıraya alındı")
             case .atlandi: return L("Harcama mesajı değil")
-            case .kapali: return L("Banka mesajları bu hesapta kullanılamıyor")
             }
         }
     }
@@ -66,18 +76,23 @@ enum Mesajlar {
     }
 
     @discardableResult
-    static func ekle(_ metin: String, ipucu: Ipucu?) -> Int {
+    static func ekle(_ metin: String, ipucu: Ipucu? = nil, islem: Islem? = nil) -> Int {
         var s = hepsi()
         let id = min(-Int(Date().timeIntervalSince1970 * 1000), (s.map(\.id).min() ?? 0) - 1)
-        s.append(Satir(id: id, body: metin, received_at: ISO8601DateFormatter().string(from: Date()), source: "sms", hint: ipucu))
+        s.append(Satir(id: id, body: metin, received_at: ISO8601DateFormatter().string(from: Date()),
+                       source: islem == nil ? "sms" : "wallet", hint: ipucu, wallet: islem))
         yaz(Array(s.suffix(100)))
         return id
     }
 
-    // Örnek veri (Ornek.swift "-mesaj"): kuyruk bu mesajlarla değiştirilir; boşsa temizlenir
-    static func ornek(_ metinler: [String]) {
+    // Örnek veri (Ornek.swift "-mesaj"): kuyruk bu mesajlar ve Apple Pay işlemleriyle değiştirilir; boşsa temizlenir
+    static func ornek(_ metinler: [String], islemler: [Islem] = []) {
         let simdi = ISO8601DateFormatter().string(from: Date())
-        yaz(metinler.enumerated().map { Satir(id: -($0.offset + 1), body: $0.element, received_at: simdi, source: "sms", hint: nil) })
+        let sms = metinler.enumerated().map { Satir(id: -($0.offset + 1), body: $0.element, received_at: simdi, source: "sms", hint: nil) }
+        let cuzdan = islemler.enumerated().map {
+            Satir(id: -(metinler.count + $0.offset + 1), body: Cuzdan.metin($0.element), received_at: simdi, source: "wallet", hint: nil, wallet: $0.element)
+        }
+        yaz(sms + cuzdan)
     }
 
     static func sil(_ ids: [Int]) {
@@ -86,8 +101,16 @@ enum Mesajlar {
     }
 
     // Sunucudan gelen e-postaların (JSON dizi) sonuna telefondaki mesajlar eklenir (kopru.js setInbox'a verilen liste)
+    // Apple Pay satırlarına kartın güncel eşlemesi yazılır (Cuzdan.eslesme): kullanıcı bir kez cevaplayınca aynı karttan
+    // bekleyenler de eklenir.
     static func birlestir(_ sunucu: String) -> String {
-        let yerel = hepsi()
+        let yerel = hepsi().map { satir -> Satir in
+            guard var w = satir.wallet else { return satir }
+            var guncel = satir
+            w.cardId = Cuzdan.eslesme(w.card)
+            guncel.wallet = w
+            return guncel
+        }
         guard !yerel.isEmpty, let data = try? JSONEncoder().encode(yerel),
               let ek = try? JSONSerialization.jsonObject(with: data) as? [Any] else { return sunucu }
         let bas = (try? JSONSerialization.jsonObject(with: Data(sunucu.utf8)) as? [Any]) ?? []
@@ -130,8 +153,11 @@ enum Mesajlar {
             model = Model.etkin
         }
         guard let model else {
+            // Şifre mesajı diske de yazılmaz (kabaca; asıl eleme işlenirken: eposta.js smsKind)
             let kucuk = metin.lowercased(with: Locale(identifier: "tr_TR"))
-            if kucuk.contains("şifre") || kucuk.contains("sifre") || kucuk.contains("kodu") { return kaydet(.atlandi) }
+            let sifre = ["şifre", "sifre", "kodu", "otp", "passcode", "verification code", "security code", "code de", "código", "codice",
+                         "bestätigungscode", "認証", "인증"]
+            if sifre.contains(where: kucuk.contains) { return kaydet(.atlandi) }
             ekle(metin, ipucu: nil)
             return kaydet(.sirada)
         }
