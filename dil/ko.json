@@ -1700,5 +1700,7 @@
  "Sonra kurarım": "나중에 설정할게요",
  "Apple Pay ile öde,|kendiliğinden eklensin": "Apple Pay로 결제하면|자동으로 기록",
  "Kahve": "커피",
- "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "\"지출 추가\"라고만 말하려면: 단축어 앱에서 새 단축어를 만들고 CashFollow의 \"지출 추가\" 동작을 추가한 뒤 단축어 이름을 \"지출 추가\"로 정하세요."
+ "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "\"지출 추가\"라고만 말하려면: 단축어 앱에서 새 단축어를 만들고 CashFollow의 \"지출 추가\" 동작을 추가한 뒤 단축어 이름을 \"지출 추가\"로 정하세요.",
+ "\"Harcama ekle\" kısayolunu ekle": "\"지출 추가\" 단축어 추가",
+ "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "단축어를 한 번 추가하면 앱 이름 없이 \"Siri야, 지출 추가\"라고만 말하면 됩니다."
 }

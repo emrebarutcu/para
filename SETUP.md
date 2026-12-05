@@ -1213,6 +1213,20 @@ model gerekmez. Her ülkede; hesap gerekmez, işlem telefondan çıkmaz.
   tutarın metin olarak nasıl geldiği, kartın adı) gerçek telefonda denenir. Köprü testi: `ios/test/kopru.test.mjs`
   ("Apple Pay: …").
 
+### Siri — iPhone
+
+- **Sınır:** iOS bir uygulamanın kısayolunu (App Shortcuts, `Uygulama/Kisayollar.swift`) yalnızca cümlede uygulamanın
+  adı geçerse çalıştırır; "Hey Siri, harcama ekle" CashFollow'a gitmez. Cümleler: "CashFollow ile / CashFollow'a /
+  CashFollow'da harcama ekle" (diller: `<dil>.lproj/AppShortcuts.strings`). Türkçe konuşan için ad zor: Info.plist'te
+  `INAlternativeAppNames` (`ios/CashFollow-Info.plist`: "Cash Follow" — söyleniş "keş folov", "Keş Folov", "Keş Follow").
+- **Adsız:** kişisel kısayol adıyla çalışır. Hazır kısayol: iPhone'da Kısayollar → yeni kısayol → eylem: CashFollow
+  **Harcama ekle** (alanlar boş) → adı **Harcama ekle** → Paylaş → iCloud bağlantısını kopyala → `app_config`'e
+  `siri_shortcut_url_tr` (her dil için kendi adıyla: `siri_shortcut_url_en` "Add purchase", `_de` "Ausgabe hinzufügen"…;
+  dile özel yoksa `siri_shortcut_url`). Ayarlar → Siri'de "Kısayolu ekle" düğmesi çıkar; ekleyen "Hey Siri, harcama
+  ekle" der. Bağlantı yokken Ayarlar kurulumu anlatır. Analitik: `siri_shortcut_add_tapped`.
+- **Eylem metinleri:** başlık, açıklama ve parametre adlarında (her dilde) "Apple" / "Siri" geçemez (ITMS-90626).
+- **Sınanmayanlar:** Siri simülatörde denenmez; ek adların ve "CashFollow'a" biçimlerinin tanınması gerçek telefonda.
+
 ## 7. Yapay zekâ asistanları (MCP)
 
 CashFollow, `https://cashfollow.app/mcp` adresinde bir [MCP](https://modelcontextprotocol.io) sunucusu sunar.

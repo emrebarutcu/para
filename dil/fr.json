@@ -1700,5 +1700,7 @@
  "Sonra kurarım": "Je le ferai plus tard",
  "Apple Pay ile öde,|kendiliğinden eklensin": "Payez avec Apple Pay,|tout s'ajoute seul",
  "Kahve": "Café",
- "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "Pour dire seulement « Ajouter une dépense » : dans Raccourcis, crée un nouveau raccourci, ajoute l'action « Ajouter une dépense » de CashFollow et nomme le raccourci « Ajouter une dépense »."
+ "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "Pour dire seulement « Ajouter une dépense » : dans Raccourcis, crée un nouveau raccourci, ajoute l'action « Ajouter une dépense » de CashFollow et nomme le raccourci « Ajouter une dépense ».",
+ "\"Harcama ekle\" kısayolunu ekle": "Ajouter le raccourci « Ajouter une dépense »",
+ "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Ajoute le raccourci une fois ; ensuite, dis simplement « Dis Siri, ajouter une dépense » sans le nom de l'app."
 }

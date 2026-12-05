@@ -5,6 +5,7 @@ import Foundation
 // Her açılışta okunur (Model.refresh) ve bu telefonda saklanır: çevrimdışıyken son okunan kullanılır.
 //   sms_shortcut_url   Ayarlar → Banka mesajları → "Kısayolu ekle"nin açtığı hazır kısayol (Yapilandirma.mesajKisayolu)
 //   wallet_shortcut_url  Ayarlar → Apple Pay harcamaları → "Kısayolu ekle"nin açtığı hazır kısayol (Yapilandirma.cuzdanKisayolu)
+//   siri_shortcut_url[_<dil>]  Ayarlar → Siri → "Kısayolu ekle"nin açtığı hazır "Harcama ekle" kısayolu (Yapilandirma.siriKisayolu)
 enum UzakAyar {
     private static let anahtar = "uzak.ayarlar"
 

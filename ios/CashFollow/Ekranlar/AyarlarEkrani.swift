@@ -7,6 +7,8 @@ struct AyarlarEkrani: View {
     @EnvironmentObject private var model: Model
     @EnvironmentObject private var abonelik: Abonelik
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @State private var siriKisayolu = Yapilandirma.siriKisayolu   // app_config'ten (UzakAyar)
     // Ayarlar'dan açılan pencereler tek .sheet'ten: listedeki bir bölüme bağlanan pencere o bölümün her satırına ayrı
     // bağlanır, açılır açılmaz kapanır
     enum Sayfa: String, Identifiable {
@@ -127,14 +129,25 @@ struct AyarlarEkrani: View {
                     Text(L("Bankanın harcama bildirimleri kendiliğinden harcama olarak eklenir."))
                 }
 
-                // Siri: iOS kısayolu yalnızca cümlede uygulamanın adı geçerse çalıştırır (Kisayollar.swift); Apple'ın ipucu
-                // doğru cümleyi gösterir, kısayolu ada gerek kalmadan söylemek isteyen Kısayollar'da kendisi kurar
+                // Siri: iOS kısayolu yalnızca cümlede uygulamanın adı geçerse çalıştırır (Kisayollar.swift); Türkçede "CashFollow"
+                // demek zor. Kişisel kısayol adıyla çalışır: hazır "Harcama ekle" kısayolu (Yapilandirma.siriKisayolu) eklenince
+                // "Hey Siri, harcama ekle" yeter. Paylaşılmamışsa kurulum anlatılır. Apple'ın ipucu adlı cümleyi gösterir.
                 Section {
+                    if let siriKisayolu {
+                        Button {
+                            Analitik.olay("siri_shortcut_add_tapped")
+                            openURL(siriKisayolu)
+                        } label: { Label(L("\"Harcama ekle\" kısayolunu ekle"), systemImage: "mic.fill") }
+                    }
                     SiriTipView(intent: HarcamaEkleKisayolu())
                     SiriTipView(intent: BuAyKisayolu())
                     ShortcutsLink()
                 } header: { Text(verbatim: "Siri") } footer: {
-                    Text(L("Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver."))
+                    if siriKisayolu != nil {
+                        Text(L("Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter."))
+                    } else {
+                        Text(L("Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver."))
+                    }
                 }
 
                 Section {

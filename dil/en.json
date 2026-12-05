@@ -1700,5 +1700,7 @@
  "Sonra kurarım": "I'll set it up later",
  "Apple Pay ile öde,|kendiliğinden eklensin": "Pay with Apple Pay,|it adds itself",
  "Kahve": "Coffee",
- "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "To say just \"Add purchase\": in Shortcuts, make a new shortcut, add CashFollow's \"Add purchase\" action and name the shortcut \"Add purchase\"."
+ "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "To say just \"Add purchase\": in Shortcuts, make a new shortcut, add CashFollow's \"Add purchase\" action and name the shortcut \"Add purchase\".",
+ "\"Harcama ekle\" kısayolunu ekle": "Add the \"Add purchase\" shortcut",
+ "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Add the shortcut once; then just say \"Hey Siri, add purchase\" without the app name."
 }

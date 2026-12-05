@@ -1700,5 +1700,7 @@
  "Sonra kurarım": "Later instellen",
  "Apple Pay ile öde,|kendiliğinden eklensin": "Betaal met Apple Pay,|het staat er vanzelf",
  "Kahve": "Koffie",
- "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "Wil je alleen „Aankoop toevoegen” zeggen: maak in Opdrachten een nieuwe opdracht, voeg de CashFollow-actie „Aankoop toevoegen” toe en noem de opdracht „Aankoop toevoegen”."
+ "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "Wil je alleen „Aankoop toevoegen” zeggen: maak in Opdrachten een nieuwe opdracht, voeg de CashFollow-actie „Aankoop toevoegen” toe en noem de opdracht „Aankoop toevoegen”.",
+ "\"Harcama ekle\" kısayolunu ekle": "Opdracht „Aankoop toevoegen” toevoegen",
+ "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Voeg de opdracht één keer toe; daarna zeg je gewoon „Hé Siri, aankoop toevoegen” zonder de appnaam."
 }
