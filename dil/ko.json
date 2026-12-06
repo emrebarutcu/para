@@ -1702,5 +1702,8 @@
  "Kahve": "커피",
  "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "\"지출 추가\"라고만 말하려면: 단축어 앱에서 새 단축어를 만들고 CashFollow의 \"지출 추가\" 동작을 추가한 뒤 단축어 이름을 \"지출 추가\"로 정하세요.",
  "\"Harcama ekle\" kısayolunu ekle": "\"지출 추가\" 단축어 추가",
- "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "단축어를 한 번 추가하면 앱 이름 없이 \"Siri야, 지출 추가\"라고만 말하면 됩니다."
+ "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "단축어를 한 번 추가하면 앱 이름 없이 \"Siri야, 지출 추가\"라고만 말하면 됩니다.",
+ "Ne kadar?": "얼마예요?",
+ "Eklendi: {0}, {1} ({2}).": "추가됨: {0}, {1} ({2}).",
+ "Eklendi: {0}, {1}, {2} taksit ({3}).": "추가됨: {0}, {1}, {2}개월 할부 ({3})."
 }
