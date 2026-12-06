@@ -1754,7 +1754,6 @@
  "Deutschlandticket": "Deutschlandticket",
  "Aylık abonelik, ayın başında": "月額定期、月初に",
  "Telefon ve internet": "携帯とインターネット",
- "Sözleşmeli hat ve ev interneti, her ay": "携帯の契約と自宅のインターネット、毎月",
  "Araç sigortası (Kfz-Versicherung)": "自動車保険（Kfz-Versicherung）",
  "Çoğu sigortada yılda bir, 1 Ocak'ta": "多くの保険で年1回、1月1日",
  "Taşıt vergisi (Kfz-Steuer)": "自動車税（Kfz-Steuer）",
@@ -1763,5 +1762,8 @@
  "Toplu taşıma ya da yakıt": "公共交通機関または燃料",
  "Abonelikler": "サブスク",
  "Dizi, müzik, spor salonu": "動画・音楽・ジム",
- "Sigorta": "保険"
+ "Sigorta": "保険",
+ "Eline geçen net tutar": "手取り額",
+ "Hat ve ev interneti": "携帯の契約と自宅のインターネット",
+ "Sağlık, konut, araç": "医療・住まい・車"
 }

@@ -289,7 +289,7 @@ struct KarsilamaEkrani: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(blok.kalem.desc).font(.body.weight(.semibold)).foregroundStyle(Tema.metin)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                Text(blok.kalem.hint.isEmpty ? blok.kalem.tekrar : "\(blok.kalem.tekrar) · \(blok.kalem.hint)")
+                Text(blok.kalem.hint.isEmpty || blok.kalem.hint == blok.kalem.tekrar ? blok.kalem.tekrar : "\(blok.kalem.tekrar) · \(blok.kalem.hint)")
                     .font(.caption).foregroundStyle(Tema.metin3).lineLimit(2)
             }
             Spacer(minLength: 6)

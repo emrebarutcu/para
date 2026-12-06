@@ -102,7 +102,7 @@
     { id: "strom", side: "out", desc: "Elektrik (Strom)", hint: "Aylık avans (Abschlag); yıl sonu hesabı ayrıca gelir", day: 1, category: "fatura" },
     { id: "rundfunkbeitrag", side: "out", desc: "Yayın katkı payı (Rundfunkbeitrag)", hint: "Hane başına, üç ayda bir: Şubat, Mayıs, Ağustos ve Kasım ortası", every: 3, month: 2, day: 15, category: "fatura" },
     { id: "deutschlandticket", side: "out", desc: "Deutschlandticket", hint: "Aylık abonelik, ayın başında", day: 1, category: "ulasim" },
-    { id: "handy", side: "out", desc: "Telefon ve internet", hint: "Sözleşmeli hat ve ev interneti, her ay", category: "fatura" },
+    { id: "handy", side: "out", desc: "Telefon ve internet", hint: "Hat ve ev interneti", category: "fatura" },
     { id: "kfz_versicherung", side: "out", desc: "Araç sigortası (Kfz-Versicherung)", hint: "Çoğu sigortada yılda bir, 1 Ocak'ta", every: 12, month: 1, day: 1, category: "ulasim" },
     { id: "kfz_steuer", side: "out", desc: "Taşıt vergisi (Kfz-Steuer)", hint: "Yılda bir, otomatik ödeme talimatıyla", every: 12, category: "ulasim" },
   ];
@@ -164,14 +164,14 @@
   // ── Ayın planı (ilk açılışta "Ayını kur"; iPhone KarsilamaEkrani) ──
   // Kullanıcının parça parça kurduğu ay: önce maaş, sonra ülkenin hazır giderleri ve gelirleri; ülkenin hazır kalemi
   // yoksa her yerde geçen temel giderler. Kalemler presets biçimindedir (presetDate / presetRepeat ile kaydedilir).
-  const PLAN_SALARY = { id: "maas", side: "in", desc: "Maaş", hint: "Her ay" };
+  const PLAN_SALARY = { id: "maas", side: "in", desc: "Maaş", hint: "Eline geçen net tutar" };
   const PLAN_BASICS = [
-    { id: "kira", side: "out", desc: "Kira", hint: "Her ay", day: 1, category: "ev" },
+    { id: "kira", side: "out", desc: "Kira", hint: "Ayın başında", day: 1, category: "ev" },
     { id: "faturalar", side: "out", desc: "Faturalar", hint: "Elektrik, su, ısınma", category: "fatura" },
-    { id: "telefon", side: "out", desc: "Telefon ve internet", hint: "Her ay", category: "fatura" },
+    { id: "telefon", side: "out", desc: "Telefon ve internet", hint: "Hat ve ev interneti", category: "fatura" },
     { id: "ulasim", side: "out", desc: "Ulaşım", hint: "Toplu taşıma ya da yakıt", category: "ulasim" },
     { id: "abonelikler", side: "out", desc: "Abonelikler", hint: "Dizi, müzik, spor salonu", category: "eglence" },
-    { id: "sigorta", side: "out", desc: "Sigorta", hint: "Her ay", category: "diger" },
+    { id: "sigorta", side: "out", desc: "Sigorta", hint: "Sağlık, konut, araç", category: "diger" },
   ];
   function planItems(code) {
     const own = features(code).presets;

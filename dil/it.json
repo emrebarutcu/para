@@ -1754,7 +1754,6 @@
  "Deutschlandticket": "Deutschlandticket",
  "Aylık abonelik, ayın başında": "Abbonamento mensile, a inizio mese",
  "Telefon ve internet": "Telefono e internet",
- "Sözleşmeli hat ve ev interneti, her ay": "Abbonamento telefonico e internet di casa, ogni mese",
  "Araç sigortası (Kfz-Versicherung)": "Assicurazione auto (Kfz-Versicherung)",
  "Çoğu sigortada yılda bir, 1 Ocak'ta": "Annuale per la maggior parte delle compagnie, il 1° gennaio",
  "Taşıt vergisi (Kfz-Steuer)": "Bollo auto (Kfz-Steuer)",
@@ -1763,5 +1762,8 @@
  "Toplu taşıma ya da yakıt": "Mezzi pubblici o carburante",
  "Abonelikler": "Abbonamenti",
  "Dizi, müzik, spor salonu": "Serie, musica, palestra",
- "Sigorta": "Assicurazione"
+ "Sigorta": "Assicurazione",
+ "Eline geçen net tutar": "Netto, quello che ricevi",
+ "Hat ve ev interneti": "Piano telefonico e internet di casa",
+ "Sağlık, konut, araç": "Salute, casa, auto"
 }
