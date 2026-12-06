@@ -1234,8 +1234,10 @@ model gerekmez. Her ülkede; hesap gerekmez, işlem telefondan çıkmaz.
   dile özel yoksa `siri_shortcut_url`). Ayarlar → Siri'de "Kısayolu ekle" düğmesi çıkar; ekleyen "Hey Siri, harcama
   ekle" der. Bağlantı yokken Ayarlar kurulumu anlatır. Analitik: `siri_shortcut_add_tapped`.
 - **Konuşarak ekleme:** "Harcama ekle" uygulamayı açmaz; Siri eksikleri sorar (Ne kadar? → Ne aldın? → Hangi kartla?
-  — soru kartların adlarını da söyler; kart serbest söylenir, `KartSecenegi.bul` eşler: son 4 hane, ad, ekli ad
-  "bonusla", söylenişe yakın yazım "maksimum" → Maximum; bulunamazsa ya da birden çok uyarsa yeniden sorar), harcamayı ekler, hemen buluta yazar ve sonucu
+  — kart cümlede söylendiyse `KartSecenegi.bul` eşler: son 4 hane, ad, ekli ad "bonusla", söylenişe yakın yazım
+  "maksimum" → Maximum; söylenmediyse, bulunamadıysa ya da birden çok uyduysa Siri listeden seçtirir
+  (`requestDisambiguation`; serbest cevapla yeniden sormak döngüye giriyordu), seçilemezse form açılır. Analitik:
+  `siri_card_asked` (`reason`: none / no_match / many, `options`)), harcamayı ekler, hemen buluta yazar ve sonucu
   söyler. Taksit sorulmaz (peşin). Uygulama kilidi (Face ID) açıksa uygulama açılır, form verilenlerle dolu gelir.
   Analitik: `shortcut_run` (`intent`: add_purchase, `mode`: voice / form).
 - **Sesli soru:** Siri soruyu yalnızca yazıyorsa iPhone Ayarlar → Siri → Siri Yanıtları → "Sesli yanıtları tercih et".

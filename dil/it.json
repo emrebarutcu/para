@@ -1726,8 +1726,5 @@
  "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Aggiungi il comando una volta; poi basta dire «Ehi Siri, aggiungi acquisto» senza il nome dell'app.",
  "Ne kadar?": "Quanto?",
  "Eklendi: {0}, {1} ({2}).": "Aggiunto: {0}, {1} ({2}).",
- "Eklendi: {0}, {1}, {2} taksit ({3}).": "Aggiunto: {0}, {1}, {2} rate ({3}).",
- "Hangi kartla? {0}": "Con quale carta? {0}",
- "\"{0}\" adlı kart bulamadım.": "Non ho trovato nessuna carta chiamata «{0}».",
- "{0} ya da {1}": "{0} o {1}"
+ "Eklendi: {0}, {1}, {2} taksit ({3}).": "Aggiunto: {0}, {1}, {2} rate ({3})."
 }

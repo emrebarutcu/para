@@ -21,9 +21,8 @@ struct KisayolHarcamasi: Identifiable, Equatable {
 }
 
 // Siri'yle konuşarak: verilmeyen bilgi sorulur (needsValueError: Siri sorar, cevapla eylem yeniden çalışır). Kart
-// serbest söylenir ("Bonus", "bonusla", "nakit", son 4 hane) ve burada eşlenir (KartSecenegi.bul): Siri'nin varlık
-// listesi sesle söylenen adı seçmiyordu. Soru kartların adlarını da söyler; bulunamazsa ya da birden çok kart
-// uyarsa yeniden sorulur. Tek seçenek (yalnızca nakit) varsa sorulmaz. Taksit sorulmaz (peşin), Kısayollar'da elle
+// cümlede söylenebilir ("Bonus", "bonusla", "nakit", son 4 hane; KartSecenegi.bul eşler), söylenmediyse Siri listeden
+// seçtirir. Tek seçenek (yalnızca nakit) varsa sorulmaz. Taksit sorulmaz (peşin), Kısayollar'da elle
 // verilebilir. Soruların sabit hâli (requestValueDialog) Siri'nin her durumda sesli söylediği metindir.
 struct HarcamaEkleKisayolu: AppIntent, ForegroundContinuableIntent {
     static var title: LocalizedStringResource = "Harcama ekle"
@@ -54,16 +53,24 @@ struct HarcamaEkleKisayolu: AppIntent, ForegroundContinuableIntent {
         if secenekler.count == 1 {
             secilen = secenekler[0]
         } else {
-            let soru = { (adaylar: [KartSecenegi]) in L("Hangi kartla? {0}", KartSecenegi.liste(adaylar)) }
-            guard let kart = kart?.trimmingCharacters(in: .whitespacesAndNewlines), !kart.isEmpty else {
-                throw $kart.needsValueError(IntentDialog(stringLiteral: soru(secenekler)))
-            }
-            let bulunan = KartSecenegi.bul(kart, secenekler)
-            if bulunan.count == 1 { secilen = bulunan[0] }
-            else if bulunan.isEmpty {
-                throw $kart.needsValueError(IntentDialog(stringLiteral: L("\"{0}\" adlı kart bulamadım.", kart) + " " + soru(secenekler)))
+            // Kart cümlede söylendiyse ("… Yapı Kredi'yle") eşlenir. Söylenmediyse, bulunamadıysa ya da birden çok kart
+            // uyduysa Siri listeden seçtirir (requestDisambiguation: dokunarak ya da adını söyleyerek). Serbest cevapla
+            // yeniden sormak (needsValueError) Siri'de döngüye giriyordu; seçilemezse uygulama açılır, form dolu gelir.
+            let soylenen = kart?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let bulunan = soylenen.isEmpty ? [] : KartSecenegi.bul(soylenen, secenekler)
+            if bulunan.count == 1 {
+                secilen = bulunan[0]
             } else {
-                throw $kart.needsValueError(IntentDialog(stringLiteral: soru(bulunan)))
+                let adaylar = bulunan.isEmpty ? secenekler : bulunan
+                Analitik.olay("siri_card_asked", ["reason": soylenen.isEmpty ? "none" : bulunan.isEmpty ? "no_match" : "many",
+                                                  "options": adaylar.count])
+                let secim: String? = try await $kart.requestDisambiguation(among: adaylar.map(\.ad),
+                                                                          dialog: IntentDialog(stringLiteral: L("Hangi kartla?")))
+                guard let k = adaylar.first(where: { $0.ad == secim }) ?? secim.flatMap({ KartSecenegi.bul($0, adaylar).first }) else {
+                    let taslak = KisayolHarcamasi(tutar: tutar, ad: ad, taksit: taksit)
+                    throw needsToContinueInForegroundError { Yonlendirici.shared.harcama = taslak }
+                }
+                secilen = k
             }
         }
         let a: [String: Any] = ["description": ad, "amount": tutar, "card": secilen.id, "installments": max(taksit ?? 1, 1)]
@@ -93,13 +100,6 @@ struct KartSecenegi {
     static func hepsi(_ model: Model) -> [KartSecenegi] {
         let kartlar = (try? model.read("list_cards") as KartListesi)?.cards ?? []
         return kartlar.map { KartSecenegi(id: $0.id, ad: $0.name, son4: $0.last4) } + [KartSecenegi(id: "nakit", ad: L("Nakit"), son4: nil)]
-    }
-
-    // "Bonus, World ya da Nakit"
-    static func liste(_ k: [KartSecenegi]) -> String {
-        let adlar = k.map(\.ad)
-        guard adlar.count > 1 else { return adlar.first ?? "" }
-        return L("{0} ya da {1}", adlar.dropLast().joined(separator: ", "), adlar.last!)
     }
 
     // Küçük harf, aksansız; Türkçe ı → i, apostrof atılır ("Bonus'la" → "bonusla")
