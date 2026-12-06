@@ -81,3 +81,6 @@ Datenschutz: https://cashfollow.app/privacy
 - Apple Pay-Ausgaben: Zahl mit Apple Pay und die Ausgabe wird automatisch eingetragen. Mit jeder Karte in Wallet, bei jeder Bank, in jedem Land; einmal mit der Kurzbefehle-App eingerichtet.
 - Bank-SMS jetzt in jedem Land: Betrag, Händler und Karte werden aus der Umsatz-SMS gelesen; TANs und Kontoauszugs-Nachrichten werden nicht eingetragen.
 - Bei der ersten Ausgabe wirst du einmal gefragt, welche Karte es ist; danach landen Ausgaben von selbst auf der richtigen Karte.
+- Ausgaben mit Siri: Siri fragt nach Betrag, Einkauf und Karte und trägt die Ausgabe ein, ohne dass du die App öffnest.
+- Bau deinen Monat: Beim ersten Start fügst du Gehalt und feste Kosten Stück für Stück hinzu und siehst sofort, was am Monatsende übrig bleibt.
+- Fertige Posten für Deutschland: Warmmiete, Strom, Rundfunkbeitrag, Deutschlandticket, Kfz-Versicherung, Kindergeld, Urlaubs- und Weihnachtsgeld; mit Datum, Rhythmus und Kategorie.

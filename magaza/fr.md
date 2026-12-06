@@ -81,3 +81,5 @@ Confidentialité : https://cashfollow.app/privacy
 - Dépenses Apple Pay : payez avec Apple Pay et la dépense est ajoutée automatiquement. Avec n'importe quelle carte de Cartes, dans toutes les banques et tous les pays ; à configurer une fois avec l'app Raccourcis.
 - Les SMS bancaires fonctionnent maintenant dans tous les pays : le montant, le commerçant et la carte sont lus dans le SMS d'achat ; les codes et les messages de relevé sont ignorés.
 - Au premier achat, on vous demande une seule fois de quelle carte il s'agit ; ensuite, les achats vont tout seuls sur la bonne carte.
+- Ajoutez des dépenses avec Siri : Siri demande le montant, l'achat et la carte, puis ajoute la dépense sans ouvrir l'app.
+- Construisez votre mois : au premier lancement, ajoutez votre salaire et vos frais fixes (loyer, factures) un par un, et voyez tout de suite ce qui reste en fin de mois.

@@ -81,3 +81,6 @@ Privacy: https://cashfollow.app/privacy
 - Apple Pay-uitgaven: betaal met Apple Pay en de uitgave wordt automatisch toegevoegd. Met elke kaart in Wallet, bij elke bank en in elk land; één keer ingesteld met de Opdrachten-app.
 - Bank-sms'jes werken nu in elk land: bedrag, winkel en kaart worden uit de aankoop-sms gelezen; codes en afschriftberichten worden niet toegevoegd.
 - Bij de eerste aankoop wordt één keer gevraagd welke kaart het is; daarna gaan aankopen vanzelf naar de juiste kaart.
+- Uitgaven toevoegen met Siri: Siri vraagt naar het bedrag, de aankoop en de kaart, en voegt de uitgave toe zonder de app te openen.
+- Bouw je maand: bij de eerste start voeg je je salaris en vaste lasten stuk voor stuk toe en zie je meteen wat er aan het eind van de maand overblijft.
+- Achteraf betalen met in3, Riverty en Billink, en vaste posten voor Nederland (huur, energie, zorgverzekering, toeslagen, vakantiegeld, dertiende maand).
