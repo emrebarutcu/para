@@ -91,6 +91,8 @@ struct KarsilamaEkrani: View {
     @State private var kurulan: [AyParcasi] = []           // kaydedilen ay ("Planın hazır"da gösterilir)
     @State private var ayBuAy = 0.0                    // akışta girilen kart / harcamanın bu ay ödenecek tutarı
     @State private var ayGoruldu = false
+    @State private var ayBitti = false                  // "Ayını kendin kur"dan ileri geçildi (kaydedildi ya da atlandı)
+    @State private var planOlayi = false                // onboarding_plan_built gönderildi
     @FocusState private var blokOdak: String?
 
     private let taksitler = [1, 2, 3, 6, 9, 12]
@@ -317,11 +319,14 @@ struct KarsilamaEkrani: View {
     private var sonuc: some View {
         VStack(alignment: .leading, spacing: 16) {
             baslik(L("Planın hazır"), nil)
-            if ozet != nil, eklenen == 0, kartId == nil, !kurulan.isEmpty {
-                // Kartsız ve harcamasız: değer kendi kurduğu ay (tekrarlayan kira "ilk ödemen" gibi gösterilmez)
-                KurulanAy(parcalar: kurulan, buAy: 0, baslik: L("Kendi kurduğun ay"))
-            } else if let o = ozet {
-                if o.dueThisMonth > 0.004 {
+            if let o = ozet {
+                if !kurulan.isEmpty {
+                    // Kurulan ayın nakit kalemleri (kira, faturalar) Özet'in toplamlarına da girer: "Bu ay ödenecek" ya da
+                    // "İlk ödemen" onları kartın ödemesi gibi göstermesin. Kartın ödemesi ayrı, ayın kalanı çubukta
+                    if let k = kartOdemesi(o) { ilkOdemeKarti(k, o, kalan: false) }
+                    else if let b = bugun { kartTakvimi(b) }
+                    KurulanAy(parcalar: kurulan, buAy: ayBuAy, baslik: L("Kendi kurduğun ay"))
+                } else if o.dueThisMonth > 0.004 {
                     BuAyKarti(o: o)
                 } else if let ilk = o.upcomingPayments.first {
                     ilkOdemeKarti(ilk, o)
@@ -338,12 +343,11 @@ struct KarsilamaEkrani: View {
                     hatirlatmaKarti(BildirimOnizlemesi(kesimKarti: kartAdiTemiz, kesim: b.statementCutoff, sonOdeme: b.dueDate),
                                     L("Kesim gününden bir gün önce bildirim gelir. Ayarlar'dan değiştirebilirsin."))
                 }
-                if let aciklama, !(o.upcomingPayments.isEmpty) {
+                if let aciklama, kurulan.isEmpty ? !o.upcomingPayments.isEmpty : kartOdemesi(o) != nil {
                     Label(aciklama, systemImage: "info.circle")
                         .font(.footnote).foregroundStyle(Tema.metin2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if !kurulan.isEmpty { KurulanAy(parcalar: kurulan, buAy: ayBuAy, baslik: L("Kendi kurduğun ay")) }
                 KucukDugme(ad: eklenen > 0 ? L("Bir harcama daha ekle") : L("Bir harcama ekle"), simge: "plus") { dahaEkle() }
             } else {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
@@ -478,7 +482,7 @@ struct KarsilamaEkrani: View {
         }
     }
 
-    private func ilkOdemeKarti(_ ilk: Ozet.Yaklasan, _ o: Ozet) -> some View {
+    private func ilkOdemeKarti(_ ilk: Ozet.Yaklasan, _ o: Ozet, kalan: Bool = true) -> some View {
         Kart {
             HStack {
                 Text(L("İlk ödemen")).font(.subheadline).foregroundStyle(Tema.metin2)
@@ -487,8 +491,10 @@ struct KarsilamaEkrani: View {
             }
             BuyukTutar(deger: ilk.total)
             Text("\(Bicim.kartAdi(ilk.card)) · \(Bicim.day(ilk.date))").font(.subheadline).foregroundStyle(Tema.metin2)
-            Ayirici()
-            IstatistikSatiri(ogeler: [Istatistik(etiket: L("Kalan bütün taksitler"), deger: Bicim.tl(o.remainingTotal))])
+            if kalan {   // kurulan ayın süresiz kirası, faturaları da kalan toplama girer: o zaman gösterilmez
+                Ayirici()
+                IstatistikSatiri(ogeler: [Istatistik(etiket: L("Kalan bütün taksitler"), deger: Bicim.tl(o.remainingTotal))])
+            }
         }
     }
 
@@ -608,20 +614,24 @@ struct KarsilamaEkrani: View {
                 if kartId == nil { ikincil(L("Bilmiyorum, kartı sonra eklerim")) { atla(.harcama, neden: "unknown") } }
             case .harcama:
                 AltKaydet(eksik: (Bicim.parse(tutar) ?? 0) <= 0 ? L("Tutarı yaz") : nil, baslik: L("Hesapla")) {
-                    if harcamayiKaydet() { ilerle(ayGoruldu ? .sonuc : .ay, yontem: "button") }
+                    if harcamayiKaydet() { ilerle(ayBitti ? .sonuc : .ay, yontem: "button") }
                 }
                 // Harcamayı atlayan "Ayını kendin kur"a geçer (kartı olmayan da: önceden akış burada bitiyordu); kartı girip
                 // harcamayı atlayan da "Planın hazır"ı görür (bugünkü alışverişin ödeme günü, kesim hatırlatması)
                 ikincil(L("Şimdilik atla")) {
-                    if eklenen > 0 { git(ayGoruldu ? .sonuc : .ay) }
-                    else if !ayGoruldu { atla(.ay, neden: "skipped") }
+                    if eklenen > 0 { git(ayBitti ? .sonuc : .ay) }
+                    else if !ayBitti { atla(.ay, neden: "skipped") }
                     else { atla(kartId != nil || !kurulan.isEmpty ? .sonuc : nil, neden: "skipped") }
                 }
             case .ay:
                 AltKaydet(eksik: ayEksik, baslik: L("Ayımı kaydet")) {
-                    if ayiKaydet() { ilerle(.sonuc, yontem: "built") }
+                    if ayiKaydet() { ayBitti = true; ilerle(.sonuc, yontem: "built") }
                 }
-                ikincil(L("Şimdilik atla")) { atla(kartId != nil || eklenen > 0 || !kurulan.isEmpty ? .sonuc : nil, neden: "skipped") }
+                ikincil(L("Şimdilik atla")) {
+                    ayBitti = true
+                    planOlayiniYaz(yarim: true)   // bir kısmı kaydedilip gerisi hata verdiyse
+                    atla(kartId != nil || eklenen > 0 || !kurulan.isEmpty ? .sonuc : nil, neden: "skipped")
+                }
             case .sonuc:
                 if hatirlatilacak != nil || kesimTeklifi {
                     AltKaydet(eksik: nil, baslik: L("Hatırlat")) { hatirlat() }
@@ -685,9 +695,12 @@ struct KarsilamaEkrani: View {
 
     // Harcamasız kartlı kullanıcıya kesim günü hatırlatması (ödeme hatırlatmasıyla aynı izin, Hatirlatma.ac)
     private var kesimTeklifi: Bool {
-        guard let o = ozet, o.upcomingPayments.isEmpty, bugun != nil else { return false }
+        guard let o = ozet, kartOdemesi(o) == nil, bugun != nil else { return false }
         return ornek || (!Hatirlatma.acik && izin == .notDetermined)
     }
+
+    // Kartın sıradaki ödemesi (kurulan ayın nakit kalemleri değil)
+    private func kartOdemesi(_ o: Ozet) -> Ozet.Yaklasan? { o.upcomingPayments.first { $0.card != "Nakit" } }
 
     private func hatirlatilacak(_ o: Ozet?) -> Ozet.Yaklasan? {
         guard let o, let p = o.upcomingPayments.first(where: { $0.card != "Nakit" && $0.late != true }) else { return nil }
@@ -837,16 +850,18 @@ struct KarsilamaEkrani: View {
                 bugun = (try? model.read("list_cards") as KartBugunu)?.cards.first { $0.id == id }?.purchaseToday
             }
             let o = try? model.read("get_overview") as Ozet
+            if let o { ayBuAy = buAyKurulansiz(o) }   // "Bir harcama ekle"den dönünce de güncel
             withAnimation(.snappy) { ozet = o }
             guard !ornek, let o else { return }
             Karsilama.etkinlesmeyiDenetle(model, akista: true)
             guard !ahaYazildi else { return }
             ahaYazildi = true
-            Karsilama.olay("onboarding_aha_viewed", ["has_due_this_month": o.dueThisMonth > 0.004,
-                                                     "upcoming_count": min(o.upcomingPayments.count, 10),
+            let yaklasan = kurulan.isEmpty ? o.upcomingPayments : o.upcomingPayments.filter { $0.card != "Nakit" }
+            Karsilama.olay("onboarding_aha_viewed", ["has_due_this_month": buAyKurulansiz(o) > 0.004,
+                                                     "upcoming_count": min(yaklasan.count, 10),
                                                      "installments": taksitSayisi, "seconds_since_start": saniye(akisBasi, 1800),
                                                      "reminder_offered": hatirlatilacak(o) != nil || kesimTeklifi,
-                                                     "card_only": o.upcomingPayments.isEmpty && bugun != nil,
+                                                     "card_only": yaklasan.isEmpty && bugun != nil,
                                                      "bnpl": saglayici != nil, "plan_blocks": kurulan.count])
         }
     }
@@ -856,7 +871,7 @@ struct KarsilamaEkrani: View {
     private var parcalar: [AyParcasi] {
         bloklar.map { b in
             AyParcasi(id: b.id, ad: b.kalem.desc, gelir: b.kalem.side == "in", aylik: (Bicim.parse(b.tutar) ?? 0) / Double(max(b.kalem.every ?? 1, 1)),
-                  renk: renk(b.id))
+                  renk: renk(b.id), tarih: b.kalem.date, tutar: Bicim.parse(b.tutar) ?? 0)
         }
     }
     private var eklenmemis: [Motor.Sablon] { kalemler.filter { k in !bloklar.contains { $0.id == k.id } } }
@@ -877,11 +892,11 @@ struct KarsilamaEkrani: View {
     // Adıma ilk gelişte: parçalar, akışta girilenin bu ayki ödemesi; maaş hazır eklenir (odakta)
     private func ayiHazirla() {
         if kalemler.isEmpty { kalemler = model.motor?.planItems() ?? [] }
-        ayBuAy = (try? model.read("get_overview") as Ozet)?.dueThisMonth ?? 0
+        if let o = try? model.read("get_overview") as Ozet { ayBuAy = buAyKurulansiz(o) }
         guard !ayGoruldu else { return }
         ayGoruldu = true
         if ornek {
-            let tutarlar = Ornek.ulke == "TR" ? ["45000", "20000", "2500", "1200"] : ["3200", "1150", "95", "55,08"]
+            let tutarlar = Ornek.ulke == "TR" ? ["45000", "20000", "2500", "1200"] : ["3200", "1150", "95", 55.08.formatted(.number.precision(.fractionLength(2)).grouping(.never))]
             bloklar = zip(kalemler.prefix(4), tutarlar).map { Blok(kalem: $0, tutar: ornekBos ? "" : $1) }
             return
         }
@@ -926,7 +941,7 @@ struct KarsilamaEkrani: View {
                     try model.write("add_purchase", a)
                 }
                 kaydedilen.append(AyParcasi(id: b.id, ad: k.desc, gelir: k.side == "in", aylik: t / Double(max(k.every ?? 1, 1)),
-                                        renk: renkler[b.id] ?? Tema.nakit))
+                                        renk: renkler[b.id] ?? Tema.nakit, tarih: k.date, tutar: t))
             }
         } catch {
             hata = error.localizedDescription
@@ -936,12 +951,22 @@ struct KarsilamaEkrani: View {
         }
         kurulan += kaydedilen
         bloklar = []
-        if !ornek {
-            Karsilama.olay("onboarding_plan_built", ["blocks": kurulan.count, "income": kurulan.contains(where: \.gelir),
-                                                     "items": kurulan.map(\.id).joined(separator: ","),
-                                                     "with_card": kartId != nil, "seconds": saniye(adimBasi, 600)])
-        }
+        planOlayiniYaz(yarim: false)
         return true
+    }
+
+    private func planOlayiniYaz(yarim: Bool) {
+        guard !ornek, !planOlayi, !kurulan.isEmpty else { return }
+        planOlayi = true
+        Karsilama.olay("onboarding_plan_built", ["blocks": kurulan.count, "income": kurulan.contains(where: \.gelir),
+                                                 "items": kurulan.map(\.id).joined(separator: ","), "partial": yarim,
+                                                 "with_card": kartId != nil, "seconds": saniye(adimBasi, 600)])
+    }
+
+    // Özet'in bu ayki toplamından kurulan ayın bu ay düşen nakit giderleri çıkar: kalan, akışta girilen kart / harcamanınki
+    private func buAyKurulansiz(_ o: Ozet) -> Double {
+        let kurulanBuAy = kurulan.filter { !$0.gelir && $0.tarih.hasPrefix(o.month) }.reduce(0.0) { $0 + $1.tutar }
+        return max(0, o.dueThisMonth - kurulanBuAy)
     }
 
     private func dahaEkle() {
@@ -1241,6 +1266,8 @@ private struct AyParcasi: Identifiable {
     let gelir: Bool
     let aylik: Double
     let renk: Color
+    var tarih = ""      // ilk ödeme günü (YYYY-MM-DD)
+    var tutar = 0.0     // bir ödemenin tutarı (aylik: aya düşen payı)
 }
 
 // Kurulan ay: ay sonunda kalan (gelir yoksa düzenli giderlerin toplamı) ve parçaların yan yana dizildiği çubuk. Çubuğun
@@ -1277,19 +1304,25 @@ private struct KurulanAy: View {
 
     private func cubuk(giderler: [AyParcasi], gelir: Double, gider: Double) -> some View {
         let toplam = max(gelir, gider)
+        // Dilimler: giderler, bu ayki ödeme, kalan. Genişlikler aralıklardan sonra kalan alana sığdırılır; küçük dilim en az
+        // 3 pt (görünsün), toplam taşarsa hepsi aynı oranda küçülür (sondakiler kırpılmasın)
+        let tutarlar = giderler.map(\.aylik) + [buAy > 0.004 ? buAy : 0, gelir > gider ? gelir - gider : 0]
         return GeometryReader { g in
-            let w = g.size.width
-            let pay = { (x: Double) in toplam > 0 ? max(CGFloat(x / toplam) * w - 2, 4) : 0 }
+            let dolu = tutarlar.filter { $0 > 0 }.count
+            let alan = max(g.size.width - CGFloat(max(dolu - 1, 0)) * 2, 0)
+            let ham = tutarlar.map { $0 > 0 && toplam > 0 ? max(CGFloat($0 / toplam) * alan, 3) : 0 }
+            let olcek = min(1, alan / max(ham.reduce(0, +), 1))
+            let pay = { (i: Int) in ham[i] * olcek }
             HStack(spacing: 2) {
                 if toplam <= 0 {
                     Capsule().fill(Tema.yuzey3).frame(maxWidth: .infinity)
                 } else {
-                    ForEach(giderler) { p in
-                        RoundedRectangle(cornerRadius: 4).fill(p.renk).frame(width: pay(p.aylik))
+                    ForEach(Array(giderler.enumerated()), id: \.element.id) { i, p in
+                        RoundedRectangle(cornerRadius: 4).fill(p.renk).frame(width: pay(i))
                             .transition(.scale(scale: 0.2, anchor: .leading).combined(with: .opacity))
                     }
-                    if buAy > 0.004 { RoundedRectangle(cornerRadius: 4).fill(Tema.nakit).frame(width: pay(buAy)) }
-                    if gelir > gider { RoundedRectangle(cornerRadius: 4).fill(Tema.iyi.opacity(0.3)).frame(width: pay(gelir - gider)) }
+                    if buAy > 0.004 { RoundedRectangle(cornerRadius: 4).fill(Tema.nakit).frame(width: pay(giderler.count)) }
+                    if gelir > gider { RoundedRectangle(cornerRadius: 4).fill(Tema.iyi.opacity(0.3)).frame(width: pay(giderler.count + 1)) }
                     Spacer(minLength: 0)
                 }
             }
