@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import P from "../../para.js";
 import T from "../../taksit.js";
+import K from "../../kategori.js";
 import { TOOLS, toolsFor, instructionsFor, featuresOf } from "../tools.js";
 
 function ctxFor(country, today = "2026-11-01") {
@@ -134,7 +135,7 @@ test("Hollanda'nın hazır düzenli gelir / giderleri: ilk tarih ve tekrar", () 
   const ps = P.features("NL").presets;
   assert.deepEqual(ps.map(x => x.id), ["vakantiegeld", "dertiende", "toeslagen", "huur", "zorgverzekering", "energie",
     "gemeentebelastingen", "motorrijtuigenbelasting"]);
-  for (const c of ["TR", "US", "DE", "XX"]) assert.deepEqual(P.features(c).presets, [], c);
+  for (const c of ["TR", "US", "AT", "XX"]) assert.deepEqual(P.features(c).presets, [], c);
   const by = id => ps.find(x => x.id === id);
   // Yıllık (12 ayda bir): o ay geçtiyse gelecek yıl
   assert.equal(P.presetDate(by("vakantiegeld"), "2026-12-04"), "2027-05-25");
@@ -151,6 +152,58 @@ test("Hollanda'nın hazır düzenli gelir / giderleri: ilk tarih ve tekrar", () 
   // Dönen liste kopyadır
   ps[0].desc = "x";
   assert.notEqual(P.features("NL").presets[0].desc, "x");
+});
+
+test("Almanya'nın hazır kalemleri: üç ayda bir Rundfunkbeitrag döngüsü, kategori", () => {
+  const ps = P.features("DE").presets;
+  assert.deepEqual(ps.map(x => x.id), ["urlaubsgeld", "weihnachtsgeld", "kindergeld", "miete", "strom", "rundfunkbeitrag",
+    "deutschlandticket", "handy", "kfz_versicherung", "kfz_steuer"]);
+  const by = id => ps.find(x => x.id === id);
+  // Şubat, Mayıs, Ağustos, Kasım ortası: sıradaki
+  const r = by("rundfunkbeitrag");
+  assert.equal(P.presetDate(r, "2026-12-06"), "2027-02-15");
+  assert.equal(P.presetDate(r, "2026-06-01"), "2026-08-15");
+  assert.equal(P.presetDate(r, "2026-05-15"), "2026-05-15");
+  assert.equal(P.presetDate(r, "2026-05-16"), "2026-08-15");
+  assert.deepEqual(P.presetRepeat(r), { repeat: 0, every: 3 });
+  assert.equal(P.presetDate(by("weihnachtsgeld"), "2026-12-06"), "2027-11-28");
+  assert.equal(P.presetDate(by("kindergeld"), "2026-12-06"), "2026-12-06");
+  assert.equal(by("miete").category, "ev");
+  for (const x of ps) assert.ok(x.side === "in" || K.CATEGORIES.some(c => c.id === x.category), x.id);
+});
+
+test("Ayını kur: maaş, ülkenin kalemleri ya da temel giderler; aylık karşılık", () => {
+  assert.deepEqual(P.planItems("DE").slice(0, 3).map(x => x.id), ["maas", "miete", "strom"]);
+  assert.equal(P.planItems("DE").at(-1).id, "kindergeld");
+  assert.deepEqual(P.planItems("TR").map(x => x.id), ["maas", "kira", "faturalar", "telefon", "ulasim", "abonelikler", "sigorta"]);
+  assert.deepEqual(P.planItems("NL").map(x => x.id).slice(0, 2), ["maas", "huur"]);
+  assert.equal(P.perMonth({ every: 3 }, 55.08).toFixed(2), "18.36");
+  assert.equal(P.perMonth({}, 900), 900);
+  // Kopyadır
+  P.planItems("TR")[0].desc = "x";
+  assert.equal(P.planItems("TR")[0].desc, "Maaş");
+});
+
+test("Ayını kur'un kayıtları (iPhone karşılaması): maaş add_entry, giderler nakit ve tekrarlayan add_purchase", async () => {
+  const ctx = ctxFor("DE", "2026-12-06");
+  const items = P.planItems("DE"), by = id => items.find(x => x.id === id);
+  const at = x => ({ date: P.presetDate(x, ctx.today), ...P.presetRepeat(x) });
+  const maas = at(by("maas"));
+  const e = await run(ctx, "add_entry", { asset: "EUR", direction: "in", amount: 3200, description: "Maaş", date: maas.date,
+    person: "ben", repeat: maas.repeat });
+  assert.equal(e.error, undefined, e.error);
+  for (const [id, amount] of [["miete", 1150], ["rundfunkbeitrag", 55.08]]) {
+    const x = by(id), d = at(x);
+    const args = { description: x.desc, amount, installments: 1, date: d.date, card: "nakit", person: "ben", repeat: d.repeat, category: x.category };
+    if (d.every) args.repeat_every = d.every;
+    const r = await run(ctx, "add_purchase", args);
+    assert.equal(r.error, undefined, r.error);
+  }
+  const list = (await run(ctx, "list_purchases", { status: "all" })).purchases;
+  const rf = list.find(p => p.category === "fatura");
+  assert.deepEqual([rf.date, rf.repeat.every, rf.repeat.unit, rf.cardId], ["2027-02-15", 3, "month", null]);
+  assert.equal(list.find(p => p.category === "ev").date, "2027-01-01");
+  assert.equal(ctx.raw().entries.length, 1);
 });
 
 test("kartın faizi (APR): yalnızca döner kredi olan ülkelerde; kayıtlı olan korunur", async () => {

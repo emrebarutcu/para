@@ -219,7 +219,13 @@ test("ülkeye göre özellikler: setCountry, sabitler ve araçlar (para.js featu
   assert.deepEqual(de.bnplProviders.map(p => p.id), ["klarna", "paypal", "other"]);
   const list = await e.call("list_purchases");
   assert.equal(list.ok.purchases.find(p => p.description === "Coat").bnpl.name, "Clearpay");
-  assert.deepEqual(JSON.parse(K.presets("in")), []);
+  // Almanya'nın hazır kalemleri (kategoriyle) ve "Ayını kur"un kalemleri
+  const deGider = JSON.parse(K.presets("out"));
+  assert.deepEqual(deGider.find(x => x.id === "rundfunkbeitrag") && [deGider.find(x => x.id === "rundfunkbeitrag").every, deGider.find(x => x.id === "rundfunkbeitrag").category], [3, "fatura"]);
+  assert.match(deGider.find(x => x.id === "rundfunkbeitrag").date, /^\d{4}-(02|05|08|11)-15$/);
+  assert.deepEqual(JSON.parse(K.presets("in")).map(x => x.id), ["urlaubsgeld", "weihnachtsgeld", "kindergeld"]);
+  const plan = JSON.parse(K.planItems());
+  assert.deepEqual([plan[0].id, plan[0].desc, plan[0].repeat, plan[1].id], ["maas", "Maaş", 0, "miete"]);
   // Hollanda: in3 / Riverty / Billink planlarıyla (3 ödeme, 30 günde bir) ve hazır gelir / giderler
   K.setCountry("NL");
   const nl = JSON.parse(K.constants());
@@ -232,6 +238,8 @@ test("ülkeye göre özellikler: setCountry, sabitler ve araçlar (para.js featu
   assert.deepEqual([vg.desc, vg.repeat, vg.every, vg.label], ["Tatil parası (vakantiegeld)", 0, 12, "12 ayda bir"]);
   assert.match(vg.date, /^\d{4}-05-25$/);
   assert.equal(JSON.parse(K.presets("")).length, 8);
+  K.setCountry("TR");
+  assert.deepEqual(JSON.parse(K.planItems()).map(x => x.id), ["maas", "kira", "faturalar", "telefon", "ulasim", "abonelikler", "sigorta"]);
   // Bilinmeyen ülke Türkiye; yalnızca para birimi verilirse ülke ondan
   K.setCountry("XX");
   assert.equal(JSON.parse(K.constants()).country, "TR");

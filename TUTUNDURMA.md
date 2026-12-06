@@ -308,3 +308,23 @@ etkileri önce / sonra kohortlarıyla okunur.
 - Son ödeme günü tahmini (Türkiye'de kesim + 10, başka ülkede + 21) uygun mu? Aynı ekranda değiştirilebiliyor.
 - Satın alma formunda ücretsiz kullanıcıya ödeme planı gösterilsin mi? Dürüstlük düzeltmesi, ama "Alabilir miyim?"
   ödeme ekranı görüntülenmesini azaltabilir.
+
+## "Ayını kendin kur": IKEA etkisi (Aralık 2026, 1.5.0)
+
+İnsan kendi emeğiyle kurduğu şeye daha çok değer verir (IKEA etkisi), yeter ki kurmayı bitirebilsin: emek küçük, sonuç
+görünür ve kişinin kendisine ait olmalı. Akış zaten kullanıcının kendi kartını ve harcamasını girdiriyordu; eksik olan,
+kartı olmayanın ve taksidi olmayanın kurabileceği bir şeydi.
+
+- **Neden şimdi:** Almanya etkin kullanıcıda ilk sırada (son 60 gün 11 kişi, 7'si etkinleşti). Almanya hunisinde kart
+  adımını 3 kişi "Kredi kartım yok" ile geçti, harcamayı 4 kişi atladı. Kartı olmayan harcamayı atlayınca akış
+  bitiyordu: "Planın hazır" ve hatırlatma hiç görünmüyordu (yukarıda karara bırakılan 2. maddenin genişi).
+- **Yapılan:** harcamadan sonra "Ayını kendin kur" adımı. Maaş satırı hazır ve odakta; altında ülkenin düzenli
+  kalemleri kesik çizgili parçalar olarak durur (Almanya'da Warmmiete, Strom, Rundfunkbeitrag, Deutschlandticket…;
+  hazır kalemi olmayan ülkede kira, faturalar, telefon, ulaşım, abonelikler, sigorta). Dokunulan parça listeye ve ay
+  çubuğuna oturur, "ay sonunda kalan" yazdıkça değişir (üç ayda bir ödenen aylığa bölünür). "Ayımı kaydet" gerçek kayıt
+  yazar; "Planın hazır" kurulan ayı "Kendi kurduğun ay" diye gösterir. Atlanabilir; ilerleme çubuğu 5 adım.
+- **Ölçüm (önce / sonra, kohort sınırı 1.5.0):**
+  - Birincil: ilk hafta geri dönüş; Almanya ve Türkiye dışı ayrı.
+  - Adım: `onboarding_plan_built` / `onboarding_step_viewed` build (kurma oranı), `blocks` dağılımı (emek ne kadar).
+  - Kartsız yol: "Kredi kartım yok" diyenlerde `onboarding_aha_viewed` oranı (önceden 0).
+  - Koruma: `onboarding_closed` build (adım yük mü), 7 günde ayın kayıtlarının silinmesi.

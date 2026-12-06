@@ -231,13 +231,19 @@
   // Harcama formunun işyeri önerileri: q yazılan metin (boşsa en son kullanılanlar)
   // Ülkenin hazır düzenli gelir / giderleri (para.js presets; side "in" | "out"), bugüne göre ilk tarihleriyle:
   // [{ id, side, desc, hint, date, repeat, every?, label ("Ayda bir", "12 ayda bir") }]
+  function presetView(x, today) {
+    const rep = P.presetRepeat(x);
+    return { id: x.id, side: x.side, desc: root.Dil.t(x.desc), hint: root.Dil.t(x.hint), date: P.presetDate(x, today), ...rep,
+      label: root.Tekrar.label(rep), ...(x.category ? { category: x.category } : {}) };
+  }
   function presets(side) {
     const today = todayOf();
-    return JSON.stringify(P.features(country).presets.filter(x => !side || x.side === side).map(x => {
-      const rep = P.presetRepeat(x);
-      return { id: x.id, side: x.side, desc: root.Dil.t(x.desc), hint: root.Dil.t(x.hint), date: P.presetDate(x, today), ...rep,
-        label: root.Tekrar.label(rep) };
-    }));
+    return JSON.stringify(P.features(country).presets.filter(x => !side || x.side === side).map(x => presetView(x, today)));
+  }
+  // İlk açılışın "Ayını kur" adımının kalemleri (para.js planItems): maaş, sonra ülkenin giderleri ve gelirleri
+  function planItems() {
+    const today = todayOf();
+    return JSON.stringify(P.planItems(country).map(x => presetView(x, today)));
   }
 
   function merchants(q, limit) {
@@ -342,7 +348,7 @@
 
   root.Kopru = {
     loadTools, toScript, setRates, setPrices, setHome, setCountry, setCashDef, setInbox, inboxReleased, smsSkip, smsKind, run, marketCodes, constants, colors, sync, cash, assetPlan, asset,
-    merchants, presets, finishing, monthSummary, cutoffs, parseLine,
+    merchants, presets, planItems, finishing, monthSummary, cutoffs, parseLine,
     defaultState: () => JSON.stringify(T.defaultState()),
   };
 })(this);
