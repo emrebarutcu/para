@@ -7,12 +7,15 @@ import UserNotifications
 //   2 kart     kartın adı (hazır marka listesi yok; kullanıcı yazar) — "Kredi kartım yok" ile geçilir
 //   3 kesim    ekstre ayın kaçında kesiliyor (son ödeme günü tahmin edilir, değiştirilebilir)
 //   4 harcama  bir taksitli harcama: tutar, taksit, ne zaman; ödeme planı yazarken görünür
-//   5 sonuc    "Planın hazır": bu ay ödenecek (ya da ilk ödeme) + ödeme günü hatırlatması
+//   5 ay       "Ayını kendin kur" (IKEA etkisi: insan kendi kurduğuna daha çok değer verir): maaş ve ülkenin düzenli
+//              giderleri (para.js planItems: Almanya'da Miete, Strom, Rundfunkbeitrag…) parça parça eklenir, her
+//              parça ay çubuğuna oturur, "ay sonunda kalan" canlı değişir. Kartı olmayan da burada değeri görür
+//   6 sonuc    "Planın hazır": bu ay ödenecek (ya da ilk ödeme) + ödeme günü hatırlatması; kurulan ay "Kendi kurduğun ay"
 //   6 asistan  "Kartlarını yapay zekâya sor": Premium'un yapay zekâ asistanı, kullanıcının kendi ödemesiyle örnek bir soru
 //              ve cevap; "Premium'u gör" ödeme ekranını açar (paywall_shown reason onboarding_ai). Yalnızca Premium'u
 //              olmayana ve "Planın hazır"ı görene (etkinleşmeden sonra, hatırlatma sorusunun ardından)
 // Kart ve harcama gerçek kayıttır (add_card, add_purchase): pencere kapanınca Özet dolu açılır, Başlarken'de iki adım
-// işaretli. ✕ her adımda Özet'e geçer. Uygulama 1. ekrandan sonra kapanırsa sonraki açılış Özet'le başlar.
+// işaretli. Ayın parçaları da gerçek kayıttır: gelir add_entry, gider nakit ve tekrarlayan add_purchase. ✕ her adımda Özet'e geçer. Uygulama 1. ekrandan sonra kapanırsa sonraki açılış Özet'le başlar.
 
 // Kapı: yeni kullanıcıya akış; daha önce kullanmış olana giriş ekranı (GirisEkrani)
 struct KarsilamaKapisi: View {
@@ -40,8 +43,9 @@ struct KarsilamaKapisi: View {
 struct KarsilamaEkrani: View {
     enum Adim: Int {
         // Sıra: … sonuc → otomatik → asistan (otomatik sonradan eklendi; ham değerler ekran görüntülerindeki "tanitimN")
-        case giris, kart, kesim, harcama, sonuc, asistan, otomatik
-        var ad: String { ["intro", "card", "cutoff", "purchase", "aha", "assistant", "auto_add"][rawValue] }   // analitikte adımın adı
+        // ay ("Ayını kendin kur") harcamayla sonuc arasında görünür; ham değeri sonda (tanitim7)
+        case giris, kart, kesim, harcama, sonuc, asistan, otomatik, ay
+        var ad: String { ["intro", "card", "cutoff", "purchase", "aha", "assistant", "auto_add", "build"][rawValue] }   // analitikte adımın adı
     }
 
     @EnvironmentObject private var model: Model
@@ -50,6 +54,7 @@ struct KarsilamaEkrani: View {
     var baslangic = 0       // ekran görüntüleri: açılacak adım (Ornek.swift TurEkrani, "tanitimN")
     var ornek = false       // ekran görüntüsü: cevaplar dolu; analitik, bildirim izni ve pencerenin kapanması yok
     var ornekBos = false    // ekran görüntüsü: açılan adımın cevabı boş (kart adı yazılmamış, kesim günü seçilmemiş)
+    var ornekAy = false     // ekran görüntüsü: "Planın hazır" kurulmuş bir ayla ("tanitim4ay")
 
     @State private var adim: Adim = .giris
     @State private var hazir = false
@@ -81,6 +86,15 @@ struct KarsilamaEkrani: View {
     @State private var adimBasi = Date()
     @FocusState private var tutarOdak: Bool
     @FocusState private var kartOdak: Bool
+    // "Ayını kendin kur"
+    @State private var kalemler: [Motor.Sablon] = []   // eklenebilecek parçalar (para.js planItems)
+    @State private var bloklar: [Blok] = []            // eklenen parçalar (tutarı yazılır)
+    @State private var kurulan: [AyParcasi] = []           // kaydedilen ay ("Planın hazır"da gösterilir)
+    @State private var ayBuAy = 0.0                    // akışta girilen kart / harcamanın bu ay ödenecek tutarı
+    @State private var ayGoruldu = false
+    @State private var ayBitti = false                  // "Ayını kendin kur"dan ileri geçildi (kaydedildi ya da atlandı)
+    @State private var planOlayi = false                // onboarding_plan_built gönderildi
+    @FocusState private var blokOdak: String?
 
     private let taksitler = [1, 2, 3, 6, 9, 12]
 
@@ -95,6 +109,7 @@ struct KarsilamaEkrani: View {
                 case .sonuc: sonuc
                 case .asistan: asistanAdimi
                 case .otomatik: otomatikAdimi
+                case .ay: ayAdimi
                 }
             }
             .padding(.horizontal, 20)
@@ -241,11 +256,78 @@ struct KarsilamaEkrani: View {
         }
     }
 
+    // Ayını kendin kur: önce maaş (boş, odakta), altında eklenebilecek parçalar; eklenen her parça ay çubuğuna oturur
+    private var ayAdimi: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            baslik(L("Ayını kendin kur"), L("Gelirini ve düzenli giderlerini parça parça ekle; ay sonunda ne kaldığını gör."))
+            KurulanAy(parcalar: parcalar, buAy: ayBuAy, baslik: L("Senin ayın"))
+            ForEach($bloklar) { $b in blokSatiri($b) }
+            if !eklenmemis.isEmpty {
+                etiket(bloklar.isEmpty ? L("Parça ekle") : L("Başka parça ekle"))
+                Akan(aralik: 8, satirAraligi: 8) {
+                    ForEach(eklenmemis) { k in
+                        Button { blokEkle(k) } label: {
+                            Label(k.desc, systemImage: "plus")
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(Tema.metin)
+                                .padding(.horizontal, 12).padding(.vertical, 8)
+                                .background(Tema.yuzey, in: Capsule())
+                                .overlay(Capsule().strokeBorder(Tema.cizgi2, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            Text(L("Tutarlar yaklaşık olabilir; sonra Harcamalar ve Varlıklar'dan düzeltirsin."))
+                .font(.footnote).foregroundStyle(Tema.metin3)
+                .fixedSize(horizontal: false, vertical: true)
+            HataMetni(text: hata)
+        }
+        .sensoryFeedback(.increase, trigger: bloklar.count)
+    }
+
+    private func blokSatiri(_ b: Binding<Blok>) -> some View {
+        let blok = b.wrappedValue
+        return HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 3).fill(renk(blok.id)).frame(width: 6, height: 38)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(blok.kalem.desc).font(.body.weight(.semibold)).foregroundStyle(Tema.metin)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                Text(blok.kalem.hint.isEmpty || blok.kalem.hint == blok.kalem.tekrar ? blok.kalem.tekrar : "\(blok.kalem.tekrar) · \(blok.kalem.hint)")
+                    .font(.caption).foregroundStyle(Tema.metin3).lineLimit(3).fixedSize(horizontal: false, vertical: true)   // Almanya'nın açıklamaları uzun (Nebenkosten, Abschlag)
+            }
+            Spacer(minLength: 6)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(Bicim.homeSymbol).font(.subheadline.weight(.semibold)).foregroundStyle(Tema.metin3)
+                TextField(L("0"), text: b.tutar)
+                    .font(.title3.weight(.bold)).monospacedDigit()
+                    .multilineTextAlignment(.trailing)
+                    .keyboardType(.decimalPad)
+                    .focused($blokOdak, equals: blok.id)
+                    .frame(width: 96)
+            }
+            Button { blokSil(blok.id) } label: {
+                Image(systemName: "xmark.circle.fill").font(.body).foregroundStyle(Tema.metin3)
+                    .frame(width: 28, height: 28).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L("Kaldır"))
+        }
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .background { KartZemini(yaricap: Tema.yaricapOrta, cizgi: true, golge: 0.04) }
+        .transition(.asymmetric(insertion: .scale(scale: 0.9).combined(with: .opacity), removal: .opacity))
+    }
+
     private var sonuc: some View {
         VStack(alignment: .leading, spacing: 16) {
             baslik(L("Planın hazır"), nil)
             if let o = ozet {
-                if o.dueThisMonth > 0.004 {
+                if !kurulan.isEmpty {
+                    // Kurulan ayın nakit kalemleri (kira, faturalar) Özet'in toplamlarına da girer: "Bu ay ödenecek" ya da
+                    // "İlk ödemen" onları kartın ödemesi gibi göstermesin. Kartın ödemesi ayrı, ayın kalanı çubukta
+                    if let k = kartOdemesi(o) { ilkOdemeKarti(k, o, kalan: false) }
+                    else if let b = bugun { kartTakvimi(b) }
+                    KurulanAy(parcalar: kurulan, buAy: ayBuAy, baslik: L("Kendi kurduğun ay"))
+                } else if o.dueThisMonth > 0.004 {
                     BuAyKarti(o: o)
                 } else if let ilk = o.upcomingPayments.first {
                     ilkOdemeKarti(ilk, o)
@@ -262,7 +344,7 @@ struct KarsilamaEkrani: View {
                     hatirlatmaKarti(BildirimOnizlemesi(kesimKarti: kartAdiTemiz, kesim: b.statementCutoff, sonOdeme: b.dueDate),
                                     L("Kesim gününden bir gün önce bildirim gelir. Ayarlar'dan değiştirebilirsin."))
                 }
-                if let aciklama, !(o.upcomingPayments.isEmpty) {
+                if let aciklama, kurulan.isEmpty ? !o.upcomingPayments.isEmpty : kartOdemesi(o) != nil {
                     Label(aciklama, systemImage: "info.circle")
                         .font(.footnote).foregroundStyle(Tema.metin2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -401,7 +483,7 @@ struct KarsilamaEkrani: View {
         }
     }
 
-    private func ilkOdemeKarti(_ ilk: Ozet.Yaklasan, _ o: Ozet) -> some View {
+    private func ilkOdemeKarti(_ ilk: Ozet.Yaklasan, _ o: Ozet, kalan: Bool = true) -> some View {
         Kart {
             HStack {
                 Text(L("İlk ödemen")).font(.subheadline).foregroundStyle(Tema.metin2)
@@ -410,8 +492,10 @@ struct KarsilamaEkrani: View {
             }
             BuyukTutar(deger: ilk.total)
             Text("\(Bicim.kartAdi(ilk.card)) · \(Bicim.day(ilk.date))").font(.subheadline).foregroundStyle(Tema.metin2)
-            Ayirici()
-            IstatistikSatiri(ogeler: [Istatistik(etiket: L("Kalan bütün taksitler"), deger: Bicim.tl(o.remainingTotal))])
+            if kalan {   // kurulan ayın süresiz kirası, faturaları da kalan toplama girer: o zaman gösterilmez
+                Ayirici()
+                IstatistikSatiri(ogeler: [Istatistik(etiket: L("Kalan bütün taksitler"), deger: Bicim.tl(o.remainingTotal))])
+            }
         }
     }
 
@@ -478,7 +562,19 @@ struct KarsilamaEkrani: View {
         ilerle(.harcama, yontem: "bnpl")
     }
 
-    // Üstte: geri, ilerleme (4 adım), kapat
+    // Üstteki ilerlemede adımın yeri (ham değer değil: ay sonradan eklendi)
+    private var cubukAdimi: Int {
+        switch adim {
+        case .giris: return 0
+        case .kart: return 1
+        case .kesim: return 2
+        case .harcama: return 3
+        case .ay: return 4
+        default: return 5
+        }
+    }
+
+    // Üstte: geri, ilerleme (5 adım), kapat
     private var ustCubuk: some View {
         HStack(spacing: 8) {
             Button { if let g = geriHedef { git(g) } } label: {
@@ -488,7 +584,7 @@ struct KarsilamaEkrani: View {
             .accessibilityLabel(L("Geri"))
             .opacity(geriHedef == nil ? 0 : 1)
             .disabled(geriHedef == nil)
-            AdimCubugu(adim: adim.rawValue, toplam: 4)
+            AdimCubugu(adim: cubukAdimi, toplam: 5)
             Button(action: kapat) {
                 Image(systemName: "xmark").font(.body.weight(.semibold))
                     .frame(width: 40, height: 40).contentShape(Rectangle())
@@ -519,11 +615,23 @@ struct KarsilamaEkrani: View {
                 if kartId == nil { ikincil(L("Bilmiyorum, kartı sonra eklerim")) { atla(.harcama, neden: "unknown") } }
             case .harcama:
                 AltKaydet(eksik: (Bicim.parse(tutar) ?? 0) <= 0 ? L("Tutarı yaz") : nil, baslik: L("Hesapla")) {
-                    if harcamayiKaydet() { ilerle(.sonuc, yontem: "button") }
+                    if harcamayiKaydet() { ilerle(ayBitti ? .sonuc : .ay, yontem: "button") }
                 }
-                // Kartı girip harcamayı atlayan da "Planın hazır"ı görür (bugünkü alışverişin ödeme günü, kesim hatırlatması)
+                // Harcamayı atlayan "Ayını kendin kur"a geçer (kartı olmayan da: önceden akış burada bitiyordu); kartı girip
+                // harcamayı atlayan da "Planın hazır"ı görür (bugünkü alışverişin ödeme günü, kesim hatırlatması)
                 ikincil(L("Şimdilik atla")) {
-                    if eklenen > 0 { git(.sonuc) } else if kartId != nil { atla(.sonuc, neden: "skipped") } else { atla(nil, neden: "skipped") }
+                    if eklenen > 0 { git(ayBitti ? .sonuc : .ay) }
+                    else if !ayBitti { atla(.ay, neden: "skipped") }
+                    else { atla(kartId != nil || !kurulan.isEmpty ? .sonuc : nil, neden: "skipped") }
+                }
+            case .ay:
+                AltKaydet(eksik: ayEksik, baslik: L("Ayımı kaydet")) {
+                    if ayiKaydet() { ayBitti = true; ilerle(.sonuc, yontem: "built") }
+                }
+                ikincil(L("Şimdilik atla")) {
+                    ayBitti = true
+                    planOlayiniYaz(yarim: true)   // bir kısmı kaydedilip gerisi hata verdiyse
+                    atla(kartId != nil || eklenen > 0 || !kurulan.isEmpty ? .sonuc : nil, neden: "skipped")
                 }
             case .sonuc:
                 if hatirlatilacak != nil || kesimTeklifi {
@@ -572,6 +680,7 @@ struct KarsilamaEkrani: View {
         switch adim {
         case .kesim: return .kart
         case .harcama: return eklenen > 0 ? nil : (kartId != nil ? .kesim : .kart)
+        case .ay: return eklenen > 0 ? nil : .harcama
         default: return nil
         }
     }
@@ -587,9 +696,12 @@ struct KarsilamaEkrani: View {
 
     // Harcamasız kartlı kullanıcıya kesim günü hatırlatması (ödeme hatırlatmasıyla aynı izin, Hatirlatma.ac)
     private var kesimTeklifi: Bool {
-        guard let o = ozet, o.upcomingPayments.isEmpty, bugun != nil else { return false }
+        guard let o = ozet, kartOdemesi(o) == nil, bugun != nil else { return false }
         return ornek || (!Hatirlatma.acik && izin == .notDetermined)
     }
+
+    // Kartın sıradaki ödemesi (kurulan ayın nakit kalemleri değil)
+    private func kartOdemesi(_ o: Ozet) -> Ozet.Yaklasan? { o.upcomingPayments.first { $0.card != "Nakit" } }
 
     private func hatirlatilacak(_ o: Ozet?) -> Ozet.Yaklasan? {
         guard let o, let p = o.upcomingPayments.first(where: { $0.card != "Nakit" && $0.late != true }) else { return nil }
@@ -616,13 +728,18 @@ struct KarsilamaEkrani: View {
             if baslangic >= 4, ((try? model.read("list_purchases", ["status": "all", "limit": 1]) as HarcamaListesi)?.count ?? 0) == 0 {
                 harcamayiKaydet()
             }
+            if ornekAy, baslangic == 4 {
+                kalemler = model.motor?.planItems() ?? []
+                bloklar = zip(kalemler.prefix(4), ornekTutarlar).map { Blok(kalem: $0, tutar: $1) }
+                ayiKaydet()
+            }
         } else {
             ulke = Karsilama.varsayilanUlke(kayitli: Depo.offlineCountry, bolge: Locale.current.region?.identifier,
                                             paraBirimi: Locale.current.currency?.identifier, ulkeler: model.constants?.countries ?? [])
             ulkeKesin = !ulke.isEmpty
         }
-        adim = Adim(rawValue: min(max(baslangic, 0), 6)) ?? .giris
-        if adim.rawValue >= Adim.sonuc.rawValue { sonucuHazirla() }
+        adim = Adim(rawValue: min(max(baslangic, 0), 7)) ?? .giris
+        if adim == .ay { ayiHazirla() } else if adim.rawValue >= Adim.sonuc.rawValue { sonucuHazirla() }
         adimGosterildi(adim)
     }
 
@@ -657,6 +774,7 @@ struct KarsilamaEkrani: View {
         if hedef == .harcama, tutar.isEmpty { taksit = kartId != nil && model.installmentsPrimary ? 6 : 1 }
         if hedef == .kart { saglayici = nil }   // Pay in 4'ten geri dönüldü
         withAnimation(.snappy(duration: 0.3)) { adim = hedef }
+        if hedef == .ay { ayiHazirla() }
         if hedef == .sonuc { sonucuHazirla() }
     }
 
@@ -738,18 +856,129 @@ struct KarsilamaEkrani: View {
                 bugun = (try? model.read("list_cards") as KartBugunu)?.cards.first { $0.id == id }?.purchaseToday
             }
             let o = try? model.read("get_overview") as Ozet
+            if let o { ayBuAy = buAyKurulansiz(o) }   // "Bir harcama ekle"den dönünce de güncel
             withAnimation(.snappy) { ozet = o }
             guard !ornek, let o else { return }
             Karsilama.etkinlesmeyiDenetle(model, akista: true)
             guard !ahaYazildi else { return }
             ahaYazildi = true
-            Karsilama.olay("onboarding_aha_viewed", ["has_due_this_month": o.dueThisMonth > 0.004,
-                                                     "upcoming_count": min(o.upcomingPayments.count, 10),
+            let yaklasan = kurulan.isEmpty ? o.upcomingPayments : o.upcomingPayments.filter { $0.card != "Nakit" }
+            Karsilama.olay("onboarding_aha_viewed", ["has_due_this_month": buAyKurulansiz(o) > 0.004,
+                                                     "upcoming_count": min(yaklasan.count, 10),
                                                      "installments": taksitSayisi, "seconds_since_start": saniye(akisBasi, 1800),
                                                      "reminder_offered": hatirlatilacak(o) != nil || kesimTeklifi,
-                                                     "card_only": o.upcomingPayments.isEmpty && bugun != nil,
-                                                     "bnpl": saglayici != nil])
+                                                     "card_only": yaklasan.isEmpty && bugun != nil,
+                                                     "bnpl": saglayici != nil, "plan_blocks": kurulan.count])
         }
+    }
+
+    // ── Ayını kendin kur ──
+
+    private var parcalar: [AyParcasi] {
+        bloklar.map { b in
+            AyParcasi(id: b.id, ad: b.kalem.desc, gelir: b.kalem.side == "in", aylik: (Bicim.parse(b.tutar) ?? 0) / Double(max(b.kalem.every ?? 1, 1)),
+                  renk: renk(b.id), tarih: b.kalem.date, tutar: Bicim.parse(b.tutar) ?? 0)
+        }
+    }
+    private var eklenmemis: [Motor.Sablon] { kalemler.filter { k in !bloklar.contains { $0.id == k.id } } }
+    private var ayEksik: String? {
+        if bloklar.isEmpty { return L("Bir parça ekle") }
+        return bloklar.contains { (Bicim.parse($0.tutar) ?? 0) > 0 } ? nil : L("Tutarı yaz")
+    }
+    // Gelir yeşil; giderler eklenme sırasıyla serinin yeşil olmayan renkleri (gelirle karışmasın)
+    private func renk(_ id: String) -> Color {
+        guard let b = bloklar.first(where: { $0.id == id }) else {
+            return kurulan.first { $0.id == id }?.renk ?? Tema.nakit
+        }
+        if b.kalem.side == "in" { return Tema.iyi }
+        let giderler = bloklar.filter { $0.kalem.side != "in" }
+        let sira = [0, 1, 3, 4, 6, 7]
+        return Tema.seri(sira[(giderler.firstIndex { $0.id == id } ?? 0) % sira.count])
+    }
+
+    // Adıma ilk gelişte: parçalar, akışta girilenin bu ayki ödemesi; maaş hazır eklenir (odakta)
+    private func ayiHazirla() {
+        if kalemler.isEmpty { kalemler = model.motor?.planItems() ?? [] }
+        if let o = try? model.read("get_overview") as Ozet { ayBuAy = buAyKurulansiz(o) }
+        guard !ayGoruldu else { return }
+        ayGoruldu = true
+        if ornek {
+            bloklar = zip(kalemler.prefix(4), ornekTutarlar).map { Blok(kalem: $0, tutar: ornekBos ? "" : $1) }
+            return
+        }
+        if let maas = kalemler.first(where: { $0.side == "in" }) {
+            bloklar = [Blok(kalem: maas, tutar: "")]
+            Task {
+                try? await Task.sleep(nanoseconds: 350_000_000)   // geçiş bitsin
+                blokOdak = maas.id
+            }
+        }
+    }
+
+    // Örnek ay: maaş, kira, faturalar, dördüncü kalem (yerel biçimde: en_US'de "55,08" 5508 okunur)
+    private var ornekTutarlar: [String] {
+        Ornek.ulke == "TR" ? ["45000", "20000", "2500", "1200"]
+            : ["3200", "1150", "95", 55.08.formatted(.number.precision(.fractionLength(2)).grouping(.never))]
+    }
+
+    private func blokEkle(_ k: Motor.Sablon) {
+        withAnimation(.snappy(duration: 0.25)) { bloklar.append(Blok(kalem: k, tutar: "")) }
+        blokOdak = k.id
+    }
+
+    private func blokSil(_ id: String) {
+        withAnimation(.snappy(duration: 0.25)) { bloklar.removeAll { $0.id == id } }
+    }
+
+    // Parçaları kaydeder: gelir add_entry (ana para biriminde), gider nakit ve tekrarlayan add_purchase; tutarsızlar atlanır
+    @discardableResult
+    private func ayiKaydet() -> Bool {
+        let dolu = bloklar.filter { (Bicim.parse($0.tutar) ?? 0) > 0 }
+        guard !dolu.isEmpty else { return false }
+        let renkler = Dictionary(uniqueKeysWithValues: dolu.map { ($0.id, renk($0.id)) })
+        var kaydedilen: [AyParcasi] = []
+        do {
+            for b in dolu {
+                let k = b.kalem, t = Bicim.parse(b.tutar) ?? 0
+                var a: [String: Any] = ["amount": t, "description": k.desc, "date": k.date, "person": kisi, "repeat": k.repeat]
+                if let n = k.every, n != 1 { a["repeat_every"] = n }
+                if k.side == "in" {
+                    a["asset"] = Bicim.home
+                    a["direction"] = "in"
+                    try model.write("add_entry", a)
+                } else {
+                    a["installments"] = 1
+                    a["card"] = "nakit"
+                    if let c = k.category { a["category"] = c }
+                    try model.write("add_purchase", a)
+                }
+                kaydedilen.append(AyParcasi(id: b.id, ad: k.desc, gelir: k.side == "in", aylik: t / Double(max(k.every ?? 1, 1)),
+                                        renk: renkler[b.id] ?? Tema.nakit, tarih: k.date, tutar: t))
+            }
+        } catch {
+            hata = error.localizedDescription
+            bloklar.removeAll { b in kaydedilen.contains { $0.id == b.id } }   // kaydedilenler yeniden yazılmasın
+            kurulan += kaydedilen
+            return false
+        }
+        kurulan += kaydedilen
+        bloklar = []
+        planOlayiniYaz(yarim: false)
+        return true
+    }
+
+    private func planOlayiniYaz(yarim: Bool) {
+        guard !ornek, !planOlayi, !kurulan.isEmpty else { return }
+        planOlayi = true
+        Karsilama.olay("onboarding_plan_built", ["blocks": kurulan.count, "income": kurulan.contains(where: \.gelir),
+                                                 "items": kurulan.map(\.id).joined(separator: ","), "partial": yarim,
+                                                 "with_card": kartId != nil, "seconds": saniye(adimBasi, 600)])
+    }
+
+    // Özet'in bu ayki toplamından kurulan ayın bu ay düşen nakit giderleri çıkar: kalan, akışta girilen kart / harcamanınki
+    private func buAyKurulansiz(_ o: Ozet) -> Double {
+        let kurulanBuAy = kurulan.filter { !$0.gelir && $0.tarih.hasPrefix(o.month) }.reduce(0.0) { $0 + $1.tutar }
+        return max(0, o.dueThisMonth - kurulanBuAy)
     }
 
     private func dahaEkle() {
@@ -818,7 +1047,8 @@ struct KarsilamaEkrani: View {
     private func bitir(yol: String = "offline", hatirlatma: Bool = false) {
         guard !ornek else { return }
         Karsilama.bitir(yol: yol, ["seconds_total": saniye(akisBasi, 1800), "card": kartId != nil, "purchase": eklenen > 0,
-                                   "reminders": hatirlatma, "steps_skipped": atlanan, "auto_add_opened": otomatikAcildi ?? "none"])
+                                   "reminders": hatirlatma, "steps_skipped": atlanan, "auto_add_opened": otomatikAcildi ?? "none",
+                                   "plan_blocks": kurulan.count])
         model.showWelcome = false
     }
 
@@ -1031,5 +1261,93 @@ private struct KartYigini: View {
         .padding(14)
         .frame(width: 270)
         .background { KartZemini(cizgi: true, golge: 0.1) }
+    }
+}
+
+// "Ayını kendin kur"un parçası: hazır kalem ve yazılan tutar
+private struct Blok: Identifiable {
+    let kalem: Motor.Sablon
+    var tutar: String
+    var id: String { kalem.id }
+}
+
+// Aya oturmuş parça: aylık karşılığıyla (3 ayda bir 55 → 18,33)
+private struct AyParcasi: Identifiable {
+    let id: String
+    let ad: String
+    let gelir: Bool
+    let aylik: Double
+    let renk: Color
+    var tarih = ""      // ilk ödeme günü (YYYY-MM-DD)
+    var tutar = 0.0     // bir ödemenin tutarı (aylik: aya düşen payı)
+}
+
+// Kurulan ay: ay sonunda kalan (gelir yoksa düzenli giderlerin toplamı) ve parçaların yan yana dizildiği çubuk. Çubuğun
+// boyu gelir ile giderlerin büyüğü; giderler renk renk, akışta girilen kart / harcamanın bu ayki ödemesi gri, kalan yeşil
+private struct KurulanAy: View {
+    let parcalar: [AyParcasi]
+    let buAy: Double
+    let baslik: String
+
+    var body: some View {
+        let gelir = parcalar.filter(\.gelir).reduce(0.0) { $0 + $1.aylik }
+        let giderler = parcalar.filter { !$0.gelir && $0.aylik > 0 }
+        let duzenli = giderler.reduce(0.0) { $0 + $1.aylik }
+        let gider = duzenli + buAy   // ay sonunda kalan, kartın bu ayki ödemesinden de sonra
+        let kalan = gelir - gider
+        Kart {
+            KartBasligi(baslik, alt: parcalar.count < 2 ? nil : L("{0} parça", parcalar.count))   // tekili çevrilmez ("1 pieces")
+            VStack(alignment: .leading, spacing: 4) {
+                Text(gelir > 0 ? L("Ay sonunda kalan") : L("Aylık düzenli giderler")).font(.subheadline).foregroundStyle(Tema.metin2)
+                BuyukTutar(deger: gelir > 0 ? kalan : duzenli, boyut: 40, renk: gelir > 0 && kalan < 0 ? Tema.tehlike : Tema.metin)
+                    .contentTransition(.numericText())
+            }
+            cubuk(giderler: giderler, gelir: gelir, gider: gider)
+            if gelir > 0 || gider > 0 {
+                Akan(aralik: 12, satirAraligi: 6) {
+                    if gelir > 0 { lejant(Tema.iyi, "\(L("Gelir")) \(Bicim.tl(gelir, fraction: false))") }
+                    ForEach(giderler) { p in lejant(p.renk, p.ad) }
+                    if buAy > 0.004 { lejant(Tema.nakit, L("Bu ay ödenecek")) }
+                }
+            }
+        }
+        .animation(.snappy(duration: 0.3), value: parcalar.map(\.aylik))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func cubuk(giderler: [AyParcasi], gelir: Double, gider: Double) -> some View {
+        let toplam = max(gelir, gider)
+        // Dilimler: giderler, bu ayki ödeme, kalan. Genişlikler aralıklardan sonra kalan alana sığdırılır; küçük dilim en az
+        // 3 pt (görünsün), toplam taşarsa hepsi aynı oranda küçülür (sondakiler kırpılmasın)
+        let tutarlar = giderler.map(\.aylik) + [buAy > 0.004 ? buAy : 0, gelir > gider ? gelir - gider : 0]
+        return GeometryReader { g in
+            let dolu = tutarlar.filter { $0 > 0 }.count
+            let alan = max(g.size.width - CGFloat(max(dolu - 1, 0)) * 2, 0)
+            let ham = tutarlar.map { $0 > 0 && toplam > 0 ? max(CGFloat($0 / toplam) * alan, 3) : 0 }
+            let olcek = min(1, alan / max(ham.reduce(0, +), 1))
+            let pay = { (i: Int) in ham[i] * olcek }
+            HStack(spacing: 2) {
+                if toplam <= 0 {
+                    Capsule().fill(Tema.yuzey3).frame(maxWidth: .infinity)
+                } else {
+                    ForEach(Array(giderler.enumerated()), id: \.element.id) { i, p in
+                        RoundedRectangle(cornerRadius: 4).fill(p.renk).frame(width: pay(i))
+                            .transition(.scale(scale: 0.2, anchor: .leading).combined(with: .opacity))
+                    }
+                    if buAy > 0.004 { RoundedRectangle(cornerRadius: 4).fill(Tema.nakit).frame(width: pay(giderler.count)) }
+                    if gelir > gider { RoundedRectangle(cornerRadius: 4).fill(Tema.iyi.opacity(0.3)).frame(width: pay(giderler.count + 1)) }
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .frame(height: 22)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+
+    private func lejant(_ renk: Color, _ ad: String) -> some View {
+        HStack(spacing: 5) {
+            Circle().fill(renk).frame(width: 8, height: 8)
+            Text(ad).font(.caption).foregroundStyle(Tema.metin2).lineLimit(1)
+        }
     }
 }

@@ -876,6 +876,7 @@ struct HarcamaFormu: View {
                         card = "nakit"
                         bnpl = false
                         tekrar = true
+                        if let c = s.category { category = c }
                         kaynak = "preset"
                         Analitik.olay("preset_used", ["id": s.id])
                     }

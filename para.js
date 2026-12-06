@@ -79,7 +79,8 @@
   const DEFAULT_FEATURES = { installments: "secondary", bnpl: [], apr: false, markets: false, bankEmails: false, excelImport: false, bonus: false, presets: [] };
   const EU_BNPL = ["klarna", "paypal"];
   // Hazır kalemler: { id, side ("in" gelir, "out" gider), desc, hint, every? (ay; varsayılan 1), repeat? (N kez; yoksa
-  // süresiz), month? (ilk tarihin ayı, 1–12), day? (ayın günü) }. desc ve hint Türkçe anahtardır, görünürken çevrilir
+  // süresiz), month? (ilk tarihin ayı, 1–12; süresiz tekrarda döngünün bir ayı), day? (ayın günü), category? (giderin
+  // harcama kategorisi, kategori.js) }. desc ve hint Türkçe anahtardır, görünürken çevrilir
   // (dil/<kod>.json; Hollandaca adı parantezde kalır). Tutar kişiye göre değiştiği için yazılmaz.
   const NL_PRESETS = [
     { id: "vakantiegeld", side: "in", desc: "Tatil parası (vakantiegeld)", hint: "Brüt yıllık maaşın en az %8'i; çoğu işveren Mayıs'ta öder", every: 12, month: 5, day: 25 },
@@ -90,6 +91,20 @@
     { id: "energie", side: "out", desc: "Enerji (energie)", hint: "Aylık avans; yıl sonu hesabı (jaarafrekening) ayrıca gelir", day: 1 },
     { id: "gemeentebelastingen", side: "out", desc: "Belediye vergileri (gemeentebelastingen)", hint: "Çoğu belediyede Şubat'tan 10 taksit", repeat: 10, month: 2, day: 28 },
     { id: "motorrijtuigenbelasting", side: "out", desc: "Taşıt vergisi (motorrijtuigenbelasting)", hint: "Üç ayda bir", every: 3 },
+  ];
+  // Almanya: tarih yazılmayanlar bugünden başlar (Kindergeld'in günü çocuk parası numarasına göre değişir). Rundfunkbeitrag
+  // üç aylık dönemin ortasında peşin (15 Şubat, Mayıs, Ağustos, Kasım: presetDate döngüdeki sıradakini verir)
+  const DE_PRESETS = [
+    { id: "urlaubsgeld", side: "in", desc: "Tatil parası (Urlaubsgeld)", hint: "Sözleşmende varsa; çoğu zaman Haziran maaşıyla", every: 12, month: 6, day: 28 },
+    { id: "weihnachtsgeld", side: "in", desc: "Yılbaşı ikramiyesi (Weihnachtsgeld)", hint: "Sözleşmende varsa; çoğu zaman Kasım maaşıyla", every: 12, month: 11, day: 28 },
+    { id: "kindergeld", side: "in", desc: "Çocuk parası (Kindergeld)", hint: "Çocuk başına her ay; günü çocuk parası numarasına göre değişir" },
+    { id: "miete", side: "out", desc: "Kira (Warmmiete)", hint: "Ek giderler (Nebenkosten) dahil; ayın üçüncü iş gününe kadar", day: 1, category: "ev" },
+    { id: "strom", side: "out", desc: "Elektrik (Strom)", hint: "Aylık avans (Abschlag); yıl sonu hesabı ayrıca gelir", day: 1, category: "fatura" },
+    { id: "rundfunkbeitrag", side: "out", desc: "Yayın katkı payı (Rundfunkbeitrag)", hint: "Hane başına, üç ayda bir: Şubat, Mayıs, Ağustos ve Kasım ortası", every: 3, month: 2, day: 15, category: "fatura" },
+    { id: "deutschlandticket", side: "out", desc: "Deutschlandticket", hint: "Aylık abonelik, ayın başında", day: 1, category: "ulasim" },
+    { id: "handy", side: "out", desc: "Telefon ve internet", hint: "Hat ve ev interneti", category: "fatura" },
+    { id: "kfz_versicherung", side: "out", desc: "Araç sigortası (Kfz-Versicherung)", hint: "Çoğu sigortada yılda bir, 1 Ocak'ta", every: 12, month: 1, day: 1, category: "ulasim" },
+    { id: "kfz_steuer", side: "out", desc: "Taşıt vergisi (Kfz-Steuer)", hint: "Yılda bir, otomatik ödeme talimatıyla", every: 12, category: "ulasim" },
   ];
   const GULF = { installments: "primary", bnpl: ["tabby", "tamara"] };
   const PRIMARY = { installments: "primary" };
@@ -104,7 +119,8 @@
     KR: PRIMARY,
     // Hollanda: achteraf betalen; in3, Riverty ve Billink 3 ödeme, ayda bir (taksit.js bnplPlan)
     NL: { bnpl: ["klarna", "riverty", "in3", "billink", "paypal"], presets: NL_PRESETS },
-    DE: { bnpl: EU_BNPL }, AT: { bnpl: EU_BNPL }, BE: { bnpl: EU_BNPL },
+    // Almanya: hazır gelir / giderler (Miete, Strom, Rundfunkbeitrag, Deutschlandticket…)
+    DE: { bnpl: EU_BNPL, presets: DE_PRESETS }, AT: { bnpl: EU_BNPL }, BE: { bnpl: EU_BNPL },
     SE: { bnpl: EU_BNPL }, NO: { bnpl: EU_BNPL }, DK: { bnpl: EU_BNPL }, FI: { bnpl: EU_BNPL },
     FR: { bnpl: ["klarna", "paypal", "alma"] }, ES: { bnpl: EU_BNPL }, IT: { bnpl: ["klarna", "paypal", "scalapay"] },
     AE: GULF, SA: GULF, QA: GULF, KW: GULF,
@@ -127,8 +143,14 @@
     const last = (yy, mm) => new Date(Date.UTC(yy, mm, 0)).getUTCDate();
     const at = (yy, mm) => `${yy}-${String(mm).padStart(2, "0")}-${String(Math.min(day, last(yy, mm))).padStart(2, "0")}`;
     if (x?.month) {
-      if (x.month < mo || (x.month === mo && Math.min(day, last(y, mo)) < d)) y++;
-      return at(y, x.month);
+      // Süresiz tekrarda ay döngünün biridir (every 3, month 2: Şubat, Mayıs, Ağustos, Kasım); sayılı tekrar o ayda başlar
+      const step = !x.repeat && (x.every ?? 1) > 1 && (x.every ?? 1) < 12 ? x.every : 12;
+      for (let k = 0; k <= 12; k++) {
+        const mm = ((mo - 1 + k) % 12) + 1, yy = y + Math.floor((mo - 1 + k) / 12);
+        if (((mm - x.month) % step + step) % step !== 0) continue;
+        if (k === 0 && Math.min(day, last(yy, mm)) < d) continue;
+        return at(yy, mm);
+      }
     }
     if (Math.min(day, last(y, mo)) < d) { mo++; if (mo > 12) { mo = 1; y++; } }
     return at(y, mo);
@@ -139,6 +161,26 @@
     if ((x?.every ?? 1) !== 1) out.every = x.every;
     return out;
   }
+  // ── Ayın planı (ilk açılışta "Ayını kur"; iPhone KarsilamaEkrani) ──
+  // Kullanıcının parça parça kurduğu ay: önce maaş, sonra ülkenin hazır giderleri ve gelirleri; ülkenin hazır kalemi
+  // yoksa her yerde geçen temel giderler. Kalemler presets biçimindedir (presetDate / presetRepeat ile kaydedilir).
+  const PLAN_SALARY = { id: "maas", side: "in", desc: "Maaş", hint: "Eline geçen net tutar" };
+  const PLAN_BASICS = [
+    { id: "kira", side: "out", desc: "Kira", hint: "Ayın başında", day: 1, category: "ev" },
+    { id: "faturalar", side: "out", desc: "Faturalar", hint: "Elektrik, su, ısınma", category: "fatura" },
+    { id: "telefon", side: "out", desc: "Telefon ve internet", hint: "Hat ve ev interneti", category: "fatura" },
+    { id: "ulasim", side: "out", desc: "Ulaşım", hint: "Toplu taşıma ya da yakıt", category: "ulasim" },
+    { id: "abonelikler", side: "out", desc: "Abonelikler", hint: "Dizi, müzik, spor salonu", category: "eglence" },
+    { id: "sigorta", side: "out", desc: "Sigorta", hint: "Sağlık, konut, araç", category: "diger" },
+  ];
+  function planItems(code) {
+    const own = features(code).presets;
+    const list = own.length ? own : PLAN_BASICS.map(x => ({ ...x }));
+    return [{ ...PLAN_SALARY }, ...list.filter(x => x.side === "out"), ...list.filter(x => x.side === "in")];
+  }
+  // Kalemin aylık karşılığı (3 ayda bir 55 → 18,33)
+  const perMonth = (x, amount) => amount / Math.max(1, x?.every ?? 1);
+
   // Para biriminden ülke, ülkesi bilinmeyen eski çağrılar için: yalnızca tek ülkenin para birimiyse o ülke (TRY → TR,
   // USD → US); euro gibi birden çok ülkeninki null (özellikler varsayılan)
   function countryOfHome(home) {
@@ -169,7 +211,7 @@
     return out;
   }
 
-  const api = { CURRENCIES, COUNTRIES, DEFAULT_COUNTRY, DEFAULT_HOME, currency, isCurrency, country, homeOfCountry, homeOf, FEATURES, DEFAULT_FEATURES, features, countryOfHome, presetDate, presetRepeat, marketsFor, aprFor, bnplFor, bonusFor, commonForeign, homeRates, zoneOfCountry, isZone };
+  const api = { CURRENCIES, COUNTRIES, DEFAULT_COUNTRY, DEFAULT_HOME, currency, isCurrency, country, homeOfCountry, homeOf, FEATURES, DEFAULT_FEATURES, features, countryOfHome, presetDate, presetRepeat, PLAN_SALARY, PLAN_BASICS, planItems, perMonth, marketsFor, aprFor, bnplFor, bonusFor, commonForeign, homeRates, zoneOfCountry, isZone };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Para = api;
 })(this);

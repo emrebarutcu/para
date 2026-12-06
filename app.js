@@ -5395,7 +5395,8 @@ function renderEntryPresets(show) {
       window.Analitik?.event("preset_used", { id: x.id });
       if (x.side === "out") {
         els.entrySheet.close();
-        openPurchaseSheet(null, { personId: f.person.value, desc: L(x.desc), total: 0, asset: HOME, date, ...rep });
+        openPurchaseSheet(null, { personId: f.person.value, desc: L(x.desc), total: 0, asset: HOME, date, ...rep,
+          ...(x.category ? { category: x.category, categoryBy: "user" } : {}) });
         return;
       }
       for (const c of els.entryPresetChips.children) c.classList.toggle("active", c === b);

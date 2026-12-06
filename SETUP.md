@@ -160,6 +160,12 @@ Varlık, nakit ya da içgörü hesabına dokunan değişiklikten sonra çalışt
   iPhone örnek verisinde Hollanda (`-ulke NL`). Şema değişmedi (`purchases.bnpl` her küçük harfli sağlayıcıyı alır; eski
   istemciler in3'ü silmez, aylık taksit gibi gösterir). MCP: `add_purchase` `bnpl` sağlayıcıya göre varsayılan ödeme sayısı
   (in3 / Riverty / Billink 3), `everyDays` sağlayıcıdan.
+  **Almanya:** hazır gelir / giderler (`para.js` `presets`: Miete, Strom, Rundfunkbeitrag üç ayda bir, Deutschlandticket,
+  Kfz-Versicherung, Urlaubs- / Weihnachtsgeld, Kindergeld; giderin kategorisi de dolar), kategori modeline Almanca anlam
+  kelimeleri, iPhone örnek verisinde Almanya (`-ulke DE`). **"Ayını kendin kur"** (iPhone karşılaması, harcamadan sonra):
+  kullanıcı maaşını ve düzenli giderlerini parça parça ekler, ay çubuğu ve "ay sonunda kalan" canlı değişir; kayıtlar
+  gerçek (gelir `add_entry`, gider nakit ve tekrarlayan `add_purchase`). Kartı olmayan da akışı bitirir (önceden harcamayı
+  atlayınca akış kapanıyordu). Şema ve MCP değişmedi.
 - **1.4.0** — **Etiketler** (yukarıda 4 → Etiketler; `ETIKETLER.md`): harcamaya birden fazla etiket ve etiketin raporu
   (gezinin toplam maliyeti, ödenen / kalan, dağılım), eski harcamaları etiketleme, yeniden adlandırma / birleştirme,
   silme. **Yayından önce** (web `main`'e birleşince yayına çıkar; `sql.yml` geçiş dosyasını birleşmede kendisi
@@ -330,7 +336,7 @@ bilgiyi ülkeye göre verir, doğrulama da ona göre) aynı tabloya bakar.
 | `apr` (kartın faizi, döner kredi) | US, CA, GB, AU, NZ, JP | yok |
 | `markets` (fon / hisse, para piyasası fonları), `bankEmails`, `excelImport` | TR | yok |
 | `bonus` (bonus ödemesi, ボーナス払い; kartta bonus ayları) | JP | yok |
-| `presets` (hazır düzenli gelir / giderler: dokununca açıklama, ilk tarih ve tekrar dolar; gelirler gelir formunda, giderler harcama formunda nakit — web'de gelir formundaki gider harcama formuna geçer) | NL: vakantiegeld (yılda bir, Mayıs), dertiende maand, toeslagen, huur, zorgverzekering, energie, gemeentebelastingen (10 taksit), motorrijtuigenbelasting (3 ayda bir) | yok |
+| `presets` (hazır düzenli gelir / giderler: dokununca açıklama, ilk tarih ve tekrar dolar; gelirler gelir formunda, giderler harcama formunda nakit — web'de gelir formundaki gider harcama formuna geçer) | NL: vakantiegeld (yılda bir, Mayıs), dertiende maand, toeslagen, huur, zorgverzekering, energie, gemeentebelastingen (10 taksit), motorrijtuigenbelasting (3 ayda bir). DE: Urlaubsgeld (Haziran), Weihnachtsgeld (Kasım), Kindergeld, Warmmiete, Strom, Rundfunkbeitrag (üç ayda bir; Şubat, Mayıs, Ağustos, Kasım 15), Deutschlandticket, Handy und Internet, Kfz-Versicherung (1 Ocak), Kfz-Steuer. Giderin kategorisi de dolar (`category`) | yok |
 
 Kayıtlı veri bozulmaz: ülkede olmayan bir sağlayıcıyla (ya da APR'yle) kaydedilmiş harcama / kart görünür, düzenlenir, o değer
 kalır; yalnızca yeni bir yabancı değer seçilemez. Sağlayıcıların adları `taksit.js` `BNPL_NAMES`'te. Yeni bir özellik:
@@ -553,7 +559,7 @@ yenileme, iptal, gelir (Sales and Trends → Subscriptions); **PostHog** uygulam
   `revenue` ve `currency` (PostHog → Revenue analytics'te bu özellik seçilir); sandbox gelir sayılmaz.
 - Karşılama hunisi (iPhone ilk açılış akışı, `Uygulama/Karsilama.swift`, `Ekranlar/KarsilamaEkrani.swift`): yalnızca yeni
   kurulum. `onboarding_started` (deneme girişi, bir kez; `variant`), `onboarding_step_viewed` / `onboarding_step_completed`
-  (`step`: intro, card, cutoff, purchase, aha, auto_add, assistant; `seconds`, `method`) / `onboarding_step_skipped` (`reason`, `seconds`),
+  (`step`: intro, card, cutoff, purchase, build, aha, auto_add, assistant; `seconds`, `method`) / `onboarding_step_skipped` (`reason`, `seconds`),
   `onboarding_aha_viewed` (`reminder_offered`: hatırlatma teklifi göründü mü), `onboarding_add_another`,
   `onboarding_closed` (`step`, `seconds`: o adımda geçen süre), `onboarding_backgrounded`, `onboarding_completed`
   (`assistant` adımı: Premium'u olmayana "Planın hazır"dan sonra yapay zekâ asistanı ekranı; "Premium'u gör" →
@@ -561,7 +567,11 @@ yenileme, iptal, gelir (Sales and Trends → Subscriptions); **PostHog** uygulam
   `onboarding_step_skipped` `reason: not_now`; ekran kapanınca akış biter; `auto_add` adımı (1.5.0): "Planın hazır"dan
   sonra, Apple Pay / SMS kurulmamışsa kendiliğinden ekleme ekranı; "Devam" → `onboarding_step_completed` `method`: wallet,
   sms (kurulum ekranı açıldı) ya da continue, "Sonra kurarım" → `onboarding_step_skipped` `reason: later`, ✕ → `reason:
-  closed` ve akış biter; `onboarding_completed` → `auto_add_opened`: wallet, sms, none)
+  closed` ve akış biter; `onboarding_completed` → `auto_add_opened`: wallet, sms, none; `build` adımı (1.5.0, "Ayını
+  kendin kur"): harcamadan sonra, maaş ve ülkenin düzenli giderleri (`para.js` `planItems`) parça parça; "Ayımı kaydet" →
+  `onboarding_plan_built` (`blocks`, `income`, `items`: kalemlerin kimlikleri, ör. `maas,miete,rundfunkbeitrag`,
+  `with_card`, `seconds`) ve `onboarding_step_completed` `method: built`; `onboarding_aha_viewed` ve `onboarding_completed`
+  → `plan_blocks`)
   (`path`: offline, account, closed), `activation_reached` (ödeme planı ilk kez göründü; `via_flow`). Akıştan gelen
   `card_added`, `purchase_added`, `reminders_enabled`, `started_without_account` olaylarında `source: onboarding`.
 - Banka e-postaları (iPhone): `inbox_added` (`count`), `inbox_test_received` (deneme e-postası geldi),

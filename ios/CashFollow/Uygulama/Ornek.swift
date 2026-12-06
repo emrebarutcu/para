@@ -8,8 +8,9 @@ import UIKit
 // 7: CashFollow Premium ödeme ekranı, 8: yapay zekâ asistanı, 9: Özet'te yeri gelince görünen kartlar — biten taksit,
 // ay kapanışı, 10: banka mesajları, 11: bildirimler, 12: etiketler, 13: etiket raporu, 14: etiketli harcamanın formu,
 // 15: eski harcamaları etiketleme, 16: Apple Pay harcamaları, 17: gelir formu, 18: boş harcama formu, 19: şimdi al sonra öde'li harcama; "-bos" ile verisiz). Örnek veride Premium açıktır, "-ucretsiz" ile ücretsiz sürüm
-// (kilitler) görünür. Turda "tanitimN" (0…6; 6: kendiliğinden ekleme, 5: asistan) ilk açılış akışının N. ekranı (KarsilamaEkrani, cevaplar dolu; "-bos" ile);
-// "tanitimNbos" o adımın cevabı boş (kart adı yazılmamış, kesim günü seçilmemiş).
+// (kilitler) görünür. Turda "tanitimN" (0…7; 7: "Ayını kendin kur", 6: kendiliğinden ekleme, 5: asistan) ilk açılış akışının N. ekranı (KarsilamaEkrani, cevaplar dolu; "-bos" ile);
+// "tanitimNbos" o adımın cevabı boş (kart adı yazılmamış, kesim günü seçilmemiş); "tanitim4ay" "Planın hazır" kurulmuş bir ayla
+// (örnek maaş ve giderler kaydedilir: turda ondan sonraki ekranlarda da görünür).
 // Gerçek kullanımda hiçbiri yoktur. Gerçek ilk açılış akışını simülatörde denemek: yeni kurulumda "-karsilama".
 enum Ornek {
     private static func deger(_ ad: String) -> Int? {
@@ -53,7 +54,8 @@ enum Ornek {
     // "otomatik" adımı: Harcamalar'ın üstünde Apple Pay'den eklenen harcamanın bildirimi (örnek verinin kartıyla,
     // EpostaBildirim.bildir'in metniyle)
     static var bildirimMetni: String {
-        let kart = ulke == "TR" ? "Bonus" : ulke == "US" ? "Chase Sapphire" : "Visa Platinum"
+        let kart = ulke == "TR" ? "Bonus" : ulke == "US" ? "Chase Sapphire" : ulke == "NL" ? "ICS Visa World Card"
+            : ulke == "DE" ? "DKB Visa" : "Visa Platinum"
         let tutar = ulke == "TR" ? 245 : olcek == 1 ? 6.45 : (6.45 * olcek).rounded()
         return [L("Kahve"), Bicim.tl(tutar), kart].joined(separator: " · ")
     }
@@ -188,6 +190,19 @@ enum Ornek {
     // Hollanda (-ulke NL): Hollanda işyerleri, kart otomatik ödenir (döner kredi yok), Pay in 4 yerine in3, tatil
     // parası (vakantiegeld) yılda bir, banka kredisi yerine DUO öğrenim kredisi (35 yıl)
     private static var nl: Bool { ulke == "NL" }
+    // Almanya (-ulke DE): Alman işyerleri, kart otomatik ödenir (döner kredi yok), Klarna, Rundfunkbeitrag üç ayda bir,
+    // Weihnachtsgeld yılda bir (Kasım)
+    private static var de: Bool { ulke == "DE" }
+    // Yerel kart otomatik ödenen ülkeler (elle ödeme, faiz ve ekstre ödemesi yok)
+    private static var otomatikKart: Bool { nl || de }
+    // Bugün ya da önceki en son 28 Kasım (Weihnachtsgeld'in ilk tarihi)
+    private static var sonKasim: String {
+        let cal = Calendar(identifier: .gregorian), bugun = Date()
+        var c = cal.dateComponents([.year], from: bugun)
+        c.month = 11; c.day = 28
+        let bu = cal.date(from: c) ?? bugun
+        return Bicim.key(bu <= bugun ? bu : cal.date(byAdding: .year, value: -1, to: bu) ?? bu)
+    }
     // Bugün ya da önceki en son 25 Mayıs (vakantiegeld'in ilk tarihi; bakiyeye girmiş olsun)
     private static var sonMayis: String {
         let cal = Calendar(identifier: .gregorian), bugun = Date()
@@ -205,32 +220,42 @@ enum Ornek {
             if let card { p["cardId"] = card }
             return p
         }
-        var sam = harcama("p9", nl ? "Zalando" : "Nike", "amex", 180, 1, 9, "alisveris")
+        var sam = harcama("p9", nl || de ? "Zalando" : "Nike", "amex", 180, 1, 9, "alisveris")
         sam["personId"] = "sam"
         var kira = harcama("p10", yerel ? L("Kira") : "Rent", nil, 2400, 1, 150, "ev")
         kira["repeat"] = 0
-        let gezi = nl ? "Lissabon" : "Hawaii"
-        var ucak = harcama("p4", nl ? "KLM" : yerel ? L("Uçak bileti") : "Delta flight", "chase", 486, 1, 25, "seyahat")
+        let gezi = nl ? "Lissabon" : de ? "Mallorca" : "Hawaii"
+        var ucak = harcama("p4", nl ? "KLM" : de ? "Lufthansa" : yerel ? L("Uçak bileti") : "Delta flight", "chase", 486, 1, 25, "seyahat")
         ucak["tags"] = [gezi]
-        var yemek = harcama("p5", nl ? "Time Out Market" : yerel ? "Starbucks" : "Chipotle", "amex", 24.80, 1, 2, "yeme")
+        var yemek = harcama("p5", nl ? "Time Out Market" : de ? "Tapas Bar" : yerel ? "Starbucks" : "Chipotle", "amex", 24.80, 1, 2, "yeme")
         yemek["tags"] = [gezi]
         var spotify = harcama("p11", "Spotify", "chase", 11.99, 1, 120, "eglence")
         spotify["repeat"] = 0
+        // Almanya: Rundfunkbeitrag üç ayda bir, nakit (otomatik ödeme talimatı)
+        var rundfunk = harcama("p14", L("Yayın katkı payı (Rundfunkbeitrag)"), nil, 55.08, 1, 113, "fatura")
+        rundfunk["repeat"] = 0
+        rundfunk["every"] = 3
         // Pay in 4 (Klarna, banka kartından) ve döner kredi: Chase elle ödeniyor (APR %24,99); son ekstresinin (son
         // ödeme günü 28) asgarisinden fazlası ödendi, kalanı faiziyle sonraki ekstreye devretti
-        var dyson = nl ? harcama("p12", "Coolblue", nil, 699, 3, 10, "ev") : harcama("p12", "Dyson Airwrap", nil, 499.99, 4, 10, "alisveris")
+        var dyson = nl ? harcama("p12", "Coolblue", nil, 699, 3, 10, "ev")
+            : de ? harcama("p12", "MediaMarkt", nil, 499.99, 4, 10, "elektronik")
+            : harcama("p12", "Dyson Airwrap", nil, 499.99, 4, 10, "alisveris")
         dyson["bnpl"] = nl ? "in3" : "klarna"
         let son = sonEkstre(28)
         var macbook = harcama("p13", "MacBook Air", "chase", 1299, 1, 0, "elektronik")
         macbook["date"] = gunOnce(son, 45)
-        // Hollanda'da kart otomatik ödenir: elle ödeme, faiz ve ekstre ödemesi yok
-        var chase: [String: Any] = ["id": "chase", "name": nl ? "ICS Visa World Card" : yerel ? "Visa Platinum" : "Chase Sapphire",
+        // Hollanda ve Almanya'da kart otomatik ödenir: elle ödeme, faiz ve ekstre ödemesi yok
+        var chase: [String: Any] = ["id": "chase", "name": nl ? "ICS Visa World Card" : de ? "DKB Visa" : yerel ? "Visa Platinum" : "Chase Sapphire",
                                     "limit": tutar(nl ? 5000 : 12000), "cutoffDay": 3, "dueDay": 28, "color": 0, "trackSince": gun(-150)]
-        if !nl { chase["manualSince"] = gunOnce(son, 20); chase["apr"] = 24.99 }
+        if !otomatikKart { chase["manualSince"] = gunOnce(son, 20); chase["apr"] = 24.99 }
         var girisler: [[String: Any]] = [
             ["id": "e1", "personId": "ben", "asset": para, "amount": tutar(6200), "desc": yerel ? L("Maaş") : "Paycheck", "date": gun(-150), "repeat": 0],
             ["id": "e2", "personId": "ben", "asset": para, "amount": tutar(9500), "desc": yerel ? L("Açılış bakiyesi") : "Opening balance", "date": gun(-151)],
         ]
+        if de {
+            girisler.append(["id": "e3", "personId": "ben", "asset": para, "amount": 2800, "desc": L("Yılbaşı ikramiyesi (Weihnachtsgeld)"),
+                             "date": sonKasim, "repeat": 0, "every": 12])
+        }
         if nl {
             girisler.append(["id": "e3", "personId": "ben", "asset": para, "amount": 4100, "desc": L("Tatil parası (vakantiegeld)"),
                              "date": sonMayis, "repeat": 0, "every": 12])
@@ -246,24 +271,26 @@ enum Ornek {
             ["id": "d2", "kind": "person", "side": "receivable", "personId": "ben", "party": "Alex", "asset": para, "amount": tutar(250),
              "principal": tutar(250), "date": gun(-12), "due": gun(10)],
         ]
-        if !nl { borclar.append(["id": "d3", "kind": "payment", "personId": "ben", "cardId": "chase", "amount": tutar(500), "date": gunOnce(son, 1)]) }
+        if !otomatikKart { borclar.append(["id": "d3", "kind": "payment", "personId": "ben", "cardId": "chase", "amount": tutar(500), "date": gunOnce(son, 1)]) }
+        var harcamalar: [[String: Any]] = [
+            harcama("p1", "iPhone 17 Pro", "amex", 1199, 12, 40, "elektronik"),
+            harcama("p2", nl ? "Albert Heijn" : de ? "REWE" : yerel ? L("Market") : "Whole Foods", "chase", 142.35, 1, 4, "market"),
+            harcama("p3", nl ? "Jumbo" : de ? "Lidl" : yerel ? "Amazon" : "Trader Joe's", "chase", 88.20, 1, 11, "market"),
+            ucak,
+            yemek,
+            harcama("p6", nl ? "NS" : de ? "Deutsche Bahn" : "Shell", "chase", 52.10, 1, 6, "ulasim"),
+            harcama("p7", yerel ? "IKEA" : "IKEA sofa", "amex", 1350, 6, 70, "ev"),
+            harcama("p8", "Netflix", "chase", 15.49, 1, 3, "eglence"),
+            sam, kira, spotify, dyson, macbook,
+        ]
+        if de { harcamalar.append(rundfunk) }
         return [
             "people": [["id": "ben", "name": L("Ben"), "color": 0], ["id": "sam", "name": "Sam", "color": 1]],
             "cards": [
                 chase,
                 ["id": "amex", "name": "Amex Gold", "limit": tutar(8000), "cutoffDay": 18, "dueDay": 12, "color": 2, "trackSince": gun(-150)],
             ],
-            "installments": [
-                harcama("p1", "iPhone 17 Pro", "amex", 1199, 12, 40, "elektronik"),
-                harcama("p2", nl ? "Albert Heijn" : yerel ? L("Market") : "Whole Foods", "chase", 142.35, 1, 4, "market"),
-                harcama("p3", nl ? "Jumbo" : yerel ? "Amazon" : "Trader Joe's", "chase", 88.20, 1, 11, "market"),
-                ucak,
-                yemek,
-                harcama("p6", nl ? "NS" : "Shell", "chase", 52.10, 1, 6, "ulasim"),
-                harcama("p7", yerel ? "IKEA" : "IKEA sofa", "amex", 1350, 6, 70, "ev"),
-                harcama("p8", "Netflix", "chase", 15.49, 1, 3, "eglence"),
-                sam, kira, spotify, dyson, macbook,
-            ],
+            "installments": harcamalar,
             "entries": girisler,
             "debts": borclar,
         ]
@@ -323,7 +350,7 @@ struct GrafikGalerisi: View {
         }
     }
 
-    private var ornekEtiket: String { ulke == "TR" ? "Kapadokya" : ulke == "NL" ? "Lissabon" : "Hawaii" }
+    private var ornekEtiket: String { ulke == "TR" ? "Kapadokya" : ulke == "NL" ? "Lissabon" : ulke == "DE" ? "Mallorca" : "Hawaii" }
 
     // Özet'te yeri gelince görünen kartlar, örnek değerlerle (gerçek veride tarihe bağlıdır): biten taksidin kutlaması,
     // "geçen ayın özeti hazır" ve ay kapanışının kartı
@@ -380,7 +407,7 @@ struct TurEkrani: View {
             if ad.hasPrefix("galeri"), let n = Int(ad.dropFirst(6)) {
                 GrafikGalerisi(sayfa: n)
             } else if ad.hasPrefix("tanitim"), let n = Int(ad.dropFirst(7).prefix(while: \.isNumber)) {
-                KarsilamaEkrani(baslangic: n, ornek: true, ornekBos: ad.hasSuffix("bos"))
+                KarsilamaEkrani(baslangic: n, ornek: true, ornekBos: ad.hasSuffix("bos"), ornekAy: ad.hasSuffix("ay"))
             } else if ad == "otomatik" {
                 // Harcamalar ve üstünde "Apple Pay'den eklendi" bildirimi (mağaza görüntüsü)
                 Sekmeler(sekme: $sekme).overlay(alignment: .top) { OrnekBildirim(metin: Ornek.bildirimMetni) }
