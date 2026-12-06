@@ -1705,5 +1705,8 @@
  "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Voeg de opdracht één keer toe; daarna zeg je gewoon „Hé Siri, aankoop toevoegen” zonder de appnaam.",
  "Ne kadar?": "Hoeveel?",
  "Eklendi: {0}, {1} ({2}).": "Toegevoegd: {0}, {1} ({2}).",
- "Eklendi: {0}, {1}, {2} taksit ({3}).": "Toegevoegd: {0}, {1}, {2} termijnen ({3})."
+ "Eklendi: {0}, {1}, {2} taksit ({3}).": "Toegevoegd: {0}, {1}, {2} termijnen ({3}).",
+ "Hangi kartla? {0}": "Met welke kaart? {0}",
+ "\"{0}\" adlı kart bulamadım.": "Ik heb geen kaart met de naam „{0}” gevonden.",
+ "{0} ya da {1}": "{0} of {1}"
 }

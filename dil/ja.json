@@ -1705,5 +1705,8 @@
  "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "ショートカットを一度追加すれば、アプリ名なしで「Hey Siri、支出を追加」と言うだけです。",
  "Ne kadar?": "いくら？",
  "Eklendi: {0}, {1} ({2}).": "追加しました：{0}、{1}（{2}）。",
- "Eklendi: {0}, {1}, {2} taksit ({3}).": "追加しました：{0}、{1}、{2}回払い（{3}）。"
+ "Eklendi: {0}, {1}, {2} taksit ({3}).": "追加しました：{0}、{1}、{2}回払い（{3}）。",
+ "Hangi kartla? {0}": "どのカードで？{0}",
+ "\"{0}\" adlı kart bulamadım.": "「{0}」というカードが見つかりません。",
+ "{0} ya da {1}": "{0}または{1}"
 }
