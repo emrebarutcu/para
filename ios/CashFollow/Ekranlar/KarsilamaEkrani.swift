@@ -54,6 +54,7 @@ struct KarsilamaEkrani: View {
     var baslangic = 0       // ekran görüntüleri: açılacak adım (Ornek.swift TurEkrani, "tanitimN")
     var ornek = false       // ekran görüntüsü: cevaplar dolu; analitik, bildirim izni ve pencerenin kapanması yok
     var ornekBos = false    // ekran görüntüsü: açılan adımın cevabı boş (kart adı yazılmamış, kesim günü seçilmemiş)
+    var ornekAy = false     // ekran görüntüsü: "Planın hazır" kurulmuş bir ayla ("tanitim4ay")
 
     @State private var adim: Adim = .giris
     @State private var hazir = false
@@ -727,6 +728,11 @@ struct KarsilamaEkrani: View {
             if baslangic >= 4, ((try? model.read("list_purchases", ["status": "all", "limit": 1]) as HarcamaListesi)?.count ?? 0) == 0 {
                 harcamayiKaydet()
             }
+            if ornekAy, baslangic == 4 {
+                kalemler = model.motor?.planItems() ?? []
+                bloklar = zip(kalemler.prefix(4), ornekTutarlar).map { Blok(kalem: $0, tutar: $1) }
+                ayiKaydet()
+            }
         } else {
             ulke = Karsilama.varsayilanUlke(kayitli: Depo.offlineCountry, bolge: Locale.current.region?.identifier,
                                             paraBirimi: Locale.current.currency?.identifier, ulkeler: model.constants?.countries ?? [])
@@ -879,14 +885,15 @@ struct KarsilamaEkrani: View {
         if bloklar.isEmpty { return L("Bir parça ekle") }
         return bloklar.contains { (Bicim.parse($0.tutar) ?? 0) > 0 } ? nil : L("Tutarı yaz")
     }
-    // Gelir yeşil; giderler eklenme sırasıyla serinin renkleri
+    // Gelir yeşil; giderler eklenme sırasıyla serinin yeşil olmayan renkleri (gelirle karışmasın)
     private func renk(_ id: String) -> Color {
         guard let b = bloklar.first(where: { $0.id == id }) else {
             return kurulan.first { $0.id == id }?.renk ?? Tema.nakit
         }
         if b.kalem.side == "in" { return Tema.iyi }
         let giderler = bloklar.filter { $0.kalem.side != "in" }
-        return Tema.seri(giderler.firstIndex { $0.id == id } ?? 0)
+        let sira = [0, 1, 3, 4, 6, 7]
+        return Tema.seri(sira[(giderler.firstIndex { $0.id == id } ?? 0) % sira.count])
     }
 
     // Adıma ilk gelişte: parçalar, akışta girilenin bu ayki ödemesi; maaş hazır eklenir (odakta)
@@ -896,8 +903,7 @@ struct KarsilamaEkrani: View {
         guard !ayGoruldu else { return }
         ayGoruldu = true
         if ornek {
-            let tutarlar = Ornek.ulke == "TR" ? ["45000", "20000", "2500", "1200"] : ["3200", "1150", "95", 55.08.formatted(.number.precision(.fractionLength(2)).grouping(.never))]
-            bloklar = zip(kalemler.prefix(4), tutarlar).map { Blok(kalem: $0, tutar: ornekBos ? "" : $1) }
+            bloklar = zip(kalemler.prefix(4), ornekTutarlar).map { Blok(kalem: $0, tutar: ornekBos ? "" : $1) }
             return
         }
         if let maas = kalemler.first(where: { $0.side == "in" }) {
@@ -907,6 +913,12 @@ struct KarsilamaEkrani: View {
                 blokOdak = maas.id
             }
         }
+    }
+
+    // Örnek ay: maaş, kira, faturalar, dördüncü kalem (yerel biçimde: en_US'de "55,08" 5508 okunur)
+    private var ornekTutarlar: [String] {
+        Ornek.ulke == "TR" ? ["45000", "20000", "2500", "1200"]
+            : ["3200", "1150", "95", 55.08.formatted(.number.precision(.fractionLength(2)).grouping(.never))]
     }
 
     private func blokEkle(_ k: Motor.Sablon) {
@@ -1280,13 +1292,14 @@ private struct KurulanAy: View {
     var body: some View {
         let gelir = parcalar.filter(\.gelir).reduce(0.0) { $0 + $1.aylik }
         let giderler = parcalar.filter { !$0.gelir && $0.aylik > 0 }
-        let gider = giderler.reduce(0.0) { $0 + $1.aylik } + buAy
+        let duzenli = giderler.reduce(0.0) { $0 + $1.aylik }
+        let gider = duzenli + buAy   // ay sonunda kalan, kartın bu ayki ödemesinden de sonra
         let kalan = gelir - gider
         Kart {
             KartBasligi(baslik, alt: parcalar.count < 2 ? nil : L("{0} parça", parcalar.count))   // tekili çevrilmez ("1 pieces")
             VStack(alignment: .leading, spacing: 4) {
                 Text(gelir > 0 ? L("Ay sonunda kalan") : L("Aylık düzenli giderler")).font(.subheadline).foregroundStyle(Tema.metin2)
-                BuyukTutar(deger: gelir > 0 ? kalan : gider, boyut: 40, renk: gelir > 0 && kalan < 0 ? Tema.tehlike : Tema.metin)
+                BuyukTutar(deger: gelir > 0 ? kalan : duzenli, boyut: 40, renk: gelir > 0 && kalan < 0 ? Tema.tehlike : Tema.metin)
                     .contentTransition(.numericText())
             }
             cubuk(giderler: giderler, gelir: gelir, gider: gider)

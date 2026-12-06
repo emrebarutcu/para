@@ -9,7 +9,8 @@ import UIKit
 // ay kapanışı, 10: banka mesajları, 11: bildirimler, 12: etiketler, 13: etiket raporu, 14: etiketli harcamanın formu,
 // 15: eski harcamaları etiketleme, 16: Apple Pay harcamaları, 17: gelir formu, 18: boş harcama formu, 19: şimdi al sonra öde'li harcama; "-bos" ile verisiz). Örnek veride Premium açıktır, "-ucretsiz" ile ücretsiz sürüm
 // (kilitler) görünür. Turda "tanitimN" (0…7; 7: "Ayını kendin kur", 6: kendiliğinden ekleme, 5: asistan) ilk açılış akışının N. ekranı (KarsilamaEkrani, cevaplar dolu; "-bos" ile);
-// "tanitimNbos" o adımın cevabı boş (kart adı yazılmamış, kesim günü seçilmemiş).
+// "tanitimNbos" o adımın cevabı boş (kart adı yazılmamış, kesim günü seçilmemiş); "tanitim4ay" "Planın hazır" kurulmuş bir ayla
+// (örnek maaş ve giderler kaydedilir: turda ondan sonraki ekranlarda da görünür).
 // Gerçek kullanımda hiçbiri yoktur. Gerçek ilk açılış akışını simülatörde denemek: yeni kurulumda "-karsilama".
 enum Ornek {
     private static func deger(_ ad: String) -> Int? {
@@ -406,7 +407,7 @@ struct TurEkrani: View {
             if ad.hasPrefix("galeri"), let n = Int(ad.dropFirst(6)) {
                 GrafikGalerisi(sayfa: n)
             } else if ad.hasPrefix("tanitim"), let n = Int(ad.dropFirst(7).prefix(while: \.isNumber)) {
-                KarsilamaEkrani(baslangic: n, ornek: true, ornekBos: ad.hasSuffix("bos"))
+                KarsilamaEkrani(baslangic: n, ornek: true, ornekBos: ad.hasSuffix("bos"), ornekAy: ad.hasSuffix("ay"))
             } else if ad == "otomatik" {
                 // Harcamalar ve üstünde "Apple Pay'den eklendi" bildirimi (mağaza görüntüsü)
                 Sekmeler(sekme: $sekme).overlay(alignment: .top) { OrnekBildirim(metin: Ornek.bildirimMetni) }
