@@ -1726,8 +1726,5 @@
  "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "단축어를 한 번 추가하면 앱 이름 없이 \"Siri야, 지출 추가\"라고만 말하면 됩니다.",
  "Ne kadar?": "얼마예요?",
  "Eklendi: {0}, {1} ({2}).": "추가됨: {0}, {1} ({2}).",
- "Eklendi: {0}, {1}, {2} taksit ({3}).": "추가됨: {0}, {1}, {2}개월 할부 ({3}).",
- "Hangi kartla? {0}": "어떤 카드로요? {0}",
- "\"{0}\" adlı kart bulamadım.": "\"{0}\" 카드를 찾지 못했어요.",
- "{0} ya da {1}": "{0} 또는 {1}"
+ "Eklendi: {0}, {1}, {2} taksit ({3}).": "추가됨: {0}, {1}, {2}개월 할부 ({3})."
 }
