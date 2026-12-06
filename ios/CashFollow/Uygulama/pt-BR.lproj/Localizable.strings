@@ -4,7 +4,7 @@
 "Tutar" = "Valor";
 "Ne alındı?" = "O que você comprou?";
 "Taksit sayısı" = "Número de parcelas";
-"Harcama formunu açar. Tutar, ne alındığı ve taksit sayısı verilirse form dolu gelir." = "Abre o formulário de compra. Se você informar o valor, o que comprou e o número de parcelas, o formulário já vem preenchido.";
+"Tutarı, ne alındığını ve kartı sorar; harcamayı uygulamayı açmadan ekler." = "Pergunta o valor, o que você comprou e o cartão, e adiciona a compra sem abrir o app.";
 "Bu ay ödenecek tutarı, ödeneni ve kalanı söyler." = "Informa o que vence este mês, o que já foi pago e o que falta.";
 
 /* Banka mesajından harcama eylemi (Kisayollar.swift → BankaMesajiEkle) */

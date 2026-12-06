@@ -1702,5 +1702,8 @@
  "Kahve": "Café",
  "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "Para dizer só \"Adicionar compra\": no app Atalhos, crie um atalho novo, adicione a ação \"Adicionar compra\" do CashFollow e dê ao atalho o nome \"Adicionar compra\".",
  "\"Harcama ekle\" kısayolunu ekle": "Adicionar o atalho \"Adicionar compra\"",
- "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Adicione o atalho uma vez; depois é só dizer \"E aí Siri, adicionar compra\" sem o nome do app."
+ "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Adicione o atalho uma vez; depois é só dizer \"E aí Siri, adicionar compra\" sem o nome do app.",
+ "Ne kadar?": "Quanto?",
+ "Eklendi: {0}, {1} ({2}).": "Adicionado: {0}, {1} ({2}).",
+ "Eklendi: {0}, {1}, {2} taksit ({3}).": "Adicionado: {0}, {1}, {2} parcelas ({3})."
 }
