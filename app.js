@@ -490,6 +490,7 @@ const els = {
   assetEqLine: $("assetEqLine"), assetEq: $("assetEq"), assetIncl: $("assetIncl"),
   entryFilter: $("entryFilter"), assetGrid: $("assetGrid"), holdWrap: $("holdWrap"), entryWrap: $("entryWrap"),
   assetPanel: $("assetPanel"), assetRange: $("assetRange"), assetSum: $("assetSum"), assetChart: $("assetChart"), assetNote: $("assetNote"), assetLock: $("assetLock"),
+  entryPresetField: $("entryPresetField"), entryPresetChips: $("entryPresetChips"), entryPresetHint: $("entryPresetHint"),
   entrySheet: $("entrySheet"), entryForm: $("entryForm"), entryTitle: $("entryTitle"), entryDelete: $("entryDelete"),
   entryUnit: $("entryUnit"), assetChips: $("assetChips"), entryPersonChips: $("entryPersonChips"), entryPreview: $("entryPreview"),
   entryRepeat: $("entryRepeat"), entryDateLabel: $("entryDateLabel"), entryRepeatField: $("entryRepeatField"),
@@ -528,7 +529,7 @@ const els = {
   dateRow: $("dateRow"), dateVal: $("dateVal"), categoryRow: $("categoryRow"), categoryVal: $("categoryVal"), personVal: $("personVal"),
   repeatRow: $("repeatRow"), repeatVal: $("repeatVal"), purchaseRepeat: $("purchaseRepeat"), assetRow: $("assetRow"), assetVal: $("assetVal"),
   purchaseAssetChips: $("purchaseAssetChips"), countField: $("countField"), cardField: $("cardField"),
-  planSeg: $("planSeg"), bnplField: $("bnplField"), bnplChips: $("bnplChips"), bnplHint: $("bnplHint"),
+  planSeg: $("planSeg"), bnplField: $("bnplField"), bnplChips: $("bnplChips"), bnplHint: $("bnplHint"), bnplLabel: $("bnplLabel"),
   cardSheet: $("cardSheet"), cardForm: $("cardForm"), cardTitle: $("cardTitle"),
   cardDelete: $("cardDelete"), cardPreview: $("cardPreview"), cardHint: $("cardHint"), cardColors: $("cardColors"),
   cardDebt: $("cardDebt"), cardPayMode: $("cardPayMode"), trackPreview: $("trackPreview"),
@@ -2343,7 +2344,8 @@ function purchaseRow({ p, pays, plan, left, paid, next }, today) {
   meta.append(tag);
   if (p.date) meta.append(el("span", "", fmtDayShort(p.date) + " " + T.yearOf(T.parseDate(p.date).idx)));
   if (code !== HOME) meta.append(el("span", "", L(V.asset(code).name)));
-  if (T.bnpl(p)) meta.append(el("span", "", `${T.bnplName(p)} · Pay in ${plan}`));   // şimdi al sonra öde: 2 haftada bir
+  // Şimdi al sonra öde: Pay in 4 (2 haftada bir) adıyla; ayda bir ödenen (in3, Riverty, Billink) taksit sayısıyla
+  if (T.bnpl(p)) meta.append(el("span", "", `${T.bnplName(p)} · ${T.bnplDays(p) >= 28 ? L("{0} taksit", plan) : `Pay in ${plan}`}`));
   else if (T.bonus(p) && cardById(p.cardId)) meta.append(el("span", "", T.bonusName(p, cardById(p.cardId))));   // bonus ödemesi (Japonya)
   else if (plan > 1 || !rule) meta.append(el("span", "", plan > 1 ? L("{0} taksit", plan) : L("Peşin")));
   if (rule) meta.append(el("span", "", R.label(p) + (rule.n ? " · " + L("{0} kez", rule.n) : "")));
@@ -4211,6 +4213,8 @@ function openPurchaseSheet(p, draft) {
   const providers = provider && !FEAT.bnpl.includes(provider) ? [provider, ...FEAT.bnpl] : FEAT.bnpl;
   const chosen = provider ?? (providers.includes(lastBnpl) ? lastBnpl : providers[0]);
   els.bnplChips.replaceChildren(...providers.map(id => radioChip("bnplProvider", id, T.bnplName({ bnpl: id }), id === chosen)));
+  // Sağlayıcıların hepsi Pay in 4'se öyle yazılır; Hollanda'nın 3 aylık ödemesi (in3…) varsa genel ad
+  els.bnplLabel.textContent = providers.every(id => T.bnplPlan(id).count === 4) ? L("Pay in 4 (şimdi al sonra öde)") : L("Şimdi al sonra öde");
   f.elements.bnpl.checked = !!provider;
   f.elements.bonus.value = T.bonus(src) ? String(src.count) : "";
 
@@ -4541,7 +4545,7 @@ function collectPurchase() {
   const foreign = asset !== HOME;   // döviz / altın: kartsız, peşin
   const desc = f.desc.value.trim();
   const amount = V.round(parseAmount(f.amount.value), asset);
-  // Şimdi al sonra öde (ülkede varsa): 4 ödeme, 2 haftada bir; tekrarlamaz
+  // Şimdi al sonra öde (ülkede varsa): sağlayıcının planı (taksit.js bnplPlan); tekrarlamaz
   const bnpl = !foreign && els.bnplChips.children.length && f.bnpl.checked ? f.bnplProvider.value || null : null;
   // Taksidin öne çıkmadığı ülkede "Peşin" seçiliyse tek ödeme
   const single = FEAT.installments === "secondary" && f.plan.value !== "1";
@@ -4550,7 +4554,9 @@ function collectPurchase() {
   // Bonus ödemesi (Japonya, FEAT.bonus): kartlı, tarihli, tekrarlamayan harcamada; 1 tek bonus, 2 iki bonusa bölünmüş
   const bonusOk = bonusAllowed() && !foreign && !bnpl && !!cardById(f.card.value) && rep.repeat == null;
   const bonus = bonusOk && date ? Number(f.bonus.value) || 0 : 0;
-  const count = foreign ? 1 : bnpl ? 4 : bonus || (single ? 1 : Math.round(Number(f.count.value || 1)));
+  // Düzenlenen harcamanın sağlayıcısı değişmediyse kayıttaki ödeme sayısı (asistan 2–12 yazabilir), yoksa planınki
+  const bnplCount = editing && T.bnpl(editing) && editing.bnpl === bnpl ? editing.count : T.bnplPlan(bnpl).count;
+  const count = foreign ? 1 : bnpl ? bnplCount : bonus || (single ? 1 : Math.round(Number(f.count.value || 1)));
   const errors = [];
   if (!(amount > 0)) errors.push("amount");
   if (!desc) errors.push("desc");
@@ -4611,7 +4617,10 @@ function updatePurchasePreview() {
   els.bnplField.hidden = code !== HOME || !els.bnplChips.children.length;
   els.bnplChips.hidden = !p.bnpl;
   const parts = p.bnpl && p.total > 0 && p.date ? T.bnplAmounts(p) : null;
-  els.bnplHint.textContent = parts ? L("Bugün {0}, sonra 2 haftada bir 3 × {1}", fmt(parts[0]), fmt(parts.at(-1))) : "";
+  const monthly = p.bnpl && T.bnplDays(p) >= 28;
+  els.bnplHint.textContent = !parts ? ""
+    : monthly ? L("Bugün {0}, sonra ayda bir {1} × {2}", fmt(parts[0]), parts.length - 1, fmt(parts.at(-1)))
+    : L("Bugün {0}, sonra 2 haftada bir {1} × {2}", fmt(parts[0]), parts.length - 1, fmt(parts.at(-1)));
   els.purchaseForm.querySelector(".amount-input .cur").textContent = a.symbol;
   els.purchaseForm.elements.amount.dataset.amount = a.digits;
   els.perRow.hidden = !(p.count > 1) || !!p.bnpl || bonus;
@@ -5364,10 +5373,44 @@ function openEntrySheet(e, asset, draft) {
   f.elements.desc.value = e?.desc ?? draft?.desc ?? "";
   f.elements.date.value = e?.date ?? T.todayKey();
   renderRepeat(els.entryRepeat, e ?? draft);
+  renderEntryPresets(!e && !draft && !V.MARKETS[kind]);
   syncChecked(f);
   updateEntryForm();
   openSheet(els.entrySheet);
   if (!e) (V.MARKETS[kind] && !m ? f.elements.ticker : f.elements.amount).focus();
+}
+
+// Ülkenin hazır düzenli gelir / giderleri (para.js presets): dokununca açıklama, ilk tarih ve tekrar dolar, tutarı
+// kullanıcı yazar. Gider harcamadır: harcama formuna (nakit, tekrarıyla) geçilir. Yalnızca yeni girişte.
+function renderEntryPresets(show) {
+  const list = show ? FEAT.presets : [];
+  els.entryPresetField.hidden = !list.length;
+  els.entryPresetHint.textContent = "";
+  els.entryPresetChips.replaceChildren(...list.map(x => {
+    const b = el("button", "chip", L(x.desc));
+    b.type = "button";
+    b.addEventListener("click", () => {
+      const f = els.entryForm.elements;
+      const rep = P.presetRepeat(x), date = P.presetDate(x, T.todayKey());
+      window.Analitik?.event("preset_used", { id: x.id });
+      if (x.side === "out") {
+        els.entrySheet.close();
+        openPurchaseSheet(null, { personId: f.person.value, desc: L(x.desc), total: 0, asset: HOME, date, ...rep });
+        return;
+      }
+      for (const c of els.entryPresetChips.children) c.classList.toggle("active", c === b);
+      f.asset.value = HOME;
+      f.dir.value = "in";
+      f.desc.value = L(x.desc);
+      f.date.value = date;
+      renderRepeat(els.entryRepeat, rep);
+      els.entryPresetHint.textContent = L(x.hint);
+      syncChecked(els.entryForm);
+      updateEntryForm();
+      f.amount.focus();
+    });
+    return b;
+  }));
 }
 
 // Formdaki fon / hisse: { kind: "FON" | "BIST", code: "FON:AFT" | null, query }
@@ -5590,6 +5633,11 @@ els.entryForm.addEventListener("input", e => {
     if (!V.MARKETS[f.asset.value] && f.dir.value === "out") f.dir.value = "in";
   }
   if (e.target.name === "price") priceTouched = true;
+  // Hazır kalemden sonra açıklama, varlık, yön ya da tekrar değişince ipucu ve seçili kalem kalkar
+  if (!["amount", "date", "person", "price", "settle"].includes(e.target.name)) {
+    els.entryPresetHint.textContent = "";
+    for (const c of els.entryPresetChips.children) c.classList.remove("active");
+  }
   if (e.target.name === "dir" || e.target.name === "settle") syncChecked(els.entryForm);
   if (e.target.name === "dir" && e.target.value === "out" && !entryMarket()) {
     // Çıkış harcamadır: yazılanlar harcama formuna taşınır

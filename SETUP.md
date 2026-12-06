@@ -154,6 +154,12 @@ Varlık, nakit ya da içgörü hesabına dokunan değişiklikten sonra çalışt
   ve telefondaki model her dilde okur). Geçiş yok. İsteğe bağlı: `app_config`'e `wallet_shortcut_url` (hazır kısayol;
   boşken kurulum eylem seçilerek anlatılır). MCP: `list_inbox` satırlarında `source: "wallet"`, `walletCard`, `cash`
   (yalnızca iPhone'un kendi listesinde; sunucudaki asistan görmez).
+  **Hollanda:** Şimdi al sonra öde'de Riverty, in3 ve Billink (3 ödeme, 30 günde bir; `taksit.js` `bnplPlan`;
+  formun adı sağlayıcıların hepsi Pay in 4 değilse "Şimdi al sonra öde"). Gelir / gider formunda Hollanda'nın hazır
+  kalemleri (`para.js` `presets`: vakantiegeld, huur, zorgverzekering…). Kategori modeline birkaç Hollandaca anlam kelimesi;
+  iPhone örnek verisinde Hollanda (`-ulke NL`). Şema değişmedi (`purchases.bnpl` her küçük harfli sağlayıcıyı alır; eski
+  istemciler in3'ü silmez, aylık taksit gibi gösterir). MCP: `add_purchase` `bnpl` sağlayıcıya göre varsayılan ödeme sayısı
+  (in3 / Riverty / Billink 3), `everyDays` sağlayıcıdan.
 - **1.4.0** — **Etiketler** (yukarıda 4 → Etiketler; `ETIKETLER.md`): harcamaya birden fazla etiket ve etiketin raporu
   (gezinin toplam maliyeti, ödenen / kalan, dağılım), eski harcamaları etiketleme, yeniden adlandırma / birleştirme,
   silme. **Yayından önce** (web `main`'e birleşince yayına çıkar; `sql.yml` geçiş dosyasını birleşmede kendisi
@@ -320,10 +326,11 @@ bilgiyi ülkeye göre verir, doğrulama da ona göre) aynı tabloya bakar.
 | Özellik | Nerede | Başka yerde |
 |---|---|---|
 | `installments` "primary": taksit seçenekleri formda hep açık | TR, JP, KR, AE, SA, QA, KW (ve listeye eklenince IL, Latin Amerika) | "secondary": form peşin başlar, taksit "Taksitli"nin arkasında; taksit hiçbir yerde gizlenmez |
-| `bnpl` (Pay in 4) sağlayıcıları, sonda hep Diğer | US: Klarna, Afterpay, Affirm, PayPal, Zip, Sezzle · CA: Klarna, Afterpay, Affirm, PayPal · GB: Klarna, Clearpay, PayPal · AU: Afterpay, Zip, Klarna, PayPal · NZ: Afterpay, Zip, Klarna · DE AT NL BE SE NO DK FI ES: Klarna, PayPal · FR: + Alma · IT: + Scalapay · AE SA QA KW: Tabby, Tamara | yok |
+| `bnpl` (Pay in 4) sağlayıcıları, sonda hep Diğer | US: Klarna, Afterpay, Affirm, PayPal, Zip, Sezzle · CA: Klarna, Afterpay, Affirm, PayPal · GB: Klarna, Clearpay, PayPal · AU: Afterpay, Zip, Klarna, PayPal · NZ: Afterpay, Zip, Klarna · NL: Klarna, Riverty, in3, Billink, PayPal · DE AT BE SE NO DK FI ES: Klarna, PayPal · FR: + Alma · IT: + Scalapay · AE SA QA KW: Tabby, Tamara. Plan `taksit.js` `bnplPlan`: Pay in 4 (4 ödeme, 14 günde bir); in3, Riverty, Billink 3 ödeme, 30 günde bir | yok |
 | `apr` (kartın faizi, döner kredi) | US, CA, GB, AU, NZ, JP | yok |
 | `markets` (fon / hisse, para piyasası fonları), `bankEmails`, `excelImport` | TR | yok |
 | `bonus` (bonus ödemesi, ボーナス払い; kartta bonus ayları) | JP | yok |
+| `presets` (hazır düzenli gelir / giderler: dokununca açıklama, ilk tarih ve tekrar dolar; gelirler gelir formunda, giderler harcama formunda nakit — web'de gelir formundaki gider harcama formuna geçer) | NL: vakantiegeld (yılda bir, Mayıs), dertiende maand, toeslagen, huur, zorgverzekering, energie, gemeentebelastingen (10 taksit), motorrijtuigenbelasting (3 ayda bir) | yok |
 
 Kayıtlı veri bozulmaz: ülkede olmayan bir sağlayıcıyla (ya da APR'yle) kaydedilmiş harcama / kart görünür, düzenlenir, o değer
 kalır; yalnızca yeni bir yabancı değer seçilemez. Sağlayıcıların adları `taksit.js` `BNPL_NAMES`'te. Yeni bir özellik:
@@ -571,9 +578,10 @@ yenileme, iptal, gelir (Sales and Trends → Subscriptions); **PostHog** uygulam
   Etkisi: `wallet_received` / `sms_received` ilk 7 günde, `auto_add_setup_opened` olanlarla olmayanlarda; ilk hafta geri dönüş.
 - Kayıt, bildirim ve geri dönüş (iPhone; ürün çalışmasının ölçüleri): `purchase_added` olayında `source` kaydın nereden
   geldiğini söyler (`manual`, `suggestion`: işyeri önerisi, `repeat`: "Yine", `email` / `sms` / `wallet`: onay bekleyen banka e-postası,
-  mesajı ya da Apple Pay işlemi, `shortcut`: "Harcama ekle" kısayolu;
+  mesajı ya da Apple Pay işlemi, `shortcut`: "Harcama ekle" kısayolu, `preset`: ülkenin hazır gideri;
   web'de `web`) — otomatik ve yarı otomatik kaydın payı bununla, kayıt süresi `add_opened` ile `purchase_added` arasından
-  ölçülür. `merchant_suggestion_used` (öneriye dokunuldu), `notification_opened` (`kind`: payment, cutoff,
+  ölçülür. `merchant_suggestion_used` (öneriye dokunuldu), `preset_used` (gelir ya da harcama formunda ülkenin hazır kalemine
+  dokunuldu; `id`, ör. vakantiegeld; kayıtta `entry_added` → `preset`, harcamada `source: preset`), `notification_opened` (`kind`: payment, cutoff,
   installment_finished, month_summary, inbox), `installment_finished_shown` (kutlama kartı ilk kez göründü; `count`),
   `month_summary_opened` (`source`: overview, notification), `month_summary_shared`. Kısayollar (App Intents,
   `Uygulama/Kisayollar.swift`): `shortcut_run` (`intent`: add_purchase, due_this_month); tepedeki iyi haber satırı
@@ -1048,7 +1056,8 @@ Tasarım ve kararlar: `ETIKETLER.md`. Öncelik sadelik: etiket ekle, toplamı g�
   açık gelir), harcama satırında `#etiket` (dokununca rapor), Harcamalar → **Etiketler** görünümü, rapor penceresi.
 - **iPhone:** formda Etiketler (`HarcamalarEkrani.swift` `etiketAlani`), Harcamalar → Etiketler ve rapor
   (`EtiketlerEkrani.swift`; üç iş sağ üstteki menüde), harcama ayrıntısında etiket (dokununca rapor). Örnek veride
-  "Kapadokya" (ABD'de "Hawaii"); galeri 12–15.
+  "Kapadokya" (ABD'de "Hawaii", Hollanda'da "Lissabon"); galeri 12–15. Galeri 17 gelir formu, 18 boş harcama formu (ülkenin hazır
+  kalemleri), 19 şimdi al sonra öde'li harcama (`-ulke NL` ile in3).
 - **Asistan:** `add_purchase` / `update_purchase` `tags` (düzenlemede verilen liste eskisinin yerine geçer, null siler),
   `list_purchases` `tag`, `from` / `to`; `tag_summary` (etiketsiz: bütün etiketler), `tag_purchases` (kimlikle ya da
   tarih aralığıyla ekle / çıkar), `rename_tag` (boş ad siler).

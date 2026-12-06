@@ -223,6 +223,8 @@ struct HareketFormu: View {
     @State private var people: [Kisi] = []
     @State private var error: String?
     @State private var saving = false
+    @State private var sablonlar: [Motor.Sablon] = []   // ülkenin hazır gelirleri (Hollanda: vakantiegeld…); giderler harcama formunda
+    @State private var sablon: Motor.Sablon?            // seçilen hazır kalem: tekrarı (yıllık, 10 kez…) onunla, açıklama değişse de
 
     private var market: Bool { kind == "FON" || kind == "BIST" }
     private var asset: String { market ? "\(kind):\(ticker.trimmingCharacters(in: .whitespaces).uppercased())" : kind }
@@ -240,6 +242,7 @@ struct HareketFormu: View {
                     case .gelir, .gider:
                         TextField(L("Tutar ({0})", Bicim.homeSymbol), text: $amount).keyboardType(.decimalPad)
                         TextField(gercekTur == .gelir ? L("Ne geliri? (ör. Maaş)") : L("Ne için? (ör. Kira)"), text: $desc)
+                        if duzenle == nil, !sablonlar.isEmpty { sablonSatiri }
                     case .doviz:
                         Picker(L("Hangisi"), selection: $kind) {
                             ForEach(dovizler) { a in Text(Bicim.paraAdi(a.code, a.name)).tag(a.code) }
@@ -274,9 +277,9 @@ struct HareketFormu: View {
                 }
                 if (gercekTur == .gelir || gercekTur == .gider) && duzenle?.repeat == nil {
                     Section {
-                        Toggle(L("Her ay tekrarla"), isOn: $monthly)
+                        Toggle(tekrarEtiketi, isOn: $monthly)
                     } footer: {
-                        Text(gercekTur == .gelir ? L("Maaş gibi düzenli gelirler her ay Nakit grafiğine girer.") : L("Kartla ödenen harcamaları Harcamalar'dan ekle; burası nakit ödemeler için."))
+                        Text(tekrarAlti)
                     }
                 }
                 if gercekTur == .doviz {
@@ -311,6 +314,36 @@ struct HareketFormu: View {
         }
     }
 
+    // Hazır kalemler: dokununca açıklama, ilk tarih ve tekrar dolar; tutarı kullanıcı yazar
+    private var sablonSatiri: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(sablonlar) { s in
+                    SablonDugmesi(sablon: s, secili: sablon?.id == s.id) {
+                        // Seçiliye yeniden dokununca bırakılır (tekrar her aya döner)
+                        if sablon?.id == s.id { sablon = nil; return }
+                        sablon = s
+                        desc = s.desc
+                        date = Bicim.date(s.date) ?? date
+                        monthly = true
+                        Analitik.olay("preset_used", ["id": s.id])
+                    }
+                }
+            }
+        }
+    }
+
+    // Tekrar düğmesinin adı: seçilen hazır kalemin tekrarı ("12 ayda bir"), yoksa her ay
+    private var tekrarEtiketi: String {
+        guard let s = sablon else { return L("Her ay tekrarla") }
+        return s.tekrar
+    }
+    private var tekrarAlti: String {
+        if let s = sablon { return s.hint }
+        if gercekTur == .gelir { return L("Maaş gibi düzenli gelirler her ay Nakit grafiğine girer.") }
+        return L("Kartla ödenen harcamaları Harcamalar'dan ekle; burası nakit ödemeler için.")
+    }
+
     private var dovizler: [Sabitler.Varlik] {
         let tum = (model.constants?.assets ?? []) + (model.constants?.currencies ?? [])
         var seen = Set<String>()
@@ -339,6 +372,7 @@ struct HareketFormu: View {
             if let p = people.first(where: { $0.name == e.person }) { person = p.id }
             return
         }
+        if tur == .gelir, !maas { sablonlar = model.motor?.presets(side: "in") ?? [] }
         switch tur {
         case .gelir:
             direction = "in"
@@ -367,17 +401,39 @@ struct HareketFormu: View {
             "description": desc.trimmingCharacters(in: .whitespaces), "date": Bicim.key(date), "person": person,
         ]
         let tekrarlanabilir = gercekTur == .gelir || gercekTur == .gider
-        if tekrarlanabilir && monthly && duzenle?.repeat == nil { a["repeat"] = 0 }
+        if tekrarlanabilir && monthly && duzenle?.repeat == nil {
+            a["repeat"] = sablon?.repeat ?? 0
+            if let n = sablon?.every, n != 1 { a["repeat_every"] = n }
+        }
         if gercekTur == .doviz { a["settle"] = settle }
         if let p = Bicim.parse(price), p > 0, market || (gercekTur == .doviz && settle) { a["price"] = p }
         // Fon / hisse kodu ve bugünkü fiyatı Worker'dan (add_entry kodu bunlarla doğrular)
         if market { await model.fetchPrices([asset]) }
         do {
             if let e = duzenle { a["id"] = e.id; try model.write("update_entry", a) } else { try model.write("add_entry", a) }
-            Analitik.olay(duzenle == nil ? "entry_added" : "entry_edited", ["type": gercekTur.rawValue, "repeat": monthly])
+            Analitik.olay(duzenle == nil ? "entry_added" : "entry_edited", ["type": gercekTur.rawValue, "repeat": monthly, "preset": sablon?.id ?? ""])
             dismiss()
         } catch {
             self.error = error.localizedDescription
         }
+    }
+}
+
+// Hazır kalem düğmesi (gelir formunda gelirler, harcama formunda giderler): adı ve tekrarı
+struct SablonDugmesi: View {
+    let sablon: Motor.Sablon
+    let secili: Bool
+    let eylem: () -> Void
+
+    var body: some View {
+        Button(action: eylem) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(sablon.desc).font(.subheadline.weight(.semibold)).foregroundStyle(Tema.metin).lineLimit(1)
+                Text(sablon.tekrar).font(.caption).foregroundStyle(Tema.metin3).lineLimit(1)
+            }
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .background(secili ? Tema.yuzey3 : Tema.yuzey2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 }

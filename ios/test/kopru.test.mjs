@@ -219,6 +219,19 @@ test("ülkeye göre özellikler: setCountry, sabitler ve araçlar (para.js featu
   assert.deepEqual(de.bnplProviders.map(p => p.id), ["klarna", "paypal", "other"]);
   const list = await e.call("list_purchases");
   assert.equal(list.ok.purchases.find(p => p.description === "Coat").bnpl.name, "Clearpay");
+  assert.deepEqual(JSON.parse(K.presets("in")), []);
+  // Hollanda: in3 / Riverty / Billink planlarıyla (3 ödeme, 30 günde bir) ve hazır gelir / giderler
+  K.setCountry("NL");
+  const nl = JSON.parse(K.constants());
+  assert.deepEqual(nl.bnplProviders.map(p => [p.id, p.count, p.days]),
+    [["klarna", 4, 14], ["riverty", 3, 30], ["in3", 3, 30], ["billink", 3, 30], ["paypal", 4, 14], ["other", 4, 14]]);
+  const gelir = JSON.parse(K.presets("in")), gider = JSON.parse(K.presets("out"));
+  assert.deepEqual(gelir.map(x => x.id), ["vakantiegeld", "dertiende", "toeslagen"]);
+  assert.ok(gider.every(x => x.side === "out") && gider.some(x => x.id === "zorgverzekering"));
+  const vg = gelir[0];
+  assert.deepEqual([vg.desc, vg.repeat, vg.every, vg.label], ["Tatil parası (vakantiegeld)", 0, 12, "12 ayda bir"]);
+  assert.match(vg.date, /^\d{4}-05-25$/);
+  assert.equal(JSON.parse(K.presets("")).length, 8);
   // Bilinmeyen ülke Türkiye; yalnızca para birimi verilirse ülke ondan
   K.setCountry("XX");
   assert.equal(JSON.parse(K.constants()).country, "TR");

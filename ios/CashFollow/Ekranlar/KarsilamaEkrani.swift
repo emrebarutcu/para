@@ -195,7 +195,11 @@ struct KarsilamaEkrani: View {
             // götürüyordu (Kasım 2026: Türkiye'de kartı giren 5 kişiden hiçbiri bu adımı bitirmedi); yapılacak iş ve
             // "yaklaşık yeter" güvencesi. Başka ülkede soru kalır (orada bitiriliyordu)
             if saglayici != nil {
-                baslik(L("Pay in 4 ile ne aldın?"), L("Tutarı yaz; dört ödemenin tarihlerini hemen göstereyim."))
+                if payIn4 {
+                    baslik(L("Pay in 4 ile ne aldın?"), L("Tutarı yaz; dört ödemenin tarihlerini hemen göstereyim."))
+                } else {
+                    baslik(L("Sonra ödemeli ne aldın?"), L("Tutarı yaz; ödemelerin tarihlerini hemen göstereyim."))
+                }
             } else if kartId != nil && model.installmentsPrimary {
                 baslik(L("Taksitli bir alışverişini yaz"), L("Yaklaşık tutar yeter; sonra düzeltebilirsin."))
             } else {
@@ -446,13 +450,15 @@ struct KarsilamaEkrani: View {
     // kullanan kart adını yazmadan harcamaya geçer
     private var payIn4Var: Bool { model.bnplAllowed && !model.installmentsPrimary && !saglayicilar.isEmpty }
     private var saglayicilar: [Sabitler.Kategori] { model.bnplProviders().filter { $0.id != "other" } }
+    // Sağlayıcıların hepsi Pay in 4 mü (Hollanda'da in3, Riverty ve Billink 3 ödeme: taksit.js bnplPlan)
+    private var payIn4: Bool { saglayicilar.allSatisfy({ ($0.count ?? 4) == 4 }) }
 
     private var payIn4Secenegi: some View {
         Button { payIn4Sec() } label: {
             HStack(spacing: 12) {
                 Image(systemName: "calendar.badge.clock").font(.title3).foregroundStyle(Tema.marka)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L("Pay in 4 ile ödüyorum")).font(.body.weight(.semibold)).foregroundStyle(Tema.metin)
+                    Text(payIn4 ? L("Pay in 4 ile ödüyorum") : L("Sonra ödemeli alıyorum")).font(.body.weight(.semibold)).foregroundStyle(Tema.metin)
                     Text(saglayicilar.prefix(3).map(\.name).joined(separator: ", ")).font(.footnote).foregroundStyle(Tema.metin2)
                 }
                 Spacer()
@@ -556,7 +562,10 @@ struct KarsilamaEkrani: View {
 
     private var kartAdiTemiz: String { kartAdi.trimmingCharacters(in: .whitespaces) }
     private var kartAdiBos: Bool { kartAdiTemiz.isEmpty }
-    private var taksitSayisi: Int { saglayici != nil ? 4 : kartId == nil ? 1 : taksit }
+    private var taksitSayisi: Int {
+        if let s = saglayici { return saglayicilar.first(where: { $0.id == s })?.count ?? 4 }
+        return kartId == nil ? 1 : taksit
+    }
 
     // Geri: kart kaydedildikten sonra kesime dönülebilir (günler düzeltilir); harcama kaydedildikten sonra dönülmez
     private var geriHedef: Adim? {

@@ -74,8 +74,23 @@
   //   bankEmails    banka e-postaları (Türk bankalarının bildirimleri; eposta.js)
   //   excelImport   Excel içe aktarma (Türkçe sayfa biçimi)
   //   bonus         bonus ödemesi (ボーナス払い): kartlı harcama yaz / kış bonusu ayında ödenir (taksit.js bonus)
-  const DEFAULT_FEATURES = { installments: "secondary", bnpl: [], apr: false, markets: false, bankEmails: false, excelImport: false, bonus: false };
+  //   presets       hazır düzenli gelir / giderler (ülkenin bilinen kalemleri; aşağıda PRESETS): gelir / gider formunda
+  //                 dokununca açıklama, ilk tarih ve tekrar dolar, tutarı kullanıcı yazar
+  const DEFAULT_FEATURES = { installments: "secondary", bnpl: [], apr: false, markets: false, bankEmails: false, excelImport: false, bonus: false, presets: [] };
   const EU_BNPL = ["klarna", "paypal"];
+  // Hazır kalemler: { id, side ("in" gelir, "out" gider), desc, hint, every? (ay; varsayılan 1), repeat? (N kez; yoksa
+  // süresiz), month? (ilk tarihin ayı, 1–12), day? (ayın günü) }. desc ve hint Türkçe anahtardır, görünürken çevrilir
+  // (dil/<kod>.json; Hollandaca adı parantezde kalır). Tutar kişiye göre değiştiği için yazılmaz.
+  const NL_PRESETS = [
+    { id: "vakantiegeld", side: "in", desc: "Tatil parası (vakantiegeld)", hint: "Brüt yıllık maaşın en az %8'i; çoğu işveren Mayıs'ta öder", every: 12, month: 5, day: 25 },
+    { id: "dertiende", side: "in", desc: "13. maaş (dertiende maand)", hint: "Toplu sözleşmende varsa; çoğu zaman Aralık'ta", every: 12, month: 12, day: 25 },
+    { id: "toeslagen", side: "in", desc: "Devlet desteği (toeslagen)", hint: "Sağlık ve kira desteği her ay 20'sine doğru yatar", day: 20 },
+    { id: "huur", side: "out", desc: "Kira (huur)", hint: "Ayın başında", day: 1 },
+    { id: "zorgverzekering", side: "out", desc: "Sağlık sigortası (zorgverzekering)", hint: "Zorunlu temel sigorta, her ay", day: 1 },
+    { id: "energie", side: "out", desc: "Enerji (energie)", hint: "Aylık avans; yıl sonu hesabı (jaarafrekening) ayrıca gelir", day: 1 },
+    { id: "gemeentebelastingen", side: "out", desc: "Belediye vergileri (gemeentebelastingen)", hint: "Çoğu belediyede Şubat'tan 10 taksit", repeat: 10, month: 2, day: 28 },
+    { id: "motorrijtuigenbelasting", side: "out", desc: "Taşıt vergisi (motorrijtuigenbelasting)", hint: "Üç ayda bir", every: 3 },
+  ];
   const GULF = { installments: "primary", bnpl: ["tabby", "tamara"] };
   const PRIMARY = { installments: "primary" };
   const FEATURES = {
@@ -87,7 +102,9 @@
     NZ: { apr: true, bnpl: ["afterpay", "zip", "klarna"] },
     JP: { installments: "primary", apr: true, bonus: true },
     KR: PRIMARY,
-    DE: { bnpl: EU_BNPL }, AT: { bnpl: EU_BNPL }, NL: { bnpl: EU_BNPL }, BE: { bnpl: EU_BNPL },
+    // Hollanda: achteraf betalen; in3, Riverty ve Billink 3 ödeme, ayda bir (taksit.js bnplPlan)
+    NL: { bnpl: ["klarna", "riverty", "in3", "billink", "paypal"], presets: NL_PRESETS },
+    DE: { bnpl: EU_BNPL }, AT: { bnpl: EU_BNPL }, BE: { bnpl: EU_BNPL },
     SE: { bnpl: EU_BNPL }, NO: { bnpl: EU_BNPL }, DK: { bnpl: EU_BNPL }, FI: { bnpl: EU_BNPL },
     FR: { bnpl: ["klarna", "paypal", "alma"] }, ES: { bnpl: EU_BNPL }, IT: { bnpl: ["klarna", "paypal", "scalapay"] },
     AE: GULF, SA: GULF, QA: GULF, KW: GULF,
@@ -98,7 +115,29 @@
   function features(code) {
     const c = String(code ?? "").toUpperCase();
     const f = { ...DEFAULT_FEATURES, ...FEATURES[c] };
-    return { ...f, bnpl: f.bnpl.length ? [...f.bnpl, "other"] : [] };
+    return { ...f, bnpl: f.bnpl.length ? [...f.bnpl, "other"] : [], presets: f.presets.map(x => ({ ...x })) };
+  }
+  // Hazır kalemin bugünden sonraki ilk tarihi ("YYYY-MM-DD"; bugün dahil): month'u varsa o ayın day'i (yoksa bugünün
+  // günü), yalnızca day'i varsa ilk o gün, hiçbiri yoksa bugün. Ay kısaysa son güne çekilir.
+  function presetDate(x, today) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(today ?? ""));
+    if (!m) return null;
+    let y = Number(m[1]), mo = Number(m[2]);
+    const d = Number(m[3]), day = x?.day ?? d;
+    const last = (yy, mm) => new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+    const at = (yy, mm) => `${yy}-${String(mm).padStart(2, "0")}-${String(Math.min(day, last(yy, mm))).padStart(2, "0")}`;
+    if (x?.month) {
+      if (x.month < mo || (x.month === mo && Math.min(day, last(y, mo)) < d)) y++;
+      return at(y, x.month);
+    }
+    if (Math.min(day, last(y, mo)) < d) { mo++; if (mo > 12) { mo = 1; y++; } }
+    return at(y, mo);
+  }
+  // Hazır kalemin tekrarı (tekrar.js alanları): { repeat (N ya da 0 süresiz), every? }
+  function presetRepeat(x) {
+    const out = { repeat: x?.repeat ?? 0 };
+    if ((x?.every ?? 1) !== 1) out.every = x.every;
+    return out;
   }
   // Para biriminden ülke, ülkesi bilinmeyen eski çağrılar için: yalnızca tek ülkenin para birimiyse o ülke (TRY → TR,
   // USD → US); euro gibi birden çok ülkeninki null (özellikler varsayılan)
@@ -130,7 +169,7 @@
     return out;
   }
 
-  const api = { CURRENCIES, COUNTRIES, DEFAULT_COUNTRY, DEFAULT_HOME, currency, isCurrency, country, homeOfCountry, homeOf, FEATURES, DEFAULT_FEATURES, features, countryOfHome, marketsFor, aprFor, bnplFor, bonusFor, commonForeign, homeRates, zoneOfCountry, isZone };
+  const api = { CURRENCIES, COUNTRIES, DEFAULT_COUNTRY, DEFAULT_HOME, currency, isCurrency, country, homeOfCountry, homeOf, FEATURES, DEFAULT_FEATURES, features, countryOfHome, presetDate, presetRepeat, marketsFor, aprFor, bnplFor, bonusFor, commonForeign, homeRates, zoneOfCountry, isZone };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Para = api;
 })(this);

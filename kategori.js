@@ -4,49 +4,62 @@
 // işyeri sözlüğü yoktur. Kullanıcının seçtiği ya da düzelttiği kategori öğrenilir: aynı işyerine (farklı yazılışı dahil)
 // doğrudan verilir, benzer işyerlerinde modelin örneği olur.
 (function (root) {
-  // Sıra arayüzdeki sıradır. words: kategorinin anlamı (Türkçe ve İngilizce kelimeler; işyeri adı değil)
+  // Sıra arayüzdeki sıradır. words: kategorinin anlamı (Türkçe ve İngilizce kelimeler, Hollanda için Hollandaca birkaç
+  // tane; işyeri adı değil)
   const CATEGORIES = [
     { id: "market", name: "Market", hint: "süpermarket, bakkal, manav, kasap", words: [
       "market alışverişi", "süpermarket", "gıda marketi", "bakkal", "manav ve kasap", "gıda ürünleri", "hipermarket",
-      "zincir market mağazası", "toptan gıda", "şarküteri", "süt ekmek yumurta", "grocery store supermarket", "food retail grocery chain"] },
+      "zincir market mağazası", "toptan gıda", "şarküteri", "süt ekmek yumurta", "grocery store supermarket", "food retail grocery chain",
+      "supermarkt boodschappen"] },
     { id: "yeme", name: "Yeme-içme", hint: "restoran, kafe, yemek siparişi", words: [
       "restoran", "kafe ve kahve", "yemek siparişi", "fast food", "lokanta", "pastane tatlıcı", "dondurma", "kahve zinciri",
-      "yemek siparişi uygulaması", "restaurant cafe food", "fast food chain coffee shop"] },
+      "yemek siparişi uygulaması", "restaurant cafe food", "fast food chain coffee shop",
+      "restaurant eetcafé maaltijdbezorging"] },
     { id: "ulasim", name: "Ulaşım", hint: "akaryakıt, taksi, toplu taşıma, otopark, araç bakımı", words: [
       "akaryakıt benzin istasyonu", "petrol", "taksi", "toplu taşıma ulaşım kartı", "otopark", "otoyol köprü geçiş ücreti",
       "araç servisi", "akaryakıt dağıtım şirketi", "taksi uygulaması", "ulaşım kartı dolum", "otoyol geçiş sistemi", "oto bakım",
-      "fuel gas station taxi parking", "fuel company transport"] },
+      "fuel gas station taxi parking", "fuel company transport",
+      "openbaar vervoer trein OV-chipkaart", "tankstation parkeren"] },
     { id: "alisveris", name: "Alışveriş", hint: "giyim, ayakkabı, online alışveriş siteleri", words: [
       "giyim mağazası", "ayakkabı", "kıyafet", "online alışveriş sitesi", "hazır giyim mağazacılık", "moda markası",
-      "ayakkabı mağazası", "e-ticaret pazaryeri", "clothing fashion store", "online shopping marketplace fashion brand"] },
+      "ayakkabı mağazası", "e-ticaret pazaryeri", "clothing fashion store", "online shopping marketplace fashion brand",
+      "kledingwinkel webwinkel"] },
     { id: "elektronik", name: "Elektronik", hint: "telefon cihazı, bilgisayar, televizyon, oyun konsolu", words: [
       "elektronik mağazası", "cep telefonu", "bilgisayar", "televizyon", "oyun konsolu", "teknoloji mağazası",
-      "bilgisayar mağazası", "ses sistemi", "akıllı telefon", "electronics store", "consumer electronics retailer"] },
+      "bilgisayar mağazası", "ses sistemi", "akıllı telefon", "electronics store", "consumer electronics retailer",
+      "elektronicawinkel"] },
     { id: "ev", name: "Ev", hint: "kira, aidat, mobilya, beyaz eşya, ev eşyası", words: [
       "kira", "site aidatı", "mobilya", "beyaz eşya", "ev eşyası dekorasyon", "yapı market", "ev tekstili", "mutfak eşyası",
       "beyaz eşya bayisi", "oturma grubu", "yapı market dekorasyon", "koltuk kanepe", "masa sandalye", "dolap gardırop",
       "avize lamba abajur aydınlatma", "portmanto ayna", "yatak baza", "halı perde", "furniture home appliances",
-      "home furnishing store", "furniture lighting home decor"] },
+      "home furnishing store", "furniture lighting home decor",
+      "huur woning", "meubelwinkel bouwmarkt woonwinkel"] },
     { id: "fatura", name: "Faturalar", hint: "elektrik, su, doğalgaz, internet, cep telefonu faturası", words: [
       "elektrik faturası", "su faturası", "doğalgaz faturası", "internet faturası", "cep telefonu faturası GSM operatörü",
       "telekom operatörü", "mobil operatör", "fiber internet", "elektrik dağıtım şirketi", "su idaresi", "utility bill",
-      "telecom operator utility company"] },
+      "telecom operator utility company",
+      "energieleverancier stroom en gas", "waterbedrijf", "internet en mobiel abonnement"] },
     { id: "saglik", name: "Sağlık ve bakım", hint: "eczane, hastane, doktor, kozmetik, kuaför, spor salonu", words: [
       "eczane", "hastane", "doktor", "diş", "kozmetik kişisel bakım", "kuaför", "spor salonu", "gözlük", "veteriner",
       "sağlık grubu hastanesi", "kozmetik mağazası", "kişisel bakım zinciri", "güzellik", "optik", "pharmacy hospital",
-      "health cosmetics personal care"] },
+      "health cosmetics personal care",
+      "zorgverzekering", "apotheek huisarts tandarts", "drogisterij"] },
     { id: "egitim", name: "Eğitim", hint: "okul, kurs, kitap, kırtasiye", words: [
       "okul ücreti", "kurs", "kitap", "kırtasiye", "online eğitim", "özel ders", "etüt merkezi", "öğrenim ücreti", "kolej",
-      "dil kursu", "online kurs platformu", "education course books", "school tuition online learning"] },
+      "dil kursu", "online kurs platformu", "education course books", "school tuition online learning",
+      "studieboeken cursus opleiding"] },
     { id: "eglence", name: "Eğlence", hint: "dijital abonelik, oyun, sinema, konser", words: [
       "dijital abonelik dizi film", "müzik aboneliği", "oyun", "sinema", "konser bileti", "dizi film platformu", "müzik platformu",
-      "video platformu üyeliği", "oyun platformu", "bilet satış", "streaming subscription games cinema", "streaming service video music"] },
+      "video platformu üyeliği", "oyun platformu", "bilet satış", "streaming subscription games cinema", "streaming service video music",
+      "bioscoop concertkaartjes"] },
     { id: "seyahat", name: "Seyahat", hint: "uçak, otobüs bileti, otel, tatil", words: [
       "uçak bileti havayolu", "otobüs bileti", "otel konaklama", "tatil", "tur", "havayolu şirketi", "otobüs bileti satış",
       "otel rezervasyon sitesi", "tur şirketi", "havalimanı transferi", "tatil rezervasyonu", "flight hotel travel",
-      "airline hotel booking", "resort booking transfer"] },
+      "airline hotel booking", "resort booking transfer",
+      "vliegtickets hotel vakantie"] },
     { id: "diger", name: "Diğer", hint: "hiçbirine uymayan", words: [
-      "noter", "vergi", "bağış", "hediye", "avukat", "harç", "ceza", "sigorta", "kargo"] },
+      "noter", "vergi", "bağış", "hediye", "avukat", "harç", "ceza", "sigorta", "kargo",
+      "gemeentebelastingen", "verzekering"] },
   ];
   // Ad ve ipucu uygulamanın dilinde (dil.js; Türkçede olduğu gibi)
   const D = typeof module === "object" && module.exports ? require("./dil.js") : root.Dil;

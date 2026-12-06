@@ -229,6 +229,17 @@
   // ── Kayıt kolaylıkları, kutlama ve ay kapanışı (icgoru.js; web aynı işlevleri doğrudan çağırır) ──
   const I = root.Icgoru;
   // Harcama formunun işyeri önerileri: q yazılan metin (boşsa en son kullanılanlar)
+  // Ülkenin hazır düzenli gelir / giderleri (para.js presets; side "in" | "out"), bugüne göre ilk tarihleriyle:
+  // [{ id, side, desc, hint, date, repeat, every?, label ("Ayda bir", "12 ayda bir") }]
+  function presets(side) {
+    const today = todayOf();
+    return JSON.stringify(P.features(country).presets.filter(x => !side || x.side === side).map(x => {
+      const rep = P.presetRepeat(x);
+      return { id: x.id, side: x.side, desc: root.Dil.t(x.desc), hint: root.Dil.t(x.hint), date: P.presetDate(x, today), ...rep,
+        label: root.Tekrar.label(rep) };
+    }));
+  }
+
   function merchants(q, limit) {
     return JSON.stringify(I.merchants(loadState(), q || "", Number(limit) || 6));
   }
@@ -269,7 +280,8 @@
   // Formlar için sabitler
   function constants() {
     const f = P.features(country);
-    const provider = id => ({ id, name: T.bnplName({ bnpl: id }), hint: "" });
+    // Sağlayıcı ve planı: count ödeme, days günde bir (taksit.js bnplPlan; Pay in 4 ya da Hollanda'nın 3 aylık ödemesi)
+    const provider = id => ({ id, name: T.bnplName({ bnpl: id }), hint: "", ...T.bnplPlan(id) });
     return JSON.stringify({
       categories: K.CATEGORIES.map(c => ({ id: c.id, name: c.name, hint: c.hint })),
       // Formlarda sunulan varlıklar (ana para birimi, sık kullanılan yabancılar, altın) ve bütün para birimleri
@@ -330,7 +342,7 @@
 
   root.Kopru = {
     loadTools, toScript, setRates, setPrices, setHome, setCountry, setCashDef, setInbox, inboxReleased, smsSkip, smsKind, run, marketCodes, constants, colors, sync, cash, assetPlan, asset,
-    merchants, finishing, monthSummary, cutoffs, parseLine,
+    merchants, presets, finishing, monthSummary, cutoffs, parseLine,
     defaultState: () => JSON.stringify(T.defaultState()),
   };
 })(this);

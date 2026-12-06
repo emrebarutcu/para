@@ -557,6 +557,10 @@ final class Model: ObservableObject {
     var excelImportAllowed: Bool { constants?.excelImport ?? marketsAllowed }  // Excel içe aktarma (web)
     var aprAllowed: Bool { constants?.apr ?? false }      // kartın APR'si (döner kredi)
     var bnplAllowed: Bool { constants?.bnpl ?? false }    // Pay in 4
+    // Şimdi al sonra öde'nin adı: ülkenin sağlayıcılarının hepsi Pay in 4'se o, değilse (Hollanda: in3…) genel ad
+    var bnplAdi: String {
+        (constants?.bnplProviders ?? []).allSatisfy({ ($0.count ?? 4) == 4 }) ? L("Pay in 4") : L("Şimdi al sonra öde")
+    }
     var bonusAllowed: Bool { constants?.bonus ?? false }  // bonus ödemesi (ボーナス払い), Japonya
     // Taksit öne çıkıyor mu: değilse harcama formu peşin başlar, taksit "Taksitli" düğmesinin arkasında
     var installmentsPrimary: Bool { constants?.installments != "secondary" }

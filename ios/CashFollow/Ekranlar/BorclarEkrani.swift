@@ -54,7 +54,7 @@ struct BorclarEkrani: View {
                     // Şimdi al sonra öde: sağlayıcıya kalan (henüz çekilmemiş ödemeler)
                     if let simdi = b.bnpl, !simdi.isEmpty {
                         Kart(dolgu: 14) {
-                            KartBasligi(L("Pay in 4"))
+                            KartBasligi(model.bnplAdi)
                             SatirListesi(veri: simdi) { x in
                                 HStack(spacing: 12) {
                                     VStack(alignment: .leading, spacing: 2) {
