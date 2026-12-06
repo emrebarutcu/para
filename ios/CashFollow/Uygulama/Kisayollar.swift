@@ -3,7 +3,8 @@ import SwiftUI
 
 // Kısayollar (App Intents): Siri, Spotlight, Kısayollar uygulaması ve eylem düğmesi; banka SMS'i ya da Cüzdan işlemiyle
 // tetiklenen otomasyonlar da bunları çağırır (TUTUNDURMA.md → Verilen kararlar).
-//   Harcama ekle           → uygulamayı açar, harcama formu verilen tutar / ad / taksitle dolu gelir; kaydı kullanıcı onaylar
+//   Harcama ekle           → Siri sorar: ne kadar, ne alındı, hangi kartla; uygulamayı açmadan ekler ve söyler (uygulama
+//                            kilidi açıksa uygulama açılır, form verilenlerle dolu gelir)
 //   Bu ay ne ödeyeceğim?   → uygulamayı açmadan söyler: bu ay ödenecek, ödenen ve kalan (get_overview; Özet'in tepesiyle aynı)
 //   Banka mesajından harcama ekle → banka SMS'i otomasyonu metni verir, uygulamayı açmadan okunur ve eklenir (aşağıda)
 //   Cüzdan ödemesini ekle      → Cüzdan otomasyonu Apple Pay ödemesinin tutarını, işyerini ve kartını verir (aşağıda)
@@ -19,20 +20,150 @@ struct KisayolHarcamasi: Identifiable, Equatable {
     var taksit: Int?
 }
 
-struct HarcamaEkleKisayolu: AppIntent {
+// Siri'yle konuşarak: verilmeyen bilgi sorulur (needsValueError: Siri sorar, cevapla eylem yeniden çalışır). Kart
+// serbest söylenir ("Bonus", "bonusla", "nakit", son 4 hane) ve burada eşlenir (KartSecenegi.bul): Siri'nin varlık
+// listesi sesle söylenen adı seçmiyordu. Soru kartların adlarını da söyler; bulunamazsa ya da birden çok kart
+// uyarsa yeniden sorulur. Tek seçenek (yalnızca nakit) varsa sorulmaz. Taksit sorulmaz (peşin), Kısayollar'da elle
+// verilebilir. Soruların sabit hâli (requestValueDialog) Siri'nin her durumda sesli söylediği metindir.
+struct HarcamaEkleKisayolu: AppIntent, ForegroundContinuableIntent {
     static var title: LocalizedStringResource = "Harcama ekle"
-    static var description = IntentDescription("Harcama formunu açar. Tutar, ne alındığı ve taksit sayısı verilirse form dolu gelir.")
-    static var openAppWhenRun = true
+    static var description = IntentDescription("Tutarı, ne alındığını ve kartı sorar; harcamayı uygulamayı açmadan ekler.")
+    static var openAppWhenRun = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
-    @Parameter(title: "Tutar") var tutar: Double?
-    @Parameter(title: "Ne alındı?") var ad: String?
+    @Parameter(title: "Tutar", requestValueDialog: "Ne kadar?") var tutar: Double?
+    @Parameter(title: "Ne alındı?", requestValueDialog: "Ne aldın?") var ad: String?
+    @Parameter(title: "Kart", requestValueDialog: "Hangi kartla?") var kart: String?
     @Parameter(title: "Taksit sayısı") var taksit: Int?
 
     @MainActor
-    func perform() async throws -> some IntentResult {
-        Yonlendirici.shared.harcama = KisayolHarcamasi(tutar: tutar, ad: ad, taksit: taksit)
-        Analitik.olay("shortcut_run", ["intent": "add_purchase", "filled": tutar != nil || ad != nil])
-        return .result()
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        // Uygulama kilidi (Face ID) açıksa kartlar ve tutarlar Siri'de görünmez: uygulama açılır, form dolu gelir
+        if UserDefaults.standard.bool(forKey: "kilit.acik") {
+            let taslak = KisayolHarcamasi(tutar: tutar, ad: ad, taksit: taksit)
+            Analitik.olay("shortcut_run", ["intent": "add_purchase", "filled": tutar != nil || ad != nil, "mode": "form"])
+            throw needsToContinueInForegroundError { Yonlendirici.shared.harcama = taslak }
+        }
+        guard let tutar, tutar > 0 else { throw $tutar.needsValueError(IntentDialog(stringLiteral: L("Ne kadar?"))) }
+        guard let ad = ad?.trimmingCharacters(in: .whitespacesAndNewlines), !ad.isEmpty else {
+            throw $ad.needsValueError(IntentDialog(stringLiteral: L("Ne aldın?")))
+        }
+        let model = await KartSecenegi.model()
+        let secenekler = KartSecenegi.hepsi(model)
+        let secilen: KartSecenegi
+        if secenekler.count == 1 {
+            secilen = secenekler[0]
+        } else {
+            let soru = { (adaylar: [KartSecenegi]) in L("Hangi kartla? {0}", KartSecenegi.liste(adaylar)) }
+            guard let kart = kart?.trimmingCharacters(in: .whitespacesAndNewlines), !kart.isEmpty else {
+                throw $kart.needsValueError(IntentDialog(stringLiteral: soru(secenekler)))
+            }
+            let bulunan = KartSecenegi.bul(kart, secenekler)
+            if bulunan.count == 1 { secilen = bulunan[0] }
+            else if bulunan.isEmpty {
+                throw $kart.needsValueError(IntentDialog(stringLiteral: L("\"{0}\" adlı kart bulamadım.", kart) + " " + soru(secenekler)))
+            } else {
+                throw $kart.needsValueError(IntentDialog(stringLiteral: soru(bulunan)))
+            }
+        }
+        let a: [String: Any] = ["description": ad, "amount": tutar, "card": secilen.id, "installments": max(taksit ?? 1, 1)]
+        let h = try await model.kisayolHarcamasi(a).purchase
+        Analitik.olay("shortcut_run", ["intent": "add_purchase", "filled": true, "mode": "voice", "installments": h.installments])
+        let metin = h.installments > 1
+            ? L("Eklendi: {0}, {1}, {2} taksit ({3}).", h.description, Bicim.tl(h.total), "\(h.installments)", h.card)
+            : L("Eklendi: {0}, {1} ({2}).", h.description, Bicim.tl(h.total), h.card)
+        return .result(dialog: IntentDialog(stringLiteral: metin))
+    }
+}
+
+// Siri'nin sorduğu kart: hesabın kartları ve nakit
+struct KartSecenegi {
+    let id: String        // kart kimliği ya da "nakit" (add_purchase card)
+    let ad: String
+    let son4: String?
+
+    // Uygulama arka planda başlatıldıysa ekranın Model'i biraz sonra kurulur (Mesajlar.geldi gibi); gelmezse bir tane kurulur
+    @MainActor
+    static func model() async -> Model {
+        for _ in 0..<20 where Model.etkin == nil { try? await Task.sleep(nanoseconds: 100_000_000) }
+        return Model.etkin ?? Model()
+    }
+
+    @MainActor
+    static func hepsi(_ model: Model) -> [KartSecenegi] {
+        let kartlar = (try? model.read("list_cards") as KartListesi)?.cards ?? []
+        return kartlar.map { KartSecenegi(id: $0.id, ad: $0.name, son4: $0.last4) } + [KartSecenegi(id: "nakit", ad: L("Nakit"), son4: nil)]
+    }
+
+    // "Bonus, World ya da Nakit"
+    static func liste(_ k: [KartSecenegi]) -> String {
+        let adlar = k.map(\.ad)
+        guard adlar.count > 1 else { return adlar.first ?? "" }
+        return L("{0} ya da {1}", adlar.dropLast().joined(separator: ", "), adlar.last!)
+    }
+
+    // Küçük harf, aksansız; Türkçe ı → i, apostrof atılır ("Bonus'la" → "bonusla")
+    static func sade(_ x: String) -> String {
+        x.replacingOccurrences(of: "ı", with: "i").replacingOccurrences(of: "I", with: "i")
+            .replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "’", with: "")
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US"))
+    }
+
+    // Karşılaştırılan kelimeler; söylenişe yakın yazım (Siri Türkçede "Maximum"u "maksimum", "World"ü "vörld" yazabilir)
+    private static func kelimeler(_ x: String) -> [String] {
+        sade(x).split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map {
+            String($0).replacingOccurrences(of: "x", with: "ks").replacingOccurrences(of: "w", with: "v")
+                .replacingOccurrences(of: "q", with: "k").replacingOccurrences(of: "ph", with: "f")
+        }
+    }
+
+    // Söylenenle eşleşen kartlar: son 4 hane; adın tamamı; adın kelimeleri (ek almış: "bonusla", ya da Siri'nin
+    // yazımı bir iki harf farklı: "vorld" → World); "birinci", "ikinci"… (sorudaki sırayla)
+    static func bul(_ soz: String, _ secenekler: [KartSecenegi]) -> [KartSecenegi] {
+        let rakam = soz.filter(\.isNumber)
+        if rakam.count >= 4 {
+            let r = secenekler.filter { $0.son4 == String(rakam.suffix(4)) }
+            if !r.isEmpty { return r }
+        }
+        let s = kelimeler(soz)
+        if s.isEmpty { return [] }
+        let tam = secenekler.filter { kelimeler($0.ad) == s }
+        if tam.count == 1 { return tam }
+        func uyar(_ w: String, _ n: String) -> Bool {
+            if w == n { return true }
+            if n.count >= 3 && w.hasPrefix(n) { return true }                 // ek almış: bonusla, nakitle
+            if w.count >= 3 && n.hasPrefix(w) { return true }                 // kısaltılmış: "plat" → platinum
+            return n.count >= 4 && mesafe(w, n) <= max(1, n.count / 3)        // yazım farkı (aksis → axess)
+        }
+        // Puan: kartın adının söylenen kelimelerinde geçen payı ("bonusla": Bonus 1, Bonus Platinum 0,5 → Bonus)
+        let puanlar = secenekler.map { k -> Double in
+            let ad = kelimeler(k.ad)
+            return ad.isEmpty ? 0 : Double(ad.filter { n in s.contains { uyar($0, n) } }.count) / Double(ad.count)
+        }
+        if let en = puanlar.max(), en > 0 {
+            return zip(secenekler, puanlar).filter { $0.1 == en }.map(\.0)
+        }
+        let sira = [["birinci", "ilk", "first", "1"], ["ikinci", "second", "2"], ["ucuncu", "third", "3"],
+                    ["dorduncu", "fourth", "4"], ["besinci", "fifth", "5"]]
+        for (i, sozler) in sira.enumerated() where i < secenekler.count && s.contains(where: sozler.contains) {
+            return [secenekler[i]]
+        }
+        return []
+    }
+
+    // Levenshtein
+    private static func mesafe(_ a: String, _ b: String) -> Int {
+        let a = Array(a), b = Array(b)
+        if a.isEmpty || b.isEmpty { return max(a.count, b.count) }
+        var onceki = Array(0...b.count)
+        for i in 1...a.count {
+            var simdi = [i] + Array(repeating: 0, count: b.count)
+            for j in 1...b.count {
+                simdi[j] = min(onceki[j] + 1, simdi[j - 1] + 1, onceki[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1))
+            }
+            onceki = simdi
+        }
+        return onceki[b.count]
     }
 }
 

@@ -282,6 +282,14 @@ final class Model: ObservableObject {
         return sonuc
     }
 
+    // Siri'nin "Harcama ekle"si (Kisayollar.swift → HarcamaEkleKisayolu): uygulama açılmadan eklenir, hemen buluta yazılır
+    func kisayolHarcamasi(_ a: [String: Any]) async throws -> HarcamaSonucu {
+        if senkron != nil { await run { try await $0.pull() } }
+        let h = try write("add_purchase", a, as: HarcamaSonucu.self)
+        if senkron != nil { await run { try await $0.push() } }
+        return h
+    }
+
     // "Apple Pay: Cüzdan'daki X kartı hangisi?": cevap bu telefonda saklanır (Cuzdan.eslesmeler) ve bu karttan bekleyenler
     // (sonrakiler de) kendiliğinden eklenir. kart: kart kimliği ya da "nakit". Cüzdan kartın adını vermediyse yalnızca bu
     // harcama eklenir.

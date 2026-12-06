@@ -1723,5 +1723,11 @@
  "Kahve": "قهوة",
  "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "لتقول \"إضافة عملية شراء\" فقط: في تطبيق الاختصارات أنشئ اختصارًا جديدًا، وأضف إجراء \"إضافة عملية شراء\" من CashFollow، وسمِّ الاختصار \"إضافة عملية شراء\".",
  "\"Harcama ekle\" kısayolunu ekle": "أضف اختصار \"إضافة عملية شراء\"",
- "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "أضف الاختصار مرة واحدة، ثم قل فقط \"يا Siri، إضافة عملية شراء\" دون اسم التطبيق."
+ "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "أضف الاختصار مرة واحدة، ثم قل فقط \"يا Siri، إضافة عملية شراء\" دون اسم التطبيق.",
+ "Ne kadar?": "كم المبلغ؟",
+ "Eklendi: {0}, {1} ({2}).": "تمت الإضافة: {0}، {1} ({2}).",
+ "Eklendi: {0}, {1}, {2} taksit ({3}).": "تمت الإضافة: {0}، {1}، {2} أقساط ({3}).",
+ "Hangi kartla? {0}": "بأي بطاقة؟ {0}",
+ "\"{0}\" adlı kart bulamadım.": "لم أجد بطاقة باسم \"{0}\".",
+ "{0} ya da {1}": "{0} أو {1}"
 }

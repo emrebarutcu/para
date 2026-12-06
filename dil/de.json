@@ -1723,5 +1723,11 @@
  "Kahve": "Kaffee",
  "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "Um nur „Ausgabe hinzufügen“ zu sagen: Erstelle in Kurzbefehle einen neuen Kurzbefehl, füge die CashFollow-Aktion „Ausgabe hinzufügen“ hinzu und nenne den Kurzbefehl „Ausgabe hinzufügen“.",
  "\"Harcama ekle\" kısayolunu ekle": "Kurzbefehl „Ausgabe hinzufügen“ hinzufügen",
- "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Füge den Kurzbefehl einmal hinzu; danach reicht „Hey Siri, Ausgabe hinzufügen“ ohne den App-Namen."
+ "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Füge den Kurzbefehl einmal hinzu; danach reicht „Hey Siri, Ausgabe hinzufügen“ ohne den App-Namen.",
+ "Ne kadar?": "Wie viel?",
+ "Eklendi: {0}, {1} ({2}).": "Hinzugefügt: {0}, {1} ({2}).",
+ "Eklendi: {0}, {1}, {2} taksit ({3}).": "Hinzugefügt: {0}, {1}, {2} Raten ({3}).",
+ "Hangi kartla? {0}": "Mit welcher Karte? {0}",
+ "\"{0}\" adlı kart bulamadım.": "Ich habe keine Karte namens „{0}“ gefunden.",
+ "{0} ya da {1}": "{0} oder {1}"
 }

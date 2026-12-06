@@ -1723,5 +1723,11 @@
  "Kahve": "コーヒー",
  "Yalnızca \"Harcama ekle\" demek istersen: Kısayollar'da yeni kısayol yap, CashFollow'un \"Harcama ekle\" eylemini ekle ve kısayola \"Harcama ekle\" adını ver.": "「支出を追加」とだけ言いたい場合：ショートカットで新規ショートカットを作り、CashFollowの「支出を追加」アクションを追加して、ショートカット名を「支出を追加」にします。",
  "\"Harcama ekle\" kısayolunu ekle": "「支出を追加」ショートカットを追加",
- "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "ショートカットを一度追加すれば、アプリ名なしで「Hey Siri、支出を追加」と言うだけです。"
+ "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "ショートカットを一度追加すれば、アプリ名なしで「Hey Siri、支出を追加」と言うだけです。",
+ "Ne kadar?": "いくら？",
+ "Eklendi: {0}, {1} ({2}).": "追加しました：{0}、{1}（{2}）。",
+ "Eklendi: {0}, {1}, {2} taksit ({3}).": "追加しました：{0}、{1}、{2}回払い（{3}）。",
+ "Hangi kartla? {0}": "どのカードで？{0}",
+ "\"{0}\" adlı kart bulamadım.": "「{0}」というカードが見つかりません。",
+ "{0} ya da {1}": "{0}または{1}"
 }
