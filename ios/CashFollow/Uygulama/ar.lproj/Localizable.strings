@@ -17,3 +17,8 @@
 "Cüzdan otomasyonunun verdiği ödemeyi CashFollow'a harcama olarak ekler. Kartın hangisi olduğu bir kez sorulur." = "يضيف دفعة من أتمتة المحفظة إلى CashFollow كعملية شراء. يُسأل عن البطاقة مرة واحدة فقط.";
 "İşyeri" = "التاجر";
 "Kart" = "البطاقة";
+
+/* Siri'nin "Harcama ekle"de sorduğu sorular (Kisayollar.swift → requestValueDialog) */
+"Ne kadar?" = "كم المبلغ؟";
+"Ne aldın?" = "ماذا اشتريت؟";
+"Hangi kartla?" = "بأي بطاقة؟";

@@ -1705,5 +1705,8 @@
  "Kısayolu bir kez ekle; sonra uygulamanın adını söylemeden \"Hey Siri, harcama ekle\" demen yeter.": "Add the shortcut once; then just say \"Hey Siri, add purchase\" without the app name.",
  "Ne kadar?": "How much?",
  "Eklendi: {0}, {1} ({2}).": "Added: {0}, {1} ({2}).",
- "Eklendi: {0}, {1}, {2} taksit ({3}).": "Added: {0}, {1}, {2} installments ({3})."
+ "Eklendi: {0}, {1}, {2} taksit ({3}).": "Added: {0}, {1}, {2} installments ({3}).",
+ "Hangi kartla? {0}": "Which card? {0}",
+ "\"{0}\" adlı kart bulamadım.": "I couldn't find a card called \"{0}\".",
+ "{0} ya da {1}": "{0} or {1}"
 }

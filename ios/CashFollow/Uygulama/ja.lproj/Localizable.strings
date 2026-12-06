@@ -17,3 +17,8 @@
 "Cüzdan otomasyonunun verdiği ödemeyi CashFollow'a harcama olarak ekler. Kartın hangisi olduğu bir kez sorulur." = "ウォレットのオートメーションから届いた支払いを、購入としてCashFollowに追加します。どのカードかは一度だけ確認します。";
 "İşyeri" = "加盟店";
 "Kart" = "カード";
+
+/* Siri'nin "Harcama ekle"de sorduğu sorular (Kisayollar.swift → requestValueDialog) */
+"Ne kadar?" = "いくら？";
+"Ne aldın?" = "何を買いましたか？";
+"Hangi kartla?" = "どのカードで？";

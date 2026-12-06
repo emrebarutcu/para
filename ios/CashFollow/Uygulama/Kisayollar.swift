@@ -21,17 +21,19 @@ struct KisayolHarcamasi: Identifiable, Equatable {
 }
 
 // Siri'yle konuşarak: verilmeyen bilgi sorulur (needsValueError: Siri sorar, cevapla eylem yeniden çalışır). Kart
-// cümlede adıyla ya da son 4 hanesiyle söylenebilir (KartSorgusu); tek seçenek (yalnızca nakit) varsa sorulmaz.
-// Taksit sorulmaz (peşin), Kısayollar'da elle verilebilir. Telefon kilitliyken önce kilit açılır.
+// serbest söylenir ("Bonus", "bonusla", "nakit", son 4 hane) ve burada eşlenir (KartSecenegi.bul): Siri'nin varlık
+// listesi sesle söylenen adı seçmiyordu. Soru kartların adlarını da söyler; bulunamazsa ya da birden çok kart
+// uyarsa yeniden sorulur. Tek seçenek (yalnızca nakit) varsa sorulmaz. Taksit sorulmaz (peşin), Kısayollar'da elle
+// verilebilir. Soruların sabit hâli (requestValueDialog) Siri'nin her durumda sesli söylediği metindir.
 struct HarcamaEkleKisayolu: AppIntent, ForegroundContinuableIntent {
     static var title: LocalizedStringResource = "Harcama ekle"
     static var description = IntentDescription("Tutarı, ne alındığını ve kartı sorar; harcamayı uygulamayı açmadan ekler.")
     static var openAppWhenRun = false
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
-    @Parameter(title: "Tutar") var tutar: Double?
-    @Parameter(title: "Ne alındı?") var ad: String?
-    @Parameter(title: "Kart") var kart: KartSecenegi?
+    @Parameter(title: "Tutar", requestValueDialog: "Ne kadar?") var tutar: Double?
+    @Parameter(title: "Ne alındı?", requestValueDialog: "Ne aldın?") var ad: String?
+    @Parameter(title: "Kart", requestValueDialog: "Hangi kartla?") var kart: String?
     @Parameter(title: "Taksit sayısı") var taksit: Int?
 
     @MainActor
@@ -47,8 +49,22 @@ struct HarcamaEkleKisayolu: AppIntent, ForegroundContinuableIntent {
             throw $ad.needsValueError(IntentDialog(stringLiteral: L("Ne aldın?")))
         }
         let model = await KartSecenegi.model()
-        guard let secilen = kart ?? KartSecenegi.tekSecenek(model) else {
-            throw $kart.needsValueError(IntentDialog(stringLiteral: L("Hangi kartla?")))
+        let secenekler = KartSecenegi.hepsi(model)
+        let secilen: KartSecenegi
+        if secenekler.count == 1 {
+            secilen = secenekler[0]
+        } else {
+            let soru = { (adaylar: [KartSecenegi]) in L("Hangi kartla? {0}", KartSecenegi.liste(adaylar)) }
+            guard let kart = kart?.trimmingCharacters(in: .whitespacesAndNewlines), !kart.isEmpty else {
+                throw $kart.needsValueError(IntentDialog(stringLiteral: soru(secenekler)))
+            }
+            let bulunan = KartSecenegi.bul(kart, secenekler)
+            if bulunan.count == 1 { secilen = bulunan[0] }
+            else if bulunan.isEmpty {
+                throw $kart.needsValueError(IntentDialog(stringLiteral: L("\"{0}\" adlı kart bulamadım.", kart) + " " + soru(secenekler)))
+            } else {
+                throw $kart.needsValueError(IntentDialog(stringLiteral: soru(bulunan)))
+            }
         }
         let a: [String: Any] = ["description": ad, "amount": tutar, "card": secilen.id, "installments": max(taksit ?? 1, 1)]
         let h = try await model.kisayolHarcamasi(a).purchase
@@ -61,16 +77,10 @@ struct HarcamaEkleKisayolu: AppIntent, ForegroundContinuableIntent {
 }
 
 // Siri'nin sorduğu kart: hesabın kartları ve nakit
-struct KartSecenegi: AppEntity {
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Kart"
-    static var defaultQuery = KartSorgusu()
+struct KartSecenegi {
     let id: String        // kart kimliği ya da "nakit" (add_purchase card)
     let ad: String
     let son4: String?
-    var displayRepresentation: DisplayRepresentation {
-        if let son4 { return DisplayRepresentation(title: "\(ad)", subtitle: "•••• \(son4)") }
-        return DisplayRepresentation(title: "\(ad)")
-    }
 
     // Uygulama arka planda başlatıldıysa ekranın Model'i biraz sonra kurulur (Mesajlar.geldi gibi); gelmezse bir tane kurulur
     @MainActor
@@ -85,34 +95,75 @@ struct KartSecenegi: AppEntity {
         return kartlar.map { KartSecenegi(id: $0.id, ad: $0.name, son4: $0.last4) } + [KartSecenegi(id: "nakit", ad: L("Nakit"), son4: nil)]
     }
 
-    @MainActor
-    static func tekSecenek(_ model: Model) -> KartSecenegi? {
-        let h = hepsi(model)
-        return h.count == 1 ? h[0] : nil
-    }
-}
-
-struct KartSorgusu: EntityStringQuery {
-    @MainActor
-    func entities(for identifiers: [String]) async throws -> [KartSecenegi] {
-        KartSecenegi.hepsi(await KartSecenegi.model()).filter { identifiers.contains($0.id) }
+    // "Bonus, World ya da Nakit"
+    static func liste(_ k: [KartSecenegi]) -> String {
+        let adlar = k.map(\.ad)
+        guard adlar.count > 1 else { return adlar.first ?? "" }
+        return L("{0} ya da {1}", adlar.dropLast().joined(separator: ", "), adlar.last!)
     }
 
-    @MainActor
-    func suggestedEntities() async throws -> [KartSecenegi] {
-        KartSecenegi.hepsi(await KartSecenegi.model())
+    // Küçük harf, aksansız; Türkçe ı → i, apostrof atılır ("Bonus'la" → "bonusla")
+    static func sade(_ x: String) -> String {
+        x.replacingOccurrences(of: "ı", with: "i").replacingOccurrences(of: "I", with: "i")
+            .replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "’", with: "")
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US"))
     }
 
-    // Söylenen ad ("Bonus", "bonus kartı") ya da son 4 hane
-    @MainActor
-    func entities(matching string: String) async throws -> [KartSecenegi] {
-        let sade = { (x: String) in x.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current) }
-        let s = sade(string.trimmingCharacters(in: .whitespacesAndNewlines))
-        let rakam = s.filter(\.isNumber)
-        return KartSecenegi.hepsi(await KartSecenegi.model()).filter { k in
-            let ad = sade(k.ad)
-            return s.contains(ad) || ad.contains(s) || (rakam.count == 4 && k.son4 == rakam)
+    // Karşılaştırılan kelimeler; söylenişe yakın yazım (Siri Türkçede "Maximum"u "maksimum", "World"ü "vörld" yazabilir)
+    private static func kelimeler(_ x: String) -> [String] {
+        sade(x).split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map {
+            String($0).replacingOccurrences(of: "x", with: "ks").replacingOccurrences(of: "w", with: "v")
+                .replacingOccurrences(of: "q", with: "k").replacingOccurrences(of: "ph", with: "f")
         }
+    }
+
+    // Söylenenle eşleşen kartlar: son 4 hane; adın tamamı; adın kelimeleri (ek almış: "bonusla", ya da Siri'nin
+    // yazımı bir iki harf farklı: "vorld" → World); "birinci", "ikinci"… (sorudaki sırayla)
+    static func bul(_ soz: String, _ secenekler: [KartSecenegi]) -> [KartSecenegi] {
+        let rakam = soz.filter(\.isNumber)
+        if rakam.count >= 4 {
+            let r = secenekler.filter { $0.son4 == String(rakam.suffix(4)) }
+            if !r.isEmpty { return r }
+        }
+        let s = kelimeler(soz)
+        if s.isEmpty { return [] }
+        let tam = secenekler.filter { kelimeler($0.ad) == s }
+        if tam.count == 1 { return tam }
+        func uyar(_ w: String, _ n: String) -> Bool {
+            if w == n { return true }
+            if n.count >= 3 && w.hasPrefix(n) { return true }                 // ek almış: bonusla, nakitle
+            if w.count >= 3 && n.hasPrefix(w) { return true }                 // kısaltılmış: "plat" → platinum
+            return n.count >= 4 && mesafe(w, n) <= max(1, n.count / 3)        // yazım farkı (aksis → axess)
+        }
+        // Puan: kartın adının söylenen kelimelerinde geçen payı ("bonusla": Bonus 1, Bonus Platinum 0,5 → Bonus)
+        let puanlar = secenekler.map { k -> Double in
+            let ad = kelimeler(k.ad)
+            return ad.isEmpty ? 0 : Double(ad.filter { n in s.contains { uyar($0, n) } }.count) / Double(ad.count)
+        }
+        if let en = puanlar.max(), en > 0 {
+            return zip(secenekler, puanlar).filter { $0.1 == en }.map(\.0)
+        }
+        let sira = [["birinci", "ilk", "first", "1"], ["ikinci", "second", "2"], ["ucuncu", "third", "3"],
+                    ["dorduncu", "fourth", "4"], ["besinci", "fifth", "5"]]
+        for (i, sozler) in sira.enumerated() where i < secenekler.count && s.contains(where: sozler.contains) {
+            return [secenekler[i]]
+        }
+        return []
+    }
+
+    // Levenshtein
+    private static func mesafe(_ a: String, _ b: String) -> Int {
+        let a = Array(a), b = Array(b)
+        if a.isEmpty || b.isEmpty { return max(a.count, b.count) }
+        var onceki = Array(0...b.count)
+        for i in 1...a.count {
+            var simdi = [i] + Array(repeating: 0, count: b.count)
+            for j in 1...b.count {
+                simdi[j] = min(onceki[j] + 1, simdi[j - 1] + 1, onceki[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1))
+            }
+            onceki = simdi
+        }
+        return onceki[b.count]
     }
 }
 
