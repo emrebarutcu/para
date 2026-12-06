@@ -293,7 +293,7 @@ struct KarsilamaEkrani: View {
                 Text(blok.kalem.desc).font(.body.weight(.semibold)).foregroundStyle(Tema.metin)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 Text(blok.kalem.hint.isEmpty || blok.kalem.hint == blok.kalem.tekrar ? blok.kalem.tekrar : "\(blok.kalem.tekrar) · \(blok.kalem.hint)")
-                    .font(.caption).foregroundStyle(Tema.metin3).lineLimit(2)
+                    .font(.caption).foregroundStyle(Tema.metin3).lineLimit(3).fixedSize(horizontal: false, vertical: true)   // Almanya'nın açıklamaları uzun (Nebenkosten, Abschlag)
             }
             Spacer(minLength: 6)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
