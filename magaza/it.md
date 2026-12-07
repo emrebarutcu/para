@@ -81,3 +81,5 @@ Privacy: https://cashfollow.app/privacy
 - Spese Apple Pay: paga con Apple Pay e la spesa viene aggiunta automaticamente. Con qualsiasi carta in Wallet, con ogni banca e in ogni paese; si configura una volta con l'app Comandi Rapidi.
 - Gli SMS della banca ora funzionano in tutti i paesi: importo, esercente e carta vengono letti dall'SMS di spesa; codici e messaggi dell'estratto conto non vengono aggiunti.
 - Alla prima spesa ti viene chiesto una volta di quale carta si tratta; poi le spese finiscono da sole sulla carta giusta.
+- Aggiungi spese con Siri: Siri chiede importo, acquisto e carta, e aggiunge la spesa senza aprire l'app.
+- Costruisci il tuo mese: al primo avvio aggiungi stipendio e spese fisse (affitto, bollette) un pezzo alla volta e vedi subito quanto resta a fine mese.

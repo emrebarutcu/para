@@ -82,3 +82,5 @@ Privacy: https://cashfollow.app/privacy
 - Apple Pay purchases: pay with Apple Pay and the purchase is added automatically. Works with any card in Wallet, any bank, any country; set up once with the iPhone Shortcuts app.
 - Bank text messages now work in every country: the amount, merchant and card are read from the purchase text; passcodes and statement messages are left out.
 - You're asked once which card it is on the first purchase; after that, purchases go to the right card on their own.
+- Add purchases with Siri: say "Add a purchase in CashFollow"; Siri asks for the amount, what you bought and the card, and adds it without opening the app.
+- Build your month: on first launch, add your salary and regular costs like rent and bills piece by piece, and see straight away what's left at the end of the month.

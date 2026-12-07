@@ -86,3 +86,5 @@ Gizlilik: https://cashfollow.app/privacy
 - Apple Pay harcamaları: Apple Pay ile ödeyince harcama kendiliğinden eklenir. Cüzdan'daki her kartla, her bankada ve her ülkede; iPhone'un Kısayollar uygulamasıyla bir kez kurulur.
 - Banka mesajları artık her ülkede: harcama SMS'inden tutar, işyeri ve kart okunur; şifre ve ekstre mesajları eklenmez.
 - Kartın hangisi olduğu ilk harcamada bir kez sorulur, sonrakiler doğru karta kendiliğinden eklenir.
+- Siri ile harcama ekle: "CashFollow'a harcama ekle" de; Siri tutarı, ne aldığını ve kartı sorar, uygulamayı açmadan ekler.
+- Ayını kendin kur: ilk açılışta maaşını ve kira, fatura gibi düzenli giderlerini parça parça ekle; ay sonunda ne kaldığını hemen gör.

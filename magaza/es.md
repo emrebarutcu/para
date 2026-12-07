@@ -81,3 +81,5 @@ Privacidad: https://cashfollow.app/privacy
 - Gastos con Apple Pay: paga con Apple Pay y el gasto se añade automáticamente. Con cualquier tarjeta de Cartera, en cualquier banco y país; se configura una vez con la app Atajos.
 - Los SMS del banco ya funcionan en todos los países: se leen el importe, el comercio y la tarjeta del SMS de compra; los códigos y los mensajes de extracto no se añaden.
 - En la primera compra se te pregunta una vez qué tarjeta es; después, las compras van solas a la tarjeta correcta.
+- Añade gastos con Siri: Siri pregunta el importe, la compra y la tarjeta, y añade el gasto sin abrir la app.
+- Arma tu mes: al abrir la app por primera vez, añade tu sueldo y tus gastos fijos (alquiler, facturas) pieza a pieza y ve al momento lo que te queda a fin de mes.
