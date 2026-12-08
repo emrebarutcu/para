@@ -314,7 +314,6 @@
  "Bugünkü kurlar": "أسعار اليوم",
  "Gram altın": "الذهب (غرام)",
  "fiyat yok": "لا يوجد سعر",
- "Tümünü göster": "عرض الكل",
  "Nakit gider": "مصروف نقدي",
  "Ne geliri? (ör. Maaş)": "مصدر الدخل؟ (مثل الراتب)",
  "Ne için? (ör. Kira)": "لأي غرض؟ (مثل الإيجار)",
@@ -1765,5 +1764,18 @@
  "Sigorta": "التأمين",
  "Eline geçen net tutar": "الصافي الذي تستلمه",
  "Hat ve ev interneti": "باقة الهاتف وإنترنت المنزل",
- "Sağlık, konut, araç": "الصحة والسكن والسيارة"
+ "Sağlık, konut, araç": "الصحة والسكن والسيارة",
+ "son {0}": "الأخير {0}",
+ "Tekrarı bitir": "إنهاء التكرار",
+ "Düzenli": "متكررة",
+ "{0} ve bütün tekrarları silinsin mi?": "حذف {0} وكل تكراراته؟",
+ "Bundan sonra tekrarlamasın": "إيقاف التكرار من الآن",
+ "{0}. kez": "المرة {0}",
+ "Ne zaman bitsin": "ينتهي",
+ "Bundan sonra yok": "لا شيء بعد الآن",
+ "Bugüne kadarkiler olduğu gibi kalır; seçtiğin günden sonra tekrarlamaz.": "يبقى كل ما سبق اليوم كما هو؛ ولن يتكرر بعد التاريخ الذي تختاره.",
+ "Henüz hiç tekrarlamadı; istemiyorsan silebilirsin.": "لم يتكرر بعد؛ إن لم تكن تريده يمكنك حذفه.",
+ "Tarihsiz": "بدون تاريخ",
+ "Son ay": "ينتهي في",
+ "Bu aya kadar hiç tekrar yok; istemiyorsan sil.": "لا يوجد تكرار حتى ذلك الشهر؛ احذفه إن لم تكن تريده."
 }

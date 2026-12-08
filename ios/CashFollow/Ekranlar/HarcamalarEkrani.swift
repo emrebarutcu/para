@@ -94,6 +94,9 @@ struct HarcamalarEkrani: View {
                 HarcamaFiltresi(sirala: $sirala, yon: $yon, kart: $kart, tur: $tur, kategori: $kategori)
             }
             .sheet(item: $yine) { HarcamaFormu(yine: $0) }
+            .sheet(item: $bitir) { p in
+                TekrarBitirFormu(tool: "update_purchase", id: p.id, ad: p.description, ilk: p.date ?? Bicim.key(Date()), tekrar: p.repeat)
+            }
             .navigationDestination(for: String.self) { id in HarcamaDetayi(id: id) }
             .navigationDestination(for: EtiketHedefi.self) { EtiketRaporuEkrani(etiket: $0.ad) }
             .searchable(text: $search, prompt: Text(L("Ara")))
@@ -410,7 +413,8 @@ struct HarcamaSatiri: View {
 
     private var tutar: String {
         if p.bnpl != nil || p.bonus != nil { return Bicim.amount(p.total, asset: p.asset) }   // Pay in 4, bonus: fiyat (ödemeler aylık değil)
-        if p.repeat != nil || p.installments > 1 { return Bicim.amount(p.perInstallment, asset: p.asset) + L("/ay") }
+        if let t = p.repeat { return Bicim.amount(p.perInstallment, asset: p.asset) + t.birim }
+        if p.installments > 1 { return Bicim.amount(p.perInstallment, asset: p.asset) + L("/ay") }
         return Bicim.amount(p.total, asset: p.asset)
     }
 
@@ -433,6 +437,7 @@ struct HarcamaDetayi: View {
     @State private var confirm = false
     @State private var duzenle: Harcama?
     @State private var yine: Harcama?
+    @State private var bitir: Harcama?
 
     var body: some View {
         Okunan(tool: "get_purchase", args: ["id": id], key: id) { (p: Harcama) in
@@ -484,7 +489,9 @@ struct HarcamaDetayi: View {
                             .buttonStyle(.plain)
                         }
                         if let cut = p.statementCutoff { Satir(title: L("Ekstre kesimi"), value: Bicim.day(cut)) }
-                        if let r = p.repeat?.label { Satir(title: L("Tekrar"), value: r) }
+                        if let t = p.repeat, let r = t.label {
+                            Satir(title: L("Tekrar"), value: [r, t.lastDate.map { L("son {0}", Bicim.day($0)) }].compactMap { $0 }.joined(separator: " · "))
+                        }
                         if let b = p.bnpl {
                             Satir(title: L("Şimdi al sonra öde"), value: "\(b.name) · Pay in \(b.payments)")
                             if let n = b.nextCharge { Satir(title: L("Sıradaki çekim"), value: "\(Bicim.day(n.date)) · \(Bicim.amount(n.amount, asset: p.asset))") }
@@ -521,6 +528,15 @@ struct HarcamaDetayi: View {
                     }
                     .buttonStyle(.plain)
                 }
+                // Tekrarlayan harcama (kira, abonelik): bundan sonra ya da bir aydan sonra bitir; geçmiştekiler kalır
+                if p.repeat != nil, p.date != nil {
+                    Button { bitir = p } label: {
+                        Label(L("Tekrarı bitir"), systemImage: "stop.circle").font(.body.weight(.semibold)).foregroundStyle(Tema.metin)
+                            .frame(maxWidth: .infinity).padding(.vertical, 14)
+                            .background(Tema.yuzey, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
                 Button(role: .destructive) { confirm = true } label: {
                     Text(L("Harcamayı sil")).font(.body.weight(.semibold)).foregroundStyle(Tema.tehlike)
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
@@ -537,6 +553,9 @@ struct HarcamaDetayi: View {
             }
             .sheet(item: $duzenle) { HarcamaFormu(duzenle: $0) }
             .sheet(item: $yine) { HarcamaFormu(yine: $0) }
+            .sheet(item: $bitir) { p in
+                TekrarBitirFormu(tool: "update_purchase", id: p.id, ad: p.description, ilk: p.date ?? Bicim.key(Date()), tekrar: p.repeat)
+            }
             .confirmationDialog(L("{0} ve bütün taksitleri silinsin mi?", p.description), isPresented: $confirm, titleVisibility: .visible) {
                 Button(L("Sil"), role: .destructive) {
                     try? model.write("delete_purchase", ["id": id])

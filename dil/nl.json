@@ -314,7 +314,6 @@
  "Bugünkü kurlar": "Koersen van vandaag",
  "Gram altın": "Goud (gram)",
  "fiyat yok": "geen prijs",
- "Tümünü göster": "Alles tonen",
  "Nakit gider": "Contante uitgave",
  "Ne geliri? (ör. Maaş)": "Inkomsten uit? (bijv. Salaris)",
  "Ne için? (ör. Kira)": "Waarvoor? (bijv. Huur)",
@@ -1765,5 +1764,18 @@
  "Sigorta": "Verzekering",
  "Eline geçen net tutar": "Netto, wat je ontvangt",
  "Hat ve ev interneti": "Telefoonabonnement en thuisinternet",
- "Sağlık, konut, araç": "Zorg, woning, auto"
+ "Sağlık, konut, araç": "Zorg, woning, auto",
+ "son {0}": "laatste {0}",
+ "Tekrarı bitir": "Herhaling beëindigen",
+ "Düzenli": "Terugkerend",
+ "{0} ve bütün tekrarları silinsin mi?": "{0} en alle herhalingen verwijderen?",
+ "Bundan sonra tekrarlamasın": "Vanaf nu niet meer herhalen",
+ "{0}. kez": "{0}e keer",
+ "Ne zaman bitsin": "Eindigt",
+ "Bundan sonra yok": "Vanaf nu niet meer",
+ "Bugüne kadarkiler olduğu gibi kalır; seçtiğin günden sonra tekrarlamaz.": "Alles tot vandaag blijft zoals het is; na de gekozen datum wordt het niet meer herhaald.",
+ "Henüz hiç tekrarlamadı; istemiyorsan silebilirsin.": "Nog niet herhaald; wil je het niet, dan kun je het verwijderen.",
+ "Tarihsiz": "Zonder datum",
+ "Son ay": "Eindigt in",
+ "Bu aya kadar hiç tekrar yok; istemiyorsan sil.": "Tot die maand geen herhaling; verwijder het als je het niet wilt."
 }

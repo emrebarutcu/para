@@ -115,6 +115,25 @@
     return r.n === 0 || k < r.n ? dateAt(x, k) : null;
   }
 
+  // Tekrarın day'de (dahil) bitmesi: son tekrar day ya da öncesi. → { n: o güne kadarki tekrar sayısı, fields: kayda
+  // yazılacak alanlar ({} tek seferlik; n MAX_REPEAT'i aşarsa null) }. n 0 ise kalan tekrar yoktur: kayıt silinmeli.
+  // Zaten daha önce bitiyorsa alanlar değişmez.
+  function endBy(x, day) {
+    const r = rule(x);
+    const n = countUntil(x, day);
+    if (!r || !n) return { n, fields: n ? fields(x) : null };
+    return { n, fields: n > MAX_REPEAT ? null : n === 1 ? {} : fields({ repeat: n, every: r.every, unit: r.unit }) };
+  }
+
+  // "YYYY-MM" ya da "YYYY-MM-DD" → o ayın son günü ya da o gün; geçersizse null
+  function endOf(v) {
+    const s = String(v ?? "");
+    const m = /^(\d{4})-(\d{2})$/.exec(s);
+    if (m) return monthDate(Number(m[1]) * 12 + Number(m[2]) - 1, 31);
+    const p = parse(s);
+    return p && s.length === 10 && fromDayNum(dayNum(s)) === s ? s : null;
+  }
+
   // Ayda ortalama kaç kez (ör. haftada bir ≈ 4,35); aylık karşılık için
   function perMonth(x) {
     const r = rule(x);
@@ -138,7 +157,7 @@
     return r ? (r.every === 1 ? D.t(`/${UNIT_NAMES[r.unit]}`) : D.t(`/{0} ${UNIT_NAMES[r.unit]}`, r.every)) : "";
   }
 
-  const api = { MAX_REPEAT, MAX_EVERY, UNITS, UNIT_NAMES, UNIT_IN, count, every, unit, rule, fields, dateAt, countUntil, between, lastDate, nextDate, perMonth, label, per };
+  const api = { MAX_REPEAT, MAX_EVERY, UNITS, UNIT_NAMES, UNIT_IN, count, every, unit, rule, fields, dateAt, countUntil, between, lastDate, nextDate, endBy, endOf, perMonth, label, per };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Tekrar = api;
 })(this);

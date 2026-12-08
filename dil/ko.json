@@ -314,7 +314,6 @@
  "Bugünkü kurlar": "오늘 환율",
  "Gram altın": "금 (그램)",
  "fiyat yok": "가격 없음",
- "Tümünü göster": "모두 보기",
  "Nakit gider": "현금 지출",
  "Ne geliri? (ör. Maaş)": "어떤 수입인가요? (예: 월급)",
  "Ne için? (ör. Kira)": "어디에 썼나요? (예: 월세)",
@@ -1765,5 +1764,18 @@
  "Sigorta": "보험",
  "Eline geçen net tutar": "실수령액",
  "Hat ve ev interneti": "휴대폰 요금제와 집 인터넷",
- "Sağlık, konut, araç": "건강, 주거, 자동차"
+ "Sağlık, konut, araç": "건강, 주거, 자동차",
+ "son {0}": "마지막 {0}",
+ "Tekrarı bitir": "반복 종료",
+ "Düzenli": "정기",
+ "{0} ve bütün tekrarları silinsin mi?": "{0} 및 모든 반복을 삭제할까요?",
+ "Bundan sonra tekrarlamasın": "이제부터 반복 안 함",
+ "{0}. kez": "{0}번째",
+ "Ne zaman bitsin": "종료",
+ "Bundan sonra yok": "이제부터 없음",
+ "Bugüne kadarkiler olduğu gibi kalır; seçtiğin günden sonra tekrarlamaz.": "오늘까지의 내역은 그대로 남고, 선택한 날짜 이후에는 반복되지 않습니다.",
+ "Henüz hiç tekrarlamadı; istemiyorsan silebilirsin.": "아직 반복되지 않았습니다. 필요 없으면 삭제할 수 있어요.",
+ "Tarihsiz": "날짜 없음",
+ "Son ay": "종료 월",
+ "Bu aya kadar hiç tekrar yok; istemiyorsan sil.": "그 달까지 반복이 없습니다. 필요 없으면 삭제하세요."
 }

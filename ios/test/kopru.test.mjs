@@ -613,3 +613,23 @@ test("etiketler: tarih aralığı, yeniden adlandırma ve silme köprüde", asyn
   assert.ok(JSON.parse(e.saved()).installments.every(p => !p.tags));
   assert.deepEqual((await e.call("tag_summary")).ok.tags, []);
 });
+
+test("tekrarı bitirmek ve hareketler ay ay: iPhone'un çağırdığı gibi", async () => {
+  const e = engine();
+  await e.call("add_person", { name: "Ben" });
+  const maas = await e.call("add_entry", { asset: "TRY", direction: "in", amount: 1000, description: "Maaş", date: "2026-08-15", repeat: 0, person: "Ben" });
+  // Hareketler: her maaş kendi gününde (31 Ekim'e kadar 3 kez); Düzenli: süren tekrar
+  const ay = await e.call("list_entries", { occurrences: true, limit: 30 });
+  assert.deepEqual(ay.ok.entries.map(x => [x.date, x.occurrence, x.firstDate]),
+    [["2026-10-15", 3, "2026-08-15"], ["2026-09-15", 2, "2026-08-15"], ["2026-08-15", 1, "2026-08-15"]]);
+  const duz = await e.call("list_entries", { repeating: true });
+  assert.equal(duz.ok.entries[0].repeat.nextDate, "2026-11-15");
+  // TekrarBitirFormu: Mart 2027 sonunda; sonra bundan sonra yok; süresize dönüş
+  const mart = await e.call("update_entry", { id: maas.ok.entry.id, repeat_until: "2027-03" });
+  assert.equal(mart.ok.entry.repeat.lastDate, "2027-03-15");
+  const dur = await e.call("update_entry", { id: maas.ok.entry.id, repeat_until: "2026-10-31" });
+  assert.equal(dur.ok.entry.repeat.nextDate, null);
+  assert.equal(dur.ok.entry.repeat.processed, 3);
+  const sure = await e.call("update_entry", { id: maas.ok.entry.id, repeat: 0 });
+  assert.equal(sure.ok.entry.repeat.lastDate, null);
+});

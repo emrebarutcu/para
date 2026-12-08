@@ -1654,6 +1654,13 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .repeat input[type="number"]:focus { border-color: var(--text-2); background: var(--surface); box-shadow: 0 0 0 3px var(--focus); }
 .repeat input[type="number"].invalid { border-color: var(--danger); }
 .rep-times .inline-input { align-self: flex-start; }
+.repeat select {
+  height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface-2);
+  font: inherit; font-size: 16px; color: var(--text); outline: none;
+}
+.repeat select:focus { border-color: var(--text-2); background: var(--surface); box-shadow: 0 0 0 3px var(--focus); }
+.repeat select.invalid { border-color: var(--danger); }
+.entry-months .more-btn { align-self: center; }
 
 /* ── Borçlar ── */
 /* İki satırlık etikette tutarlar hizalı: etiket üstte, tutar (ve altındaki fark satırı) altta */

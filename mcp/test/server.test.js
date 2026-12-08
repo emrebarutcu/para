@@ -603,6 +603,53 @@ test("tekrarlayan varlık hareketleri: bakiyeye yalnızca tarihi gelen tekrarlar
   assert.equal((await c.call("get_assets")).assets[0].balance, 150000);
 });
 
+test("tekrarı bitirmek: repeat_until bugünle ya da bir ayla; hareketler tek tek (occurrences)", async () => {
+  const sb = fakeSupabase();
+  const c = client(sb);
+  // Bugün 2026-10-18
+  const maas = await c.call("add_entry", { asset: "TRY", direction: "in", amount: 50000, description: "Maaş", date: "2026-08-15", repeat: 0 });
+  const kira = await c.call("add_entry", { asset: "TRY", direction: "in", amount: 9000, description: "Kira geliri", date: "2026-07-01", repeat: 0 });
+  const yeni = await c.call("add_entry", { asset: "TRY", direction: "in", amount: 100, description: "Yeni", date: "2026-11-05", repeat: 0 });
+
+  // Bundan sonra yok: bugüne kadarki 3 maaş kalır
+  const stop = await c.call("update_entry", { id: maas.entry.id, repeat_until: "2026-10-18" });
+  assert.equal(stop.entry.repeat.times, 3);
+  assert.equal(stop.entry.repeat.lastDate, "2026-10-15");
+  assert.equal(stop.entry.repeat.nextDate, null);
+  // Bir aydan sonra yok: Mart 2027'ye kadar; sonra uzatmak da olur (bitiş baştan konur)
+  const mart = await c.call("update_entry", { id: kira.entry.id, repeat_until: "2027-03" });
+  assert.equal(mart.entry.repeat.lastDate, "2027-03-01");
+  assert.equal(mart.entry.repeat.times, 9);
+  const haz = await c.call("update_entry", { id: kira.entry.id, repeat_until: "2027-06" });
+  assert.equal(haz.entry.repeat.lastDate, "2027-06-01");
+  const sure = await c.call("update_entry", { id: kira.entry.id, repeat: 0 });
+  assert.equal(sure.entry.repeat.lastDate, null);
+  // Tek kez kalırsa tek seferliğe döner; hiç kalmazsa silinmeli
+  const tek = await c.call("update_entry", { id: yeni.entry.id, repeat_until: "2026-11-30" });
+  assert.equal(tek.entry.repeat, undefined);
+  assert.equal(tek.entry.date, "2026-11-05");
+  assert.match((await c.call("update_entry", { id: maas.entry.id, repeat_until: "2026-08-01" })).error, /Delete it instead/);
+  assert.match((await c.call("update_entry", { id: tek.entry.id, repeat_until: "2027-01" })).error, /doesn't repeat/);
+  assert.match((await c.call("update_entry", { id: maas.entry.id, repeat_until: "2027-02-30" })).error, /repeat_until/);
+
+  // Tekrarlı harcama da (kira, abonelik)
+  const abone = await c.call("add_purchase", { description: "Abonelik", amount: 100, card: "nakit", date: "2026-09-10", repeat: 0 });
+  const bitti = await c.call("update_purchase", { id: abone.purchase.id, repeat_until: "2026-12" });
+  assert.equal(bitti.purchase.repeat.lastDate, "2026-12-10");
+  assert.equal(bitti.purchase.repeat.times, 4);
+
+  // Hesap özeti gibi: her maaş kendi gününde, henüz gelmeyenler yok
+  const list = await c.call("list_entries", { occurrences: true, search: "maaş" });
+  assert.deepEqual(list.entries.map(e => [e.date, e.occurrence]), [["2026-10-15", 3], ["2026-09-15", 2], ["2026-08-15", 1]]);
+  assert.equal(list.entries[0].firstDate, "2026-08-15");
+  assert.equal(list.entries[0].id, maas.entry.id);
+  const eylul = await c.call("list_entries", { occurrences: true, from: "2026-09-01", to: "2026-09-30" });
+  assert.deepEqual(eylul.entries.map(e => [e.description, e.date]), [["Maaş", "2026-09-15"], ["Kira geliri", "2026-09-01"]]);
+  // Yalnızca tekrarlayanlar
+  assert.deepEqual((await c.call("list_entries", { repeating: true })).entries.map(e => e.description).sort(), ["Kira geliri", "Maaş"]);
+  assert.deepEqual((await c.call("list_entries", { repeating: false })).entries.map(e => e.description), ["Yeni"]);
+});
+
 test("harcama varlıktan: döviz / altın harcaması ve nakit harcama bakiyeden düşer; her N hafta / ayda bir tekrar", async () => {
   const sb = fakeSupabase();
   const c = client(sb);

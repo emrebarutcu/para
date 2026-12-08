@@ -314,7 +314,6 @@
  "Bugünkü kurlar": "Cotações de hoje",
  "Gram altın": "Ouro (gramas)",
  "fiyat yok": "sem preço",
- "Tümünü göster": "Mostrar tudo",
  "Nakit gider": "Despesa em dinheiro",
  "Ne geliri? (ör. Maaş)": "Receita de quê? (ex.: Salário)",
  "Ne için? (ör. Kira)": "Para quê? (ex.: Aluguel)",
@@ -1765,5 +1764,18 @@
  "Sigorta": "Seguro",
  "Eline geçen net tutar": "Líquido, o que cai na conta",
  "Hat ve ev interneti": "Plano de celular e internet de casa",
- "Sağlık, konut, araç": "Saúde, casa, carro"
+ "Sağlık, konut, araç": "Saúde, casa, carro",
+ "son {0}": "último {0}",
+ "Tekrarı bitir": "Encerrar repetição",
+ "Düzenli": "Recorrentes",
+ "{0} ve bütün tekrarları silinsin mi?": "Excluir {0} e todas as repetições?",
+ "Bundan sonra tekrarlamasın": "Parar de repetir a partir de agora",
+ "{0}. kez": "{0}ª vez",
+ "Ne zaman bitsin": "Termina",
+ "Bundan sonra yok": "Não mais a partir de agora",
+ "Bugüne kadarkiler olduğu gibi kalır; seçtiğin günden sonra tekrarlamaz.": "Tudo até hoje fica como está; não se repetirá depois da data escolhida.",
+ "Henüz hiç tekrarlamadı; istemiyorsan silebilirsin.": "Ainda não se repetiu; se não quiser, pode excluir.",
+ "Tarihsiz": "Sem data",
+ "Son ay": "Termina em",
+ "Bu aya kadar hiç tekrar yok; istemiyorsan sil.": "Nada se repete até esse mês; exclua se não quiser."
 }

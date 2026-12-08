@@ -149,7 +149,7 @@ struct HarcamaListesi: Decodable { let count: Int; let purchases: [Harcama] }
 
 struct Harcama: Decodable, Identifiable, Hashable {
     struct Taksit: Decodable, Hashable { let no: Int; let date: String; let amount: Double; let paid: Bool; let bonus: String? }   // bonus: summer | winter
-    struct Tekrar: Decodable, Hashable { let label: String?; let nextDate: String? }
+    typealias Tekrar = TekrarGorunumu
     let id: String
     let description: String
     let person: String
@@ -339,8 +339,30 @@ struct Varliklar: Decodable {
 
 struct HareketListesi: Decodable { let count: Int; let entries: [Hareket] }
 
+// Tekrar (araçların repeat'i): "Ayda bir", kaç kez (süresizse yok), bugüne kadar kaç kez işlendi, sonraki ve son tekrar
+// (süresizse son yok); birim day | week | month, every her N birimde bir
+struct TekrarGorunumu: Decodable, Hashable {
+    let label: String?
+    let nextDate: String?
+    let lastDate: String?
+    let times: Int?
+    let processed: Int?
+    let unit: String?
+    let every: Int?
+
+    // "/ay", "/hafta", "/gün" (her N'de birse boş: etiket söyler)
+    var birim: String {
+        guard every ?? 1 == 1 else { return "" }
+        switch unit {
+        case "week": return L("/hafta")
+        case "day": return L("/gün")
+        default: return L("/ay")
+        }
+    }
+}
+
 struct Hareket: Decodable, Identifiable, Hashable {
-    struct Tekrar: Decodable, Hashable { let label: String?; let nextDate: String? }
+    typealias Tekrar = TekrarGorunumu
     let id: String
     let date: String
     let description: String
@@ -352,6 +374,8 @@ struct Hareket: Decodable, Identifiable, Hashable {
     let price: Double?
     let settledInTry: Bool?
     let `repeat`: Tekrar?
+    let occurrence: Int?      // list_entries occurrences: kaçıncı tekrar (1 ilk); date o tekrarın günü, firstDate ilkinin
+    let firstDate: String?
 }
 
 struct KisiListesi: Decodable { let people: [Kisi] }

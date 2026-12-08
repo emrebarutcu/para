@@ -314,7 +314,6 @@
  "Bugünkü kurlar": "今日のレート",
  "Gram altın": "金（グラム）",
  "fiyat yok": "価格なし",
- "Tümünü göster": "すべて表示",
  "Nakit gider": "現金の支出",
  "Ne geliri? (ör. Maaş)": "収入の内容（例：給与）",
  "Ne için? (ör. Kira)": "用途（例：家賃）",
@@ -1765,5 +1764,18 @@
  "Sigorta": "保険",
  "Eline geçen net tutar": "手取り額",
  "Hat ve ev interneti": "携帯の契約と自宅のインターネット",
- "Sağlık, konut, araç": "医療・住まい・車"
+ "Sağlık, konut, araç": "医療・住まい・車",
+ "son {0}": "最終 {0}",
+ "Tekrarı bitir": "繰り返しを終了",
+ "Düzenli": "定期",
+ "{0} ve bütün tekrarları silinsin mi?": "{0}とすべての繰り返しを削除しますか？",
+ "Bundan sonra tekrarlamasın": "今後は繰り返さない",
+ "{0}. kez": "{0}回目",
+ "Ne zaman bitsin": "終了",
+ "Bundan sonra yok": "今後はなし",
+ "Bugüne kadarkiler olduğu gibi kalır; seçtiğin günden sonra tekrarlamaz.": "今日までの分はそのまま残り、選んだ日以降は繰り返しません。",
+ "Henüz hiç tekrarlamadı; istemiyorsan silebilirsin.": "まだ一度も繰り返していません。不要なら削除できます。",
+ "Tarihsiz": "日付なし",
+ "Son ay": "終了月",
+ "Bu aya kadar hiç tekrar yok; istemiyorsan sil.": "その月までに繰り返しはありません。不要なら削除してください。"
 }

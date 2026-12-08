@@ -87,6 +87,8 @@ let inboxBusy = false;
 let inboxDraftId = null;      // formda açılan e-posta kaydı
 let inboxOpenId = null;       // içeriği gösterilen e-posta
 let entryFilter = "all";      // varlıklarda seçili kişi
+const ENTRY_PAGE = 40;        // Hareketler'de bir seferde gösterilen satır
+let entryShown = ENTRY_PAGE;
 let timelineKind = "all";     // Akış'taki zaman çizelgesi (Girdi ve çıktılar): all | in | out
 let timelineMode = readPref(PREF.timelineMode) === "calendar" ? "calendar" : "list";
 let timelineDay = null;       // takvimde seçili gün
@@ -3061,7 +3063,7 @@ function renderAssets() {
   }));
 
   renderPersonFilter(els.entryFilter, entryFilter, id => all.filter(ofPerson(id)).length + spends.filter(ofPerson(id)).length,
-    id => { entryFilter = id; });
+    id => { entryFilter = id; entryShown = ENTRY_PAGE; });
   els.entryFilter.hidden = state.people.length < 2;
   renderAssetChart(entryFilter);
 
@@ -3108,17 +3110,55 @@ function renderAssets() {
         : L("{0}, döviz ya da gram altın girişlerini ve çıkışlarını ekle; bakiyeni güncel kur ve fiyatla {0} olarak gösteririm.", homeShort()), btn));
     return;
   }
-  // Tekrarlayan hareket son işlenen tekrarının tarihiyle sıralanır (henüz işlenmediyse başlangıcıyla); nakit
-  // harcamalar hareketlerle birlikte, tarihi olmayan (Excel'den gelen) en sonda
+  // Düzenli: süren tekrarlar (hareket ve nakit harcama), sıradaki tekrarına göre. Hareketler: olanlar ay ay, hesap
+  // özeti gibi: tekrarlayanın her tekrarı kendi gününde (bugüne kadar), tek seferlik kendi gününde (ileri tarihli de),
+  // tarihi olmayan (Excel'den gelen) en sonda.
   const order = new Map([...state.entries, ...state.installments].map((x, i) => [x.id, i]));
-  const shown = x => (T.parseDate(x.date) ? R.dateAt(x, Math.max(R.countUntil(x, today) - 1, 0)) : "");
-  const sorted = [...mine.map(e => ({ e, at: shown(e) })), ...mineSpends.map(p => ({ p, at: shown(p) }))]
-    .sort((a, b) => b.at.localeCompare(a.at) || order.get((b.e ?? b.p).id) - order.get((a.e ?? a.p).id));
-  const panel = el("div", "panel list-panel");
-  for (const x of sorted) panel.append(x.e ? entryRow(x.e, r, today) : spendRow(x.p, r, today));
+  const repeats = x => (x.e ? V.repeatOf(x.e) != null : T.repeats(x.p));
+  const items = [...mine.map(e => ({ e })), ...mineSpends.map(p => ({ p }))];
+  const running = items.filter(x => repeats(x) && R.nextDate(x.e ?? x.p, today))
+    .map(x => ({ ...x, next: R.nextDate(x.e ?? x.p, today) }))
+    .sort((a, b) => a.next.localeCompare(b.next) || order.get((a.e ?? a.p).id) - order.get((b.e ?? b.p).id));
+  const moves = items.flatMap(x => {
+    const rec = x.e ?? x.p;
+    if (!repeats(x)) return [{ ...x, at: T.parseDate(rec.date) ? rec.date : "" }];
+    return R.between(rec, rec.date, today).map(o => ({ ...x, at: o.date, k: o.k }));
+  }).sort((a, b) => b.at.localeCompare(a.at) || order.get((b.e ?? b.p).id) - order.get((a.e ?? a.p).id) || (b.k ?? 0) - (a.k ?? 0));
+
+  const row = x => (x.e ? entryRow(x.e, r, today, x.k == null ? null : x) : spendRow(x.p, r, today, x.k == null ? null : x));
+  if (running.length) {
+    const head = el("header", "panel-head");
+    head.append(el("h2", "", L("Düzenli")));
+    const panel = el("div", "panel list-panel");
+    for (const x of running) panel.append(row(x));
+    els.entryWrap.append(head, panel);
+  }
   const head = el("header", "panel-head");
   head.append(el("h2", "", L("Hareketler")));
-  els.entryWrap.append(head, panel);
+  const list = el("div", "flow entry-months");
+  const shown = moves.slice(0, entryShown);
+  let block = null, month = null;
+  for (const x of shown) {
+    const idx = x.at ? T.parseDate(x.at).idx : null;
+    if (!block || idx !== month) {
+      month = idx;
+      block = el("section", "month-block");
+      const mh = el("div", "month-head");
+      mh.append(el("h3", "", idx == null ? L("Tarihsiz") : monthLong(idx)));
+      const panel = el("div", "panel list-panel");
+      block.append(mh, panel);
+      list.append(block);
+    }
+    block.lastChild.append(row(x));
+  }
+  if (!moves.length) list.append(el("div", "month-empty", L("Henüz hareket yok")));
+  if (moves.length > shown.length) {
+    const more = el("button", "btn btn-ghost more-btn", L("Daha fazla"));
+    more.type = "button";
+    more.addEventListener("click", () => { entryShown += ENTRY_PAGE; renderAssets(); });
+    list.append(more);
+  }
+  els.entryWrap.append(head, list);
 }
 
 // ---------- Varlığın seyri ----------
@@ -3406,21 +3446,30 @@ function holdingRow(code, units, pos, r) {
   return row;
 }
 
-function entryRow(e, r, today) {
+// Tekrarın kısa özeti: "Ayda bir · son 15 Mar 2027" (bitiyorsa son tekrarı), "Ayda bir"; o tekrarsa (at) "Ayda bir · 3. kez"
+function repeatMeta(x, at) {
+  if (at) return R.label(x) + " · " + L("{0}. kez", at.k + 1);
+  const last = R.lastDate(x);
+  return R.label(x) + (last ? " · " + L("son {0}", fmtDay(last)) : "");
+}
+
+// Hareket satırı. at: tekrarlayanın bir tekrarı ({ at: tarih, k }; Hareketler'de ay ay): o günle, ilerlemesiz
+function entryRow(e, r, today, at = null) {
   const a = V.asset(e.asset);
   const n = V.repeatOf(e);
   const next = V.nextDate(e, today);
-  const row = el("div", "purchase" + (n != null && !next ? " done" : ""));
+  const row = el("div", "purchase" + (n != null && !next && !at ? " done" : ""));
   row.tabIndex = 0;
   row.setAttribute("role", "button");
 
   const main = el("div", "p-main");
   main.append(el("div", "p-title", entryTitle(e)));
   const meta = el("div", "p-meta");
-  meta.append(el("span", "card-tag", L(a.name)), el("span", "", fmtDay(e.date)));
-  if (n != null) meta.append(el("span", "", R.label(e) + (n ? " · " + L("{0} kez", n) : "")));
+  meta.append(el("span", "card-tag", L(a.name)));
+  if (at || n == null) meta.append(el("span", "", fmtDay(at ? at.at : e.date)));
+  if (n != null) meta.append(el("span", "", repeatMeta(e, at)));
   main.append(meta);
-  if (n) {
+  if (n && !at) {
     const done = V.processedCount(e, today);
     const prog = el("div", "progress");
     const bar = el("div", "bar");
@@ -3433,7 +3482,7 @@ function entryRow(e, r, today) {
 
   const side = el("div", "p-side");
   const amount = el("span", "amount " + (e.amount > 0 ? "in" : "out"), fmtAsset(e.amount, e.asset, true));
-  if (n != null) amount.append(el("small", "", R.per(e)));
+  if (n != null && !at) amount.append(el("small", "", R.per(e)));
   side.append(amount);
   const value = V.toTry(e.amount, e.asset, r, HOME), trade = V.tradeValue(e, HOME);
   // Fon / hisse: alış ya da satış tutarı (fiyatı girildiyse) ve TL bakiyesine işlendiyse
@@ -3441,7 +3490,7 @@ function entryRow(e, r, today) {
     side.append(el("span", "sub", fmt(Math.abs(trade))));
     if (e.settle === true) side.append(el("span", "sub", e.amount > 0 ? L("{0} bakiyesinden ödendi", homeShort()) : L("{0} bakiyesine eklendi", homeShort())));
   } else if (e.asset !== HOME) side.append(el("span", "sub", value == null ? (a.market ? L("fiyat yok") : L("kur yok")) : `≈ ${fmt(Math.abs(value))}`));
-  if (n != null) side.append(el("span", "sub", next ? L("sonraki {0}", fmtDayShort(next)) : L("bitti")));
+  if (n != null && !at) side.append(el("span", "sub", next ? L("sonraki {0}", fmtDayShort(next)) : L("bitti")));
 
   row.append(avatar(personById(e.personId)), main, side);
   row.addEventListener("click", () => openEntrySheet(e));
@@ -3450,12 +3499,12 @@ function entryRow(e, r, today) {
 }
 
 // Varlıktan ödenen harcama: çıkış olarak, dokununca harcama formu
-function spendRow(p, r, today) {
+function spendRow(p, r, today, at = null) {
   const code = T.assetOf(p, HOME);
   const rule = T.repeats(p) ? R.rule(p) : null;
   const left = upcomingPayments(p, today).filter(x => x.key > today);
   // Tek seferlik çıkış girişler gibi hep belirgin; tekrarlayan ya da taksitli bitince soluklaşır
-  const row = el("div", "purchase" + (!left.length && (rule || T.planLength(p) > 1) ? " done" : ""));
+  const row = el("div", "purchase" + (!at && !left.length && (rule || T.planLength(p) > 1) ? " done" : ""));
   row.tabIndex = 0;
   row.setAttribute("role", "button");
 
@@ -3463,8 +3512,9 @@ function spendRow(p, r, today) {
   main.append(el("div", "p-title", p.desc));
   const meta = el("div", "p-meta");
   meta.append(el("span", "card-tag", L(V.asset(code).name)));
-  if (p.date) meta.append(el("span", "", fmtDay(p.date)));
-  if (rule) meta.append(el("span", "", R.label(p) + (rule.n ? " · " + L("{0} kez", rule.n) : "")));
+  if (at) meta.append(el("span", "", fmtDay(at.at)));
+  else if (p.date && !rule) meta.append(el("span", "", fmtDay(p.date)));
+  if (rule) meta.append(el("span", "", repeatMeta(p, at)));
   else if (T.planLength(p) > 1) meta.append(el("span", "", L("{0} taksit", T.planLength(p))));
   if (K.valid(p.category)) meta.append(el("span", "cat-tag" + (p.categoryBy === "user" ? "" : " ai"), K.category(p.category).name));
   for (const t of Tb.tags(p.tags) || []) meta.append(tagLink(t));
@@ -3473,11 +3523,11 @@ function spendRow(p, r, today) {
   const side = el("div", "p-side");
   const total = rule ? T.originalTotal(p) : p.total;
   const amount = el("span", "amount out", fmtAsset(-total, code, true));
-  if (rule) amount.append(el("small", "", R.per(p)));
+  if (rule && !at) amount.append(el("small", "", R.per(p)));
   side.append(amount);
   const value = V.toTry(total, code, r, HOME);
   if (code !== HOME) side.append(el("span", "sub", value == null ? L("kur yok") : `≈ ${fmt(value)}`));
-  if (left.length) side.append(el("span", "sub", L("sonraki {0}", fmtDayShort(left[0].key))));
+  if (!at && left.length) side.append(el("span", "sub", L("sonraki {0}", fmtDayShort(left[0].key))));
 
   row.append(avatar(personById(p.personId)), main, side);
   row.addEventListener("click", () => openPurchaseSheet(p));
@@ -4098,29 +4148,55 @@ function renderRepeat(box, x) {
     })),
     ...(D.lang === "tr" ? [el("span", "", "bir")] : []));
 
+  // Bitiş: "Bundan sonra yok" (kayıtlı, başlamış, süren tekrarda: bugüne kadarkiler kalır) ya da son ay. Ayda bir N kez
+  // biten kayıt son ayıyla gösterilir (aynı ay seçili kalınca N değişmez).
+  const today = T.todayKey();
   const preset = !r || TIMES_PRESETS.some(([n]) => n === r.n);
+  const lastMonth = r?.n && r.unit === "month" && T.parseDate(x.date) ? R.lastDate(x).slice(0, 7) : "";
+  const running = !!(x?.id && r && R.countUntil(x, today) && R.nextDate(x, today));
   const other = el("label", "inline-input");
   other.append(el("span", "", L("Diğer")),
-    input({ name: "timesN", min: 2, max: R.MAX_REPEAT, placeholder: L("kez"), value: preset ? "" : String(r.n) }, L("Kaç kez")));
+    input({ name: "timesN", min: 2, max: R.MAX_REPEAT, placeholder: L("kez"), value: preset || lastMonth ? "" : String(r.n) }, L("Kaç kez")));
+  const months = el("select");
+  months.name = "untilM";
+  months.setAttribute("aria-label", L("Son ay"));
+  const now = T.parseDate(today).idx, first = T.parseDate(x?.date)?.idx ?? now;
+  const opts = new Set();
+  for (let i = Math.max(first, now - 24); i <= now + 60; i++) opts.add(i);
+  if (lastMonth) opts.add(T.parseDate(lastMonth + "-01").idx);
+  months.append(Object.assign(el("option", "", "—"), { value: "" }),
+    ...[...opts].sort((a, b) => a - b).map(i => Object.assign(el("option", "", monthLong(i)), { value: T.monthKey(i), selected: T.monthKey(i) === lastMonth })));
+  const until = el("label", "inline-input");
+  until.append(el("span", "", L("Son ay")), months);
   const times = el("div", "rep-times");
   times.hidden = !r;
   times.append(el("span", "field-label", L("Kaç kez")),
-    group("chips", L("Kaç kez"), TIMES_PRESETS.map(([n, label]) => radioChip("times", String(n), label, preset && n === (r?.n ?? 0)))),
-    other);
+    group("chips", L("Kaç kez"), [...TIMES_PRESETS.map(([n, label]) => radioChip("times", String(n), label, preset && !lastMonth && n === (r?.n ?? 0))),
+      ...(running ? [radioChip("times", "now", L("Bundan sonra yok"), false)] : []),
+      Object.assign(radioChip("times", "until", L("Son ay"), !!lastMonth), { hidden: true })]),
+    other, until);
 
   box.classList.add("repeat");
   box.replaceChildren(group("chips", L("Sıklık"), FREQ_PRESETS.map(([v, label]) => radioChip("freq", v, label, v === freq))), every, times);
 }
 
 // Formdaki tekrar → { rep: kayda yazılacak alanlar (tek seferlikte boş), error: hatalı alanın adı ya da null }
+// Bitişte (Bundan sonra yok: bugün; Son ay: o ayın sonu) o güne kadarki tekrar sayısı yazılır; tek tekrar kalırsa tek
+// seferlik olur, hiç kalmazsa hata (silinmeli).
 function readRepeat(f) {
   const freq = f.freq.value;
   if (!freq) return { rep: {}, error: null };
   const every = freq === "other" ? Math.round(Number(f.every.value)) : 1;
   const unit = freq === "other" ? f.unit.value : freq;
+  if (!(every >= 1 && every <= R.MAX_EVERY)) return { rep: {}, error: "every" };
+  const end = f.times.value === "now" ? T.todayKey() : f.times.value === "until" ? R.endOf(f.untilM.value) : null;
+  if (end) {
+    const cut = R.endBy({ date: T.parseDate(f.date.value) ? f.date.value : T.todayKey(), ...R.fields({ repeat: 0, every, unit }) }, end);
+    return !cut.n ? { rep: {}, error: "untilM" } : !cut.fields ? { rep: {}, error: "timesN" } : { rep: cut.fields, error: null };
+  }
   const times = f.timesN.value !== "" ? Math.round(Number(f.timesN.value)) : Number(f.times.value || 0);
   const rep = { repeat: times, every, unit };
-  const error = !(every >= 1 && every <= R.MAX_EVERY) ? "every" : R.count(rep) == null ? "timesN" : null;
+  const error = R.count(rep) == null ? "timesN" : null;
   return { rep: error ? {} : R.fields(rep), error };
 }
 
@@ -4133,20 +4209,33 @@ function repeatInput(box, t) {
     if (t.value === "other") { f.every.focus(); f.every.select(); }
   }
   if (t.name === "every") t.classList.remove("invalid");
-  if (t.name === "times") { f.timesN.value = ""; f.timesN.classList.remove("invalid"); }
+  if (t.name === "times") {
+    f.timesN.value = "";
+    f.timesN.classList.remove("invalid");
+    if (t.value !== "until") f.untilM.value = "";
+  }
   if (t.name === "timesN") {
     const v = String(Math.round(Number(t.value)));
     for (const r of box.querySelectorAll('input[name="times"]')) r.checked = t.value === "" ? r.value === "0" : r.value === v;
+    f.untilM.value = "";
+  }
+  // Son ay seçilince "until" seçili; boşa dönünce süresiz
+  if (t.name === "untilM") {
+    t.classList.remove("invalid");
+    f.timesN.value = "";
+    for (const r of box.querySelectorAll('input[name="times"]')) r.checked = r.value === (t.value ? "until" : "0");
   }
 }
 
-// "Bir kez", "Ayda bir · süresiz", "2 haftada bir · 10 kez"
+// "Bir kez", "Ayda bir · süresiz", "2 haftada bir · 10 kez", tarihi biliniyorsa "Ayda bir · son 15 Mar 2027"
 function repeatText(x) {
   const r = R.rule(x);
-  return r ? `${R.label(x)} · ${r.n ? L("{0} kez", r.n) : L("süresiz")}` : L("Bir kez");
+  if (!r) return L("Bir kez");
+  return `${R.label(x)} · ${!r.n ? L("süresiz") : T.parseDate(x.date) ? L("son {0}", fmtDay(R.lastDate(x))) : L("{0} kez", r.n)}`;
 }
 
-const REPEAT_ERRORS = { every: L("Sıklık 1–{0} arası olmalı.", R.MAX_EVERY), timesN: L("Tekrar 2–{0} kez arası olmalı.", R.MAX_REPEAT) };
+const REPEAT_ERRORS = { every: L("Sıklık 1–{0} arası olmalı.", R.MAX_EVERY), timesN: L("Tekrar 2–{0} kez arası olmalı.", R.MAX_REPEAT),
+  untilM: L("Bu aya kadar hiç tekrar yok; istemiyorsan sil.") };
 
 // ---------- Harcama formu ----------
 // Görünen yalnızca temel alanlar: tutar (odakta), ne alındığı (önceki açıklamalardan öneri), taksit, kart; altta tek
@@ -4295,7 +4384,7 @@ function renderRowValues() {
   const date = f.date.value;
   els.dateVal.textContent = !T.parseDate(date) ? L("Tarih yok")
     : date === today ? L("Bugün") : date === T.addDays(today, -1) ? L("Dün") : fmtDay(date);
-  els.repeatVal.textContent = repeatText(readRepeat(f).rep);
+  els.repeatVal.textContent = repeatText({ date: f.date.value, ...readRepeat(f).rep });
   els.categoryVal.textContent = K.category(f.category.value)?.name ?? L("Seçilmedi");
   els.personVal.textContent = personById(f.person.value)?.name ?? "";
   els.assetVal.textContent = V.asset(f.asset.value) ? L(V.asset(f.asset.value).name) : "";
@@ -4802,7 +4891,7 @@ els.purchaseForm.addEventListener("submit", e => {
   if (els.tagInput.value.trim() && !commitTagInput()) { els.tagRow.open = true; return; }
   const { p, personId, errors } = collectPurchase();
   const f = els.purchaseForm.elements;
-  for (const name of ["desc", "amount", "count", "date", "every", "timesN"]) f[name].classList.toggle("invalid", errors.includes(name));
+  for (const name of ["desc", "amount", "count", "date", "every", "timesN", "untilM"]) f[name].classList.toggle("invalid", errors.includes(name));
   if (errors.length) {
     const msg = { desc: L("Ne aldığını yaz."), amount: L("Tutarı gir."), count: L("Taksit sayısı 1–60 arası olmalı."), date: L("Harcama tarihini gir."),
       person: L("Kişi seç."), ...REPEAT_ERRORS }[errors[0]];
@@ -5658,7 +5747,7 @@ els.entryForm.addEventListener("submit", ev => {
   const { e, errors } = collectEntry();
   const f = els.entryForm.elements;
   const mk = entryMarket();
-  for (const name of ["ticker", "amount", "price", "desc", "date", "every", "timesN"]) f[name].classList.toggle("invalid", errors.includes(name));
+  for (const name of ["ticker", "amount", "price", "desc", "date", "every", "timesN", "untilM"]) f[name].classList.toggle("invalid", errors.includes(name));
   if (errors.length) {
     const msg = {
       ticker: !mk?.code ? (mk?.kind === "FON" ? "Fonu seç ya da kodunu yaz." : "Hissenin işlem kodunu yaz.")
