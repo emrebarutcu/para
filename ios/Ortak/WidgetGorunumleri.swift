@@ -366,7 +366,7 @@ struct WSiradakiGorunumu: View {
                     .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                 } else if buyuk {
-                    WAyliListe(odemeler: Array(odemeler.prefix(6)), gun: gun, b: b)
+                    WAyliListe(odemeler: WAyliListe.sigan(odemeler, yer: ay.baslamis && !ay.bitti ? 5 : 6), gun: gun, b: b)
                 } else {
                     ForEach(Array(odemeler.prefix(3).enumerated()), id: \.offset) { _, o in
                         WOdemeSatiri(odeme: o, gun: gun, b: b, sikisik: true)
@@ -387,6 +387,19 @@ struct WAyliListe: View {
     let odemeler: [WidgetVerisi.Odeme]
     let gun: String
     let b: WBicim
+
+    // Kutuya sığanlar: her satır bir, ikinci ve sonraki ay başlıkları yarım satır yer kaplar
+    static func sigan(_ odemeler: [WidgetVerisi.Odeme], yer: Double) -> [WidgetVerisi.Odeme] {
+        var secilen: [WidgetVerisi.Odeme] = []
+        var dolu = 0.0
+        for o in odemeler {
+            let baslik = secilen.last.map { $0.tarih.prefix(7) != o.tarih.prefix(7) } ?? false
+            dolu += 1 + (baslik ? 0.5 : 0)
+            if dolu > yer { break }
+            secilen.append(o)
+        }
+        return secilen
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
