@@ -6,6 +6,25 @@
      Zinciri grubu (Ortak/WidgetVerisi.swift). -->
 <plist version="1.0">
 <dict>
+	<!-- Siri'nin uygulama adı yerine de tanıdığı adlar (Kisayollar.swift: kısayol cümlesinde ad geçmeli). Türkçe konuşan
+	     "CashFollow"u "keş folov" diye söyler; Siri bunu ayrı kelimeler ya da Türkçe yazımla anlayabilir -->
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Cash Follow</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>keş folov</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Keş Folov</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Keş Follow</string>
+		</dict>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

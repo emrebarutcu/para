@@ -191,16 +191,25 @@
 
   // ---------- Şimdi al sonra öde (BNPL, "Pay in 4") ----------
   // bnpl sağlayıcıyla (klarna, afterpay, …) tarihli, tekrarlamayan harcama: count ödeme, ilki date günü, sonrakiler
-  // BNPL_DAYS günde bir. Kartla ödenen her ödeme kendi gününün ekstresine girer (at: çekim günü; at bugünden sonraysa
+  // sağlayıcının gün aralığıyla (bnplPlan: Pay in 4 iki haftada bir; Hollanda'nın in3, Riverty ve Billink'i 3 ödeme,
+  // 30 günde bir). Kartla ödenen her ödeme kendi gününün ekstresine girer (at: çekim günü; at bugünden sonraysa
   // henüz karta yansımadı, sağlayıcıya borçtur: borc.js bnplDebt). Kuruşlar tam bölünür, artığı ilk ödeme alır
   // (99,99 → 25,02 + 3 × 24,99). Bütün sağlayıcılar; bir ülkede sunulanlar para.js features(ülke).bnpl. Başka ülkenin
   // sağlayıcısıyla kayıtlı harcama da geçerlidir (ülke değişse de kayıt bozulmaz).
-  const BNPL = ["klarna", "afterpay", "affirm", "paypal", "zip", "sezzle", "clearpay", "alma", "scalapay", "tabby", "tamara", "other"];
+  const BNPL = ["klarna", "afterpay", "affirm", "paypal", "zip", "sezzle", "clearpay", "alma", "scalapay", "tabby", "tamara",
+    "riverty", "in3", "billink", "other"];
   const BNPL_NAMES = {
     klarna: "Klarna", afterpay: "Afterpay", affirm: "Affirm", paypal: "PayPal", zip: "Zip", sezzle: "Sezzle",
-    clearpay: "Clearpay", alma: "Alma", scalapay: "Scalapay", tabby: "Tabby", tamara: "Tamara", other: "Diğer",
+    clearpay: "Clearpay", alma: "Alma", scalapay: "Scalapay", tabby: "Tabby", tamara: "Tamara",
+    riverty: "Riverty", in3: "in3", billink: "Billink", other: "Diğer",
   };
-  const BNPL_DAYS = 14;
+  const BNPL_DAYS = 14;   // Pay in 4: iki haftada bir
+  // Sağlayıcının planı: { count (formdaki ödeme sayısı), days (ödemeler arası gün) }. Listede olmayan Pay in 4'tür.
+  // Hollanda: in3 "nu, over 30 en over 60 dagen"; Riverty ve Billink "in 3 termijnen", ayda bir.
+  const BNPL_PLANS = { in3: { count: 3, days: 30 }, riverty: { count: 3, days: 30 }, billink: { count: 3, days: 30 } };
+  function bnplPlan(id) { return { count: 4, days: BNPL_DAYS, ...BNPL_PLANS[id] }; }
+  // Harcamanın ödemeleri arası gün
+  function bnplDays(p) { return bnplPlan(p?.bnpl).days; }
   function bnpl(p) {
     return BNPL.includes(p?.bnpl) && !!parseDate(p.date) && p.count >= 2 && R.rule(p) == null;
   }
@@ -287,7 +296,7 @@
   function paymentsOnce(p, card) {
     if (bnpl(p)) {
       return bnplAmounts(p).map((amount, k) => {
-        const at = addDays(p.date, BNPL_DAYS * k);
+        const at = addDays(p.date, bnplDays(p) * k);
         const s = card ? statementOf(card, at) : null;
         return { idx: s ? s.dueIdx : parseDate(at).idx, key: s ? s.due : at, no: k + 1, amount, at };
       }).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.no - b.no));
@@ -658,7 +667,7 @@
     monthIndex, monthKey, monthName, monthShort, yearOf, daysInMonth, dayOf, dateKey, parseDate, toDate, todayKey,
     addDays, statementIndex, dueIndex, periods, statementOf, nextStatement, retermCard, termChoices,
     FOREIGN, assetOf, perInstallment, planLength, originalTotal, repeats, payments, endless, remainingFrom, outstanding, cashSpent,
-    BNPL, BNPL_NAMES, BNPL_DAYS, bnpl, bnplName, bnplAmounts,
+    BNPL, BNPL_NAMES, BNPL_DAYS, BNPL_PLANS, bnplPlan, bnplDays, bnpl, bnplName, bnplAmounts,
     BONUS_MONTHS, BONUS_LEAD, validBonusMonths, bonusMonths, bonus, bonusAmounts, bonusSchedule, bonusName,
     buildCashflow,
     defaultState, validDay, validHistory, defaultCard, nextColor, hydrate,

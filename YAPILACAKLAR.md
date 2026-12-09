@@ -8,6 +8,39 @@ Yapıldı (1.4.0, sade sürüm): harcamaya birden fazla etiket ve etiketin rapor
 `ETIKETLER.md`'de. Etiket bütçesi ve gezi modu denendi, sadelik için çıkarıldı: bütçe aşağıdaki "Bütçe ayırma" ile tek
 tasarımda gelecek (tek seferlik bütçe bir etikete bağlanabilir).
 
+## Hollanda: ikinci tur
+
+İlk tur 1.5.0'da yapıldı: in3 / Riverty / Billink (3 aylık ödeme), hazır gelir / giderler (vakantiegeld, huur,
+zorgverzekering…), Hollandaca kategori kelimeleri, iPhone'da Hollanda örnek verisi. Sırayla:
+- **Banka CSV'si içe aktarma:** Hollanda bankaları harcama başına e-posta göndermez; ING, Rabobank, ABN AMRO ve bunq
+  hesap hareketlerini CSV olarak verir. `excelImport` gibi ülkeye bağlı bir `csvImport`; bankanın biçimi sütun
+  başlıklarından tanınır, harcamalar onay bekleyenlere düşer (yinelenenler e-postadaki gibi ayıklanır).
+- **DUO öğrenim kredisi:** kredi türü olarak (35 yıl, faizi yıllık değişir, gelire göre ödeme). Şimdilik banka kredisi
+  gibi girilebiliyor; ayrı tür mü, kredinin bir ön ayarı mı olacağı kararlaştırılacak.
+- **Box 3:** Varlıklar'da 1 Ocak'taki toplam (vergi beyanının sorduğu değer); geçmiş kurlar `/api/gecmis`'te var.
+  Vergiden muaf tutar ve oranlar her yıl değiştiği için hesap yapılmaz, yalnızca değer gösterilir.
+- **ETF takibi:** Euronext Amsterdam (VWRL…) ve Meesman fonları; fiyat kaynağı gerekir (`markets` şimdilik Türkiye).
+
+## Almanya: ikinci tur
+
+Almanya Aralık 2026'da etkin kullanıcıda ilk sıraya çıktı (PostHog, son 60 gün: 11 kişiden 7'si etkinleşti; Türkiye'de
+6). İlk tur 1.5.0'da: hazır gelir / giderler (Miete, Strom, Rundfunkbeitrag, Deutschlandticket, Kfz-Versicherung,
+Urlaubs- / Weihnachtsgeld, Kindergeld), Almanca kategori kelimeleri, iPhone'da Almanya örnek verisi ve karşılamada
+"Ayını kendin kur". Sırayla:
+- **Banka CSV'si içe aktarma:** Sparkasse, ING, DKB, Comdirect, N26 ve Commerzbank hareketleri CSV verir (Hollanda'daki
+  `csvImport` ile tek tasarım; Almanya'da girocard / banka kartı harcamaları ancak böyle gelir).
+- **Kauf auf Rechnung / "30 gün sonra öde":** Klarna ve PayPal'ın Almanya'daki en yaygın biçimi tek ödeme, 14–30 gün
+  sonra. Şimdi al sonra öde 2–12 ödeme istiyor (`taksit.js` `bnpl`); tek ödemeli plan mı, ertelenmiş nakit harcama mı
+  olacağı kararlaştırılacak.
+- **Dispo (kredili mevduat):** hesabın eksiye düştüğü günler ve faizi; Nakit grafiği eksiyi zaten gösteriyor, eşik ve
+  faiz eklenebilir.
+- **Teilzahlung (döner kredili kart):** Barclays, Advanzia, TF Bank. `apr` özelliği Almanya'da kapalı; çoğu kart her ay
+  tam ödeniyor. Açmak için kullanıcı sinyali beklenecek.
+- **ETF tasarruf planı (Sparplan):** Trade Republic, Scalable; fiyat kaynağı gerekir (`markets` şimdilik Türkiye).
+- **Steuererklärung:** yıl sonunda vergiden düşülebilenlerin (Werbungskosten) etiket raporu; etiketlerle yapılabilir,
+  hazır etiket önerisi yeter.
+- **Web'de "Ayını kendin kur":** karşılama şimdilik yalnızca iPhone'da (Almanya'daki kullanıcıların hepsi iPhone'da).
+
 ## Bütçe ayırma
 
 Belirli şeylere para ayırma:

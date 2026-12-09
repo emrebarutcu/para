@@ -279,7 +279,7 @@ function purchaseView(state, p, today, { schedule = false } = {}) {
     v.remainingAmount = round(left.reduce((t, x) => t + x.amount, 0));
     v.bnpl = {
       provider: p.bnpl, name: T.bnplName(p), payments: p.count, paid: p.count - due.length,
-      firstPayment: round(T.bnplAmounts(p)[0]), perPayment: round(per), everyDays: T.BNPL_DAYS,
+      firstPayment: round(T.bnplAmounts(p)[0]), perPayment: round(per), everyDays: T.bnplDays(p),
       owedToProvider: round(due.reduce((t, x) => t + x.amount, 0)),
       nextCharge: due[0] ? { date: due[0].at, amount: round(due[0].amount) } : null,
     };
@@ -499,7 +499,7 @@ function preview(state, p) {
   if (T.repeats(p)) out.repeat = R.label(p) + (R.rule(p).n ? ` · ${R.rule(p).n} times` : " · no end");
   if (T.bnpl(p)) {
     const a = T.bnplAmounts(p);
-    out.note = `${T.bnplName(p)} Pay in ${p.count}: ${round(a[0])} on ${p.date}, then ${round(a.at(-1))} every ${T.BNPL_DAYS} days`
+    out.note = `${T.bnplName(p)} Pay in ${p.count}: ${round(a[0])} on ${p.date}, then ${round(a.at(-1))} every ${T.bnplDays(p)} days`
       + (card ? `, each on the ${card.name} statement of its date` : ", from cash");
   }
   if (T.bonus(p) && card) {
@@ -531,8 +531,12 @@ function buildPurchase(state, args, today, base = null, ctx = { home: homeOf(sta
     if (!offered.length) fail(`Buy now, pay later (Pay in 4) is not available for accounts in ${countryLabel(ctx)}.`);
     if (!offered.includes(bnpl)) fail(`bnpl must be one of ${offered.join(", ")} (the providers offered in ${countryLabel(ctx)}), or null.`);
   }
+  // Ödeme sayısı verilmezse sağlayıcının planı (taksit.js bnplPlan: Pay in 4; Hollanda'nın in3 / Riverty / Billink'i 3).
+  // Sağlayıcısı değişen harcama, eski sağlayıcının planındaki sayıdaysa yeninin planına geçer; elle verilmiş sayı kalır.
+  const planCount = bnpl ? T.bnplPlan(bnpl).count : 4;
+  const keepCount = base?.bnpl && (base.bnpl === bnpl || base.count !== T.bnplPlan(base.bnpl).count);
   const count = args.bonus != null ? (args.bonus === "twice" ? 2 : 1)
-    : intArg(args.installments, "installments", 1, MAX_COUNT, args.bnpl != null && args.installments === undefined && !base?.bnpl ? 4 : base?.count ?? (bnpl ? 4 : 1));
+    : intArg(args.installments, "installments", 1, MAX_COUNT, args.bnpl != null && args.installments === undefined && !keepCount ? planCount : base?.count ?? (bnpl ? planCount : 1));
   if (bonus && count > 2) fail("A bonus payment is paid with one bonus (installments 1) or split across two (2). Pass bonus null for regular installments.");
   if (bnpl && (count < 2 || count > 12)) fail("A buy now, pay later purchase has 2 to 12 payments (Pay in 4: 4).");
   // Döviz / altın harcaması o varlıktan ödenir: kartsız ve peşin
@@ -669,7 +673,8 @@ function withRemembered(state, p) {
 // kind: purchase (harcama bildirimi), verification (Gmail yönlendirme onayı ya da bankanın adres doğrulaması: harcama
 // eklenmez, kullanıcı bağlantıyla onaylar), test (uygulamadan gönderilen deneme: işlendi sayılır)
 function emailItem(state, row) {
-  const mail = { body: row.body, subject: row.subject, sender: row.sender, receivedAt: row.received_at };
+  if (row.source === "wallet") return walletItem(state, row);
+  const mail = { body: row.body, subject: row.subject, sender: row.sender, receivedAt: row.received_at, home: homeOf(state) };
   const parsed = E.parse(mail);
   if (row.source === "sms") return smsItem(state, row, parsed);
   if (E.isTest(mail)) return { row, parsed, card: null, reason: "Test e-mail", kind: "test" };
@@ -686,7 +691,7 @@ function emailItem(state, row) {
 // ve işlendi sayılır. Kuralla model anlaşamazsa, ya da aynı kartta aynı gün aynı tutarda bir harcama zaten varsa
 // (e-postası da gelmiş olabilir) kendiliğinden eklenmez, onaya düşer.
 function smsItem(state, row, parsed) {
-  const s = E.sms(row.body, row.hint || null, parsed);
+  const s = E.sms(row.body, row.hint || null, parsed, homeOf(state));
   if (s.skip) return { row, parsed, card: null, reason: "Not a purchase", kind: "other" };
   const p = { ...parsed, merchant: s.merchant };
   const card = emailCard(state, p);
@@ -699,6 +704,48 @@ function smsItem(state, row, parsed) {
   return { row, parsed: p, card, reason, kind: "purchase" };
 }
 
+// Apple Pay işlemi (Cüzdan; iPhone'da Kısayollar'ın "İşlem" otomasyonu verir, yalnızca telefonda durur: Cuzdan.swift).
+// row.wallet: { amount: "₺450,00" (Cüzdan'ın yazdığı gibi), merchant, card: kartın Cüzdan'daki adı, cardId: kullanıcının
+// bu ada eşlediği kart (kimlik ya da "nakit": banka kartı), date: telefonun günü }. Kart eşlenmemişse ve adı bir kartın
+// adıyla aynı değilse (ya da adında kartın son 4 hanesi geçmiyorsa) bir kez sorulur, cevap telefonda saklanır.
+function walletItem(state, row) {
+  const home = homeOf(state);
+  const w = row.wallet || {};
+  const r = E.wallet(w, home);
+  const at = new Date(row.received_at);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(w.date ?? "") ? w.date : isNaN(at) ? null : T.todayKey(at);
+  const parsed = { amount: r.amount, currency: r.currency, date, count: 1, merchant: r.merchant, last4: null, refund: r.refund };
+  const { card, cash } = walletCard(state, w);
+  const same = (card || cash) && r.amount != null
+    && state.installments.some(x => (x.cardId ?? null) === (card?.id ?? null) && x.date === date && Math.abs(x.total - r.amount) < 0.005);
+  const reason = r.amount == null ? "Tutar okunamadı"
+    : r.currency !== home ? `Yabancı para (${r.currency})`
+    : r.refund ? "İade / iptal bildirimi"
+    : !date ? "Tarih okunamadı"
+    : !card && !cash ? "Wallet card not matched"
+    : same ? "Looks like a purchase already added"
+    : null;
+  return { row, parsed, card, cash, reason, kind: "purchase" };
+}
+
+function walletCard(state, w) {
+  if (w.cardId === "nakit") return { card: null, cash: true };
+  const byId = w.cardId ? state.cards.find(c => c.id === w.cardId) : null;
+  if (byId) return { card: byId, cash: false };
+  const name = T.normalize(String(w.card ?? ""));
+  if (!name) return { card: null, cash: false };
+  const digits = String(w.card).match(/(\d{4})(?!.*\d{4})/)?.[1] ?? null;
+  const hits = state.cards.filter(c => T.normalize(c.name) === name || (digits && c.last4 === digits));
+  return { card: hits.length === 1 ? hits[0] : null, cash: false };
+}
+
+// Satırın kartı (check_inbox'ta güncel veriden): Apple Pay'de eşlenen kart ya da nakit, e-posta / mesajda son 4 hane
+function itemCard(state, x) {
+  if (x.cash) return null;
+  if (x.row.source === "wallet") return walletCard(state, x.row.wallet || {}).card;
+  return emailCard(state, x.parsed);
+}
+
 function emailView(x, { body = false } = {}) {
   const { row, parsed, card, reason, kind, verify } = x;
   const v = {
@@ -707,6 +754,8 @@ function emailView(x, { body = false } = {}) {
     sender: row.sender ?? null,
     subject: row.subject ?? null,
     ...(row.source === "sms" && { source: "sms" }),
+    ...(row.source === "wallet" && { source: "wallet", walletCard: row.wallet?.card ?? null }),
+    ...(x.cash && { cash: true }),
     kind,
     parsed: {
       amount: parsed.amount, currency: parsed.currency, date: parsed.date, installments: parsed.count,
@@ -844,8 +893,10 @@ function checkMarketsAllowed(code, ctx) {
   if (V.market(code) && !featuresOf(ctx).markets) fail("Funds and stocks (TEFAS, Borsa İstanbul) are only available for accounts in Turkey for now.");
 }
 // Banka e-postaları Türk bankalarının bildirimlerini okur: yalnızca Türkiye'deki hesaplarda (features bankEmails)
+// Banka e-postaları yalnızca Türkiye'de. iPhone'da (ctx.inbox.phone: ios/js/kopru.js) liste telefondaki banka mesajlarını
+// (SMS) ve Apple Pay işlemlerini de taşır: onlar her ülkede.
 function checkInboxAllowed(ctx) {
-  if (!featuresOf(ctx).bankEmails) fail("Bank e-mails (Turkish bank notifications) are only available for accounts in Turkey for now.");
+  if (!featuresOf(ctx).bankEmails && !ctx.inbox?.phone) fail("Bank e-mails (Turkish bank notifications) are only available for accounts in Turkey for now.");
 }
 
 // Fon / hisse kodu biliniyor mu (fiyat kaynağına göre); kaynak alınamadıysa doğrulanamaz, kabul edilir
@@ -1249,7 +1300,7 @@ const PURCHASE_FIELDS = {
     description: `Spending category: ${K.CATEGORIES.map(c => `${c.id} = ${c.name} (${c.hint})`).join("; ")}. null removes it. Omit on add to reuse the category the user gave the same merchant before.`,
   },
   asset: { type: "string", description: 'What the purchase is paid in: the account currency (default; the currency field of the answers, TRY in Turkey), another currency code (USD, EUR, GBP…) or GAU (grams of gold). Purchases in another currency are paid at once in cash from that asset (card "nakit", installments 1).' },
-  bnpl: { type: ["string", "null"], enum: [...T.BNPL, null], description: 'Buy now, pay later provider ("Pay in 4"), only the providers offered in the account\'s country (the enum; "other" for any other provider). installments payments (default 4, 2–12), the first on date, then every 2 weeks, from the card (each payment goes on the statement of its own date) or cash. What is not paid yet is owed to the provider (list_debts bnpl). null turns it back into a regular purchase. Affirm\'s monthly plans are loans (add_debt) or regular card installments.' },
+  bnpl: { type: ["string", "null"], enum: [...T.BNPL, null], description: 'Buy now, pay later provider ("Pay in 4"), only the providers offered in the account\'s country (the enum; "other" for any other provider). installments payments (default: the provider\'s plan, Pay in 4 = 4; 2–12), the first on date, then at the provider\'s interval (Pay in 4: every 2 weeks), from the card (each payment goes on the statement of its own date) or cash. What is not paid yet is owed to the provider (list_debts bnpl). null turns it back into a regular purchase. Affirm\'s monthly plans are loans (add_debt) or regular card installments.' },
   bonus: { type: ["string", "null"], enum: ["once", "twice", null], description: 'Bonus payment (ボーナス払い; accounts in Japan only), on a credit card: "once" = the whole amount on the card\'s due day in its next bonus month (ボーナス一括払い; the summer bonus is paid in August, winter in January, unless the card\'s bonus_months differ), "twice" = half on each of the next two bonuses (ボーナス2回払い). The bonus is the first one whose month is at least 2 months after the purchase\'s statement cutoff (cutoff on the 15th: bought up to Jun 15 → August, Jun 16 – Nov 15 → January). Usually interest-free. Leave out installments. null turns it back into a regular payment.' },
   tags: { type: ["array", "null"], items: { type: "string", maxLength: Tb.TAG_LEN }, maxItems: Tb.MAX_TAGS, description: `Tags (etiketler): free names that group the purchases of one event or project across cards, people, categories and months, e.g. ["Maldivler"] for a trip or ["Düğün"] for a wedding (tag_summary). At most ${Tb.MAX_TAGS}, each up to ${Tb.TAG_LEN} characters, no commas. Case doesn't matter: an existing tag is reused with its spelling. On update the list replaces the old one (omit to keep it; null removes all; tag_purchases adds or removes one tag).` },
   ...REPEAT_FIELDS,
@@ -2368,7 +2419,7 @@ export const TOOLS = [
           added = await ctx.mutate(fresh => {
             const personId = fresh.people[0].id;
             return toAdd.map(x => {
-              const card = emailCard(fresh, x.parsed);
+              const card = itemCard(fresh, x);
               const p = withRemembered(fresh, { id: uid(), personId, ...emailPurchase(x.parsed, card) });
               fresh.installments.push(p);
               return purchaseView(fresh, p, ctx.today);
@@ -2398,7 +2449,7 @@ export const TOOLS = [
       const [state, rows] = await Promise.all([ctx.load(), ctx.inbox.pending()]);
       const row = rows.find(r => r.id === Number(emailId)) ?? fail(`No pending e-mail with id ${emailId}.`);
       const x = emailItem(state, row);
-      if (!x.card && fields.card === undefined) {
+      if (!x.card && !x.cash && fields.card === undefined) {
         fail(`${x.reason || "Card could not be matched"}. Pass card (${state.cards.length ? list(state.cards) : "no cards yet"}) or "nakit".`);
       }
       const base = { ...emailPurchase(x.parsed, x.card), personId: undefined };
@@ -2619,7 +2670,7 @@ export const INSTRUCTIONS = `CashFollow tracks credit card and cash purchases (s
 - Debts and receivables (Borçlar): list_debts shows card debt per card (unpaid installments; the next statement and each person's part), unpaid cash installments, bank loans (each installment counts as paid the day after its date, unless paid by hand) and money borrowed from or lent to someone (add_debt; repaid when recorded with pay_debt, in parts too, or on the installment dates with auto_pay), in TRY/USD/EUR/GAU. Each card's statements are tracked from its trackSince (set automatically; update_card track_statements only when the user asks): from that date a statement leaves the first person's lira balance the day after its due day (on a card paid by hand, when marked paid), and other people's purchases on the card are owed to the user until recorded with pay_debt person=…. get_assets gives totalAssetsTry = netWorthTry + debtsTry.
 - Payment mode (auto_pay), per card and per debt: automatic is the default for cards and loans — a statement counts as paid the day after its due day, a loan installment the day after its date. Paid by hand (update_card / add_card auto_pay false; add_debt / update_debt auto_pay false, the default for borrowed / lent) — a statement or installment stays owed until marked paid (Ödendi) with pay_debt (card=… for a card statement: amount defaults to what is due, a partial payment leaves the rest owed; debt=… for a loan or debt) and shows as overdue after its date (list_debts, get_overview debts.unpaidCardStatements, get_insights borc-vade). A loan's mode cannot change once it has an installment between its date and today, a borrowed / lent debt's once it has an installment before today; a card switched back to automatic counts its unpaid past statements as paid, and cannot switch while card payments would stop counting (on a statement's due day, switch the next day; for payments made ahead, delete or reduce them, or wait until the day after those due days); on a day a card payment is dated, switching a card to paid by hand (or turning its tracking back on) starts tomorrow and the card stays automatic today. Don't change a mode unless the user asks.
 - Revolving credit (only in countries where card balances carry interest; see "This account" below): a card may have an APR (add_card / update_card apr). On a card paid by hand (auto_pay false) with an APR, what is left of a statement after its due day carries to the next statement, with interest (APR / 12) charged on the next cutoff day; a statement is overdue only if less than its minimum payment (the greater of 40 or 1% of the balance + interest, plus any past-due minimum) was paid. list_cards / list_debts show carried, interestCharged, minimumDue and payoff (months and interest if only the minimum is paid, monthly payment to clear in 12 months); statements show balance, minimum and interest. These are estimates: the bank's own figures (daily balance, fees) can differ a little. Automatic cards are paid in full each month, so no interest.
-- Buy now, pay later (only in countries where it is offered, with that country's providers; see "This account" below): add_purchase bnpl = "Pay in 4": the first payment on the purchase date, then every 2 weeks, from a card (each on the statement of its own date) or cash; what is not charged yet is owed to the provider (list_debts bnpl, debtsByKind.bnpl). Affirm's monthly plans are not Pay in 4: record them as a loan or regular installments.
+- Buy now, pay later (only in countries where it is offered, with that country's providers; see "This account" below): add_purchase bnpl = "Pay in 4": the first payment on the purchase date, then every 2 weeks (providers with another plan are named with it under "This account"), from a card (each on the statement of its own date) or cash; what is not charged yet is owed to the provider (list_debts bnpl, debtsByKind.bnpl). Affirm's monthly plans are not Pay in 4: record them as a loan or regular installments.
 - Bonus payment (only in Japan, ボーナス払い; see "This account" below): add_purchase / update_purchase bonus "once" puts the whole card purchase on the due day of the card's next bonus month (default August for the summer bonus, January for winter; add_card / update_card bonus_months changes them), "twice" splits it across the next two bonuses (ボーナス2回払い). The bonus is the first whose month is at least 2 months after the purchase's statement cutoff. It counts in the card's statements, limit and cash flow like any payment.
 - Bank e-mails (the *_inbox* tools and try_bank_email: Turkish bank notifications turned into purchases) are only available for accounts in Turkey for now.
 - Without CashFollow Premium (a subscription in the iPhone app) only get_overview works (due this month, upcoming payments); every other tool, and all writing, needs Premium. If a tool answers that Premium is needed, tell the user how to subscribe instead of retrying.
@@ -2644,7 +2695,7 @@ export function toolsFor(ctx) {
     const next = { ...props };
     if (next.bnpl && !f.bnpl.length) delete next.bnpl;
     else if (next.bnpl) {
-      const names = f.bnpl.map(id => (id === "other" ? "other" : T.BNPL_NAMES[id])).join(", ");
+      const names = bnplNames(f.bnpl);
       next.bnpl = { ...next.bnpl, enum: [...f.bnpl, null], description: next.bnpl.description.replace('only the providers offered in the account\'s country (the enum; "other" for any other provider)', `offered in ${countryLabel(ctx)}: ${names}`) };
     }
     if (next.apr && !f.apr) delete next.apr;
@@ -2654,10 +2705,19 @@ export function toolsFor(ctx) {
   return out;
 }
 
+// Ülkenin sağlayıcıları, Pay in 4'ten farklı planı olanlar planıyla: "Klarna, in3 (3 payments, every 30 days), other"
+function bnplNames(ids) {
+  return ids.map(id => {
+    if (id === "other") return "other";
+    const p = T.bnplPlan(id), d = T.bnplPlan();
+    return p.count === d.count && p.days === d.days ? T.BNPL_NAMES[id] : `${T.BNPL_NAMES[id]} (${p.count} payments, every ${p.days} days)`;
+  }).join(", ");
+}
+
 // initialize'da verilen bilgi: genel bilgi ve hesabın ülkesinde olanlar
 export function instructionsFor(ctx) {
   const f = featuresOf(ctx);
-  const names = f.bnpl.map(id => (id === "other" ? "other" : T.BNPL_NAMES[id])).join(", ");
+  const names = bnplNames(f.bnpl);
   const has = [
     f.installments === "primary" ? "card installments are common (the app offers them first)" : "most purchases are single payments (installments stay available)",
     f.bnpl.length ? `buy now, pay later with ${names}` : "no buy now, pay later",

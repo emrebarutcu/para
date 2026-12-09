@@ -219,6 +219,27 @@ test("ülkeye göre özellikler: setCountry, sabitler ve araçlar (para.js featu
   assert.deepEqual(de.bnplProviders.map(p => p.id), ["klarna", "paypal", "other"]);
   const list = await e.call("list_purchases");
   assert.equal(list.ok.purchases.find(p => p.description === "Coat").bnpl.name, "Clearpay");
+  // Almanya'nın hazır kalemleri (kategoriyle) ve "Ayını kur"un kalemleri
+  const deGider = JSON.parse(K.presets("out"));
+  assert.deepEqual(deGider.find(x => x.id === "rundfunkbeitrag") && [deGider.find(x => x.id === "rundfunkbeitrag").every, deGider.find(x => x.id === "rundfunkbeitrag").category], [3, "fatura"]);
+  assert.match(deGider.find(x => x.id === "rundfunkbeitrag").date, /^\d{4}-(02|05|08|11)-15$/);
+  assert.deepEqual(JSON.parse(K.presets("in")).map(x => x.id), ["urlaubsgeld", "weihnachtsgeld", "kindergeld"]);
+  const plan = JSON.parse(K.planItems());
+  assert.deepEqual([plan[0].id, plan[0].desc, plan[0].repeat, plan[1].id], ["maas", "Maaş", 0, "miete"]);
+  // Hollanda: in3 / Riverty / Billink planlarıyla (3 ödeme, 30 günde bir) ve hazır gelir / giderler
+  K.setCountry("NL");
+  const nl = JSON.parse(K.constants());
+  assert.deepEqual(nl.bnplProviders.map(p => [p.id, p.count, p.days]),
+    [["klarna", 4, 14], ["riverty", 3, 30], ["in3", 3, 30], ["billink", 3, 30], ["paypal", 4, 14], ["other", 4, 14]]);
+  const gelir = JSON.parse(K.presets("in")), gider = JSON.parse(K.presets("out"));
+  assert.deepEqual(gelir.map(x => x.id), ["vakantiegeld", "dertiende", "toeslagen"]);
+  assert.ok(gider.every(x => x.side === "out") && gider.some(x => x.id === "zorgverzekering"));
+  const vg = gelir[0];
+  assert.deepEqual([vg.desc, vg.repeat, vg.every, vg.label], ["Tatil parası (vakantiegeld)", 0, 12, "12 ayda bir"]);
+  assert.match(vg.date, /^\d{4}-05-25$/);
+  assert.equal(JSON.parse(K.presets("")).length, 8);
+  K.setCountry("TR");
+  assert.deepEqual(JSON.parse(K.planItems()).map(x => x.id), ["maas", "kira", "faturalar", "telefon", "ulasim", "abonelikler", "sigorta"]);
   // Bilinmeyen ülke Türkiye; yalnızca para birimi verilirse ülke ondan
   K.setCountry("XX");
   assert.equal(JSON.parse(K.constants()).country, "TR");
@@ -453,6 +474,107 @@ test("banka mesajları: şifre ve ekstre eklenmez, harcama eklenir, model anlaş
   assert.equal((await e.call("list_inbox")).ok.emails[0].needsReview, "Looks like a purchase already added");
 });
 
+
+// Banka mesajları her ülkede: kurallar ve araçlar hesabın para birimiyle okur (otomasyonun sözcüğü $, €…; eposta.js
+// smsWords). Banka e-postası olmayan ülkede de telefondaki liste işlenir (kopru.js inbox phone).
+test("banka mesajları: ABD ve Almanya'da da okunur, şifre ve reddedilen işlem eklenmez", async () => {
+  const e = engine();
+  const K = e.sandbox.Kopru, E = e.sandbox.Eposta;
+  K.setCountry("US");
+  assert.deepEqual(JSON.parse(K.constants()).smsWords, ["$"]);
+  await e.call("add_card", { name: "Sapphire", limit: 5000, cutoff_day: 10, due_day: 5, last4: "1234" });
+  const harcama = "Chase: You made a $45.00 transaction with STARBUCKS on your card ending in 1234. Available credit: $4,955.00";
+  const sifre = "Your verification code is 482910. Do not share it with anyone.";
+  const red = "Transaction declined: $45.00 at STARBUCKS, card ending 1234.";
+  const ekstre = "Your statement is ready. Minimum payment due $35.00.";
+  const kisisel = "Hey, I owe you $20 for dinner";
+  assert.equal(K.smsKind(sifre), "otp");
+  assert.equal(K.smsSkip(red, ""), true);
+  assert.equal(K.smsSkip(ekstre, ""), true);
+  assert.equal(K.smsSkip(kisisel, ""), true);
+  assert.equal(K.smsSkip(harcama, ""), false);
+  const satir = (id, body, hint) => ({ id, body, received_at: "2026-10-17T12:00:00Z", source: "sms", ...(hint && { hint }) });
+  K.setInbox(JSON.stringify([satir(-1, harcama), satir(-2, "Amex: A charge of $1,250.99 at AMAZON.COM was made on your card ending 9999.")]), "[]");
+  const list = (await e.call("list_inbox")).ok.emails;
+  assert.deepEqual(list.map(x => [x.parsed.amount, x.parsed.currency, x.parsed.merchant, x.parsed.cardLast4]),
+    [[45, "USD", "STARBUCKS", "1234"], [1250.99, "USD", "AMAZON.COM", "9999"]]);
+  assert.equal(list[0].needsReview, null);
+  assert.equal(list[1].needsReview, "No card with last4 9999");
+  // Maskeli kart numarası tutarın önünde: "***4821 $18.75" → 18,75 (4821 değil)
+  const maske = JSON.parse(JSON.stringify(E.parse({ body: "Bank alert: card ***4821 $18.75 BLUE BOTTLE COFFEE", home: "USD" })));
+  assert.deepEqual([maske.amount, maske.currency, maske.last4], [18.75, "USD", "4821"]);
+  K.setInbox(JSON.stringify([satir(-1, harcama)]), "[-1]");
+  assert.deepEqual((await e.call("check_inbox")).ok.added.map(p => [p.description, p.total]), [["STARBUCKS", 45]]);
+
+  // Almanya: "25,90 EUR", "1 250,00 €"; avro dışındaki tutar yabancı para
+  K.setCountry("DE");
+  assert.deepEqual(JSON.parse(K.constants()).smsWords, ["€", "EUR"]);
+  const de = "Kartenzahlung über 25,90 EUR bei REWE mit Karte endend auf 1234.";
+  const fr = "Achat de 1 250,00 € chez CARREFOUR avec votre carte ****1234 à 14:32.";
+  assert.equal(E.smsKind(de, "EUR"), "spend");
+  assert.equal(E.smsKind(fr, "EUR"), "spend");
+  assert.deepEqual([E.parse({ body: fr, home: "EUR" }).amount, E.parse({ body: fr, home: "EUR" }).merchant], [1250, "CARREFOUR"]);
+  assert.equal(E.parse({ body: "Purchase of $45.00 at STARBUCKS", home: "EUR" }).reason, "Yabancı para (USD)");
+  // Türkiye'de TL sayısı boşlukla birleşmez (saatten sonra gelen tutar: "14:32 450,00 TL")
+  assert.equal(E.parse({ body: "Kartinizla 15.11.2026 14:32 450,00 TL tutarinda harcama yapilmistir." }).amount, 450);
+});
+
+// Apple Pay (Cuzdan.swift): Kısayollar'ın Cüzdan otomasyonu tutarı, işyerini ve kartın Cüzdan'daki adını verir; kart
+// kullanıcının eşlediğiyse (cardId: kimlik ya da "nakit"), adı bir kartınkiyle aynıysa ya da adında son 4 hanesi geçiyorsa
+// eklenir, yoksa bir kez sorulur.
+test("Apple Pay: eşlenen kart ve nakit eklenir, bilinmeyen kart ve yabancı para onaya düşer", async () => {
+  const e = engine();
+  const K = e.sandbox.Kopru;
+  const bonus = (await e.call("add_card", { name: "Bonus", limit: 50000, cutoff_day: 10, due_day: 20, last4: "1234" })).ok.card;
+  // Denemenin rastgele baytları hep aynı: ikinci kartın kimliği farklı olsun
+  e.sandbox.native.random = n => Array.from({ length: n }, (_, i) => (i * 53 + 7) % 256);
+  await e.call("add_card", { name: "World", limit: 30000, cutoff_day: 5, due_day: 15, last4: "5678" });
+  const satir = (id, wallet) => ({ id, body: "Apple Pay", received_at: "2026-10-17T12:00:00Z", source: "wallet", wallet: { date: "2026-10-17", ...wallet } });
+  const rows = [
+    satir(-1, { amount: "₺450,00", merchant: "Migros", card: "Garanti BBVA", cardId: bonus.id }),   // kullanıcı eşledi
+    satir(-2, { amount: "₺85,50", merchant: "Starbucks", card: "World" }),                         // ad aynı
+    satir(-3, { amount: "120", merchant: "Simit Sarayı", card: "Debit •••• 4321", cardId: "nakit" }),   // banka kartı: nakit
+    satir(-4, { amount: "₺60,00", merchant: "Kahve", card: "Enpara" }),                            // bilinmiyor: sorulur
+    satir(-5, { amount: "€12,00", merchant: "Café", card: "World" }),                              // yurt dışı: yabancı para
+    satir(-6, { amount: "-₺85,50", merchant: "Starbucks", card: "World" }),                        // iade
+    satir(-7, { amount: "₺99,90", merchant: "Kitapçı", card: "Kart 5678" }),                        // adında son 4 hane
+  ];
+  K.setInbox(JSON.stringify(rows), "[]");
+  const list = (await e.call("list_inbox")).ok.emails;
+  assert.deepEqual(list.map(x => x.source), Array(7).fill("wallet"));
+  assert.deepEqual(list.map(x => x.needsReview), [null, null, null, "Wallet card not matched", "Yabancı para (EUR)", "İade / iptal bildirimi", null]);
+  assert.deepEqual(list.map(x => x.matchedCard), ["Bonus", "World", null, null, "World", "World", "World"]);
+  assert.equal(list[2].cash, true);
+  assert.equal(list[3].walletCard, "Enpara");
+  assert.deepEqual([list[0].parsed.amount, list[0].parsed.currency, list[0].parsed.date, list[0].parsed.installments], [450, "TRY", "2026-10-17", 1]);
+
+  K.setInbox(JSON.stringify(rows), "[-1,-2,-3,-7]");
+  const out = (await e.call("check_inbox")).ok;
+  assert.deepEqual(out.added.map(p => [p.description, p.total, p.card]), [["Migros", 450, "Bonus"], ["Starbucks", 85.5, "World"], ["Simit Sarayı", 120, "Nakit"], ["Kitapçı", 99.9, "World"]]);
+  assert.deepEqual(out.needsReview.map(x => x.emailId), [-4, -5, -6]);
+
+  // Aynı gün aynı kartta aynı tutar (iki kez gelen işlem ya da elle girilmiş): sorulur
+  K.setInbox(JSON.stringify([satir(-8, { amount: "₺85,50", merchant: "Starbucks", card: "World" })]), "[]");
+  assert.equal((await e.call("list_inbox")).ok.emails[0].needsReview, "Looks like a purchase already added");
+  // Kartı sorulan harcama nakit olarak eklenebilir (add_inbox_purchase)
+  K.setInbox(JSON.stringify([satir(-4, { amount: "₺60,00", merchant: "Kahve", card: "Enpara", cardId: "nakit" })]), "[-4]");
+  const a = (await e.call("add_inbox_purchase", { email_id: -4 })).ok;
+  assert.deepEqual([a.purchase.description, a.purchase.total, a.purchase.card], ["Kahve", 60, "Nakit"]);
+});
+
+// Apple Pay tutarı: Cüzdan para birimiyle yazar; yazmıyorsa hesabınki
+test("Apple Pay: tutarın yazılışı", () => {
+  const { sandbox } = engine();
+  const W = (amount, home) => { const r = sandbox.Eposta.wallet({ amount, merchant: " Blue  Bottle " }, home); return [r.amount, r.currency, r.refund, r.merchant]; };
+  assert.deepEqual(W("$45.00", "USD"), [45, "USD", false, "Blue Bottle"]);
+  assert.deepEqual(W("1 250,50 €", "EUR"), [1250.5, "EUR", false, "Blue Bottle"]);
+  assert.deepEqual(W("¥1,250", "JPY"), [1250, "JPY", false, "Blue Bottle"]);
+  assert.deepEqual(W("CA$12.00", "CAD"), [12, "CAD", false, "Blue Bottle"]);
+  assert.deepEqual(W("$12.00", "CAD"), [12, "CAD", false, "Blue Bottle"]);
+  assert.deepEqual(W("450", "TRY"), [450, "TRY", false, "Blue Bottle"]);
+  assert.deepEqual(W("-$5.00", "USD"), [5, "USD", true, "Blue Bottle"]);
+  assert.deepEqual(W("", "USD"), [null, null, false, "Blue Bottle"]);
+});
 
 // Etiketler: harcama formu add_purchase tags ile yazar, Etiketler görünümü list_tags, rapor tag_summary okur
 // (EtiketlerEkrani.swift; Gorunumler.swift EtiketListesi / EtiketRaporu)

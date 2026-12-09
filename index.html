@@ -485,7 +485,7 @@
 
         <!-- Şimdi al sonra öde: ülkede varsa (para.js features bnpl), sağlayıcıları ülkeninkiler -->
         <div class="field" id="bnplField" hidden>
-          <label class="check"><input type="checkbox" name="bnpl" /><span>Pay in 4 (şimdi al sonra öde)</span></label>
+          <label class="check"><input type="checkbox" name="bnpl" /><span id="bnplLabel">Pay in 4 (şimdi al sonra öde)</span></label>
           <div class="chips" id="bnplChips" role="radiogroup" aria-label="Sağlayıcı" hidden></div>
           <small class="hint" id="bnplHint"></small>
         </div>
@@ -559,6 +559,13 @@
           <label><input type="radio" name="dir" value="in" checked /><span id="entryInText">Giriş</span></label>
           <label id="entrySellOpt" hidden><input type="radio" name="dir" value="sell" /><span>Bozdur</span></label>
           <label><input type="radio" name="dir" value="out" /><span id="entryOutText">Çıkış</span></label>
+        </div>
+
+        <!-- Ülkenin hazır düzenli gelir / giderleri (para.js presets; Hollanda: vakantiegeld, huur…) -->
+        <div class="field" id="entryPresetField" hidden>
+          <span class="field-label">Hazır kalemler</span>
+          <div class="chips scroll-x" id="entryPresetChips"></div>
+          <small class="hint" id="entryPresetHint"></small>
         </div>
 
         <div class="field">

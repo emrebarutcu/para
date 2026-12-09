@@ -18,7 +18,7 @@ credit,payment,plan,instalment,pay,later,buy,now,3,4,budget,statement,apr,loan,r
 
 ## Promotional text (≤170)
 
-See every card payment before it leaves your account: instalments, Pay in 4 and statements, month by month. Ask "Can I afford it?" before you buy. No bank login needed.
+New: pay with Apple Pay or get a purchase text from your bank, and the purchase adds itself. Instalments, Pay in 4 and due dates, month by month.
 
 ## Description (≤4000)
 
@@ -48,6 +48,11 @@ Before you buy, enter the price. CashFollow shows how each month's payments chan
 - "Again" adds the same purchase with today's date
 - Subscriptions and rent: enter once, repeat every month
 
+■ Purchases add themselves
+- Pay with Apple Pay and the purchase is added automatically: any card in Wallet, whatever your bank or country
+- When your bank texts you about a purchase, the amount, merchant and card are read; one automation covers all your banks
+- Set up once with the iPhone Shortcuts app; your payments and messages never leave your phone
+
 ■ See your cash flow
 - Payments by month, by card and by date
 - Add your salary to see your free cash each month
@@ -74,9 +79,8 @@ Privacy: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Tags: add tags like "Cornwall" to purchases and see what a trip, a wedding or a renovation cost in total on one screen.
-- Sign in with Apple: create your account in one tap, no email confirmation.
-- The first 3 months of Cash Flow are free: see your payment plan for the next three months without Premium.
-- Paying with Pay in 4? Add it while setting up and all four payment dates go into your plan.
-- Add your first card and see straight away when today's purchase is due, with a reminder before the statement closes.
-- Redesigned Premium screen: clearer plans and prices; the free trial shows the day billing starts.
+- Apple Pay purchases: pay with Apple Pay and the purchase is added automatically. Works with any card in Wallet, any bank, any country; set up once with the iPhone Shortcuts app.
+- Bank text messages now work in every country: the amount, merchant and card are read from the purchase text; passcodes and statement messages are left out.
+- You're asked once which card it is on the first purchase; after that, purchases go to the right card on their own.
+- Add purchases with Siri: say "Add a purchase in CashFollow"; Siri asks for the amount, what you bought and the card, and adds it without opening the app.
+- Build your month: on first launch, add your salary and regular costs like rent and bills piece by piece, and see straight away what's left at the end of the month.

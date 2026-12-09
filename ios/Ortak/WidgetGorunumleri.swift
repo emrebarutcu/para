@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 // Widget'ların görünümleri. İki hedefte de derlenir: eklenti (CashFollowWidget/) bunları widget olarak gösterir, uygulama
-// ekran görüntüsü galerisinde (Ornek.swift → WidgetGalerisi, -galeri 16…18) aynılarını çizer. Boyut ailesi parametreyle
+// ekran görüntüsü galerisinde (Ornek.swift → WidgetGalerisi, -galeri 20…22) aynılarını çizer. Boyut ailesi parametreyle
 // gelir (eklentide ortamın widgetFamily'si). Adlar W ile başlar: uygulamada aynı adlı türler var (Gun, OdemeSatiri…).
 // Metinler Widget.strings tablosunda (Ortak/<dil>.lproj; anahtar Türkçe metin), iki pakete de kopyalanır.
 // Tutarlar kuruşsuz (widget'ta bir bakışta okunsun), biçim uygulamanınki (WidgetVerisi.yerel, para).

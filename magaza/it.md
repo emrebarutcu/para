@@ -17,7 +17,7 @@ spese,bilancio,budget,debiti,bollette,risparmio,estratto,conto,finanze,abbonamen
 
 ## Promotional text (≤170)
 
-Vedi ogni pagamento con carta prima che arrivi: rate, paga in 4 ed estratti conto, mese per mese. Prima di comprare chiedi: «Posso permettermelo?» Senza login in banca.
+Novità: paga con Apple Pay o ricevi un SMS di spesa dalla banca e la spesa si aggiunge da sola. Rate, paga in 4 e scadenze, mese per mese.
 
 ## Description (≤4000)
 
@@ -46,6 +46,11 @@ Prima di comprare, inserisci il prezzo. CashFollow mostra come cambiano i pagame
 - «Di nuovo» aggiunge lo stesso acquisto con la data di oggi
 - Abbonamenti e affitto: li inserisci una volta, si ripetono ogni mese
 
+■ Le spese si aggiungono da sole
+- Paga con Apple Pay e la spesa viene aggiunta automaticamente: con qualsiasi carta in Wallet, qualunque sia la tua banca o il tuo paese
+- Quando la banca ti manda un SMS di spesa, importo, esercente e carta vengono letti; un'unica automazione per tutte le tue banche
+- Si configura una volta con l'app Comandi Rapidi dell'iPhone; pagamenti e messaggi non lasciano mai il telefono
+
 ■ Il tuo flusso di cassa
 - Pagamenti per mese, per carta e per data
 - Aggiungi lo stipendio per vedere quanto ti resta libero ogni mese
@@ -73,9 +78,8 @@ Privacy: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Etichette: aggiungi etichette come «Sardegna» agli acquisti e vedi in una schermata il costo totale di un viaggio, un matrimonio o una ristrutturazione.
-- Accedi con Apple: crea il tuo account con un tocco, senza conferma via e-mail.
-- I primi 3 mesi del Flusso sono gratis: vedi il tuo piano di pagamenti dei prossimi tre mesi senza Premium.
-- Paghi con paga in 4? Aggiungilo all'inizio e le quattro scadenze entrano nel tuo piano.
-- Aggiungi la tua prima carta e vedi subito quando verrà addebitato l'acquisto di oggi, con un promemoria prima della chiusura dell'estratto conto.
-- Nuova schermata Premium: piani e prezzi più chiari; la prova gratuita indica il giorno in cui inizia l'addebito.
+- Spese Apple Pay: paga con Apple Pay e la spesa viene aggiunta automaticamente. Con qualsiasi carta in Wallet, con ogni banca e in ogni paese; si configura una volta con l'app Comandi Rapidi.
+- Gli SMS della banca ora funzionano in tutti i paesi: importo, esercente e carta vengono letti dall'SMS di spesa; codici e messaggi dell'estratto conto non vengono aggiunti.
+- Alla prima spesa ti viene chiesto una volta di quale carta si tratta; poi le spese finiscono da sole sulla carta giusta.
+- Aggiungi spese con Siri: Siri chiede importo, acquisto e carta, e aggiunge la spesa senza aprire l'app.
+- Costruisci il tuo mese: al primo avvio aggiungi stipendio e spese fisse (affitto, bollette) un pezzo alla volta e vedi subito quanto resta a fine mese.

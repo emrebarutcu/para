@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 // Ayarlar → Bildirimler: hangi bildirimlerin geleceğini kullanıcı seçer, her biri ayrı (Bildirimler). Ödemeler (ödeme
-// günü ve ne zaman, hesap kesimi), taksit bitişi ve ay özeti seçilen saatte gelir; bankadan gelenler (e-posta ve SMS)
-// yalnızca banka e-postası / mesajı olan ülkelerde görünür. İzin iPhone Ayarları'ndan kaldırıldıysa üstte söylenir.
+// günü ve ne zaman, hesap kesimi), taksit bitişi ve ay özeti seçilen saatte gelir; bankadan gelenler (e-posta, SMS ve
+// Apple Pay) her ülkede (banka mesajı ve Apple Pay her yerde var). İzin iPhone Ayarları'ndan kaldırıldıysa üstte söylenir.
 struct BildirimAyarlari: View {
     @EnvironmentObject private var model: Model
     @Environment(\.openURL) private var openURL
@@ -12,8 +12,6 @@ struct BildirimAyarlari: View {
     @State private var gun = Hatirlatma.gunOnce
     @State private var saat = Calendar.current.date(bySettingHour: Hatirlatma.dakika / 60, minute: Hatirlatma.dakika % 60, second: 0, of: Date()) ?? Date()
     @State private var izin: UNAuthorizationStatus = .notDetermined
-
-    private var banka: Bool { model.bankEmailsAllowed }
 
     var body: some View {
         List {
@@ -56,13 +54,11 @@ struct BildirimAyarlari: View {
                 }
             }
 
-            if banka {
-                Section {
-                    anahtar(.eklenen, L("Harcama eklenince"))
-                    anahtar(.bekleyen, L("Onay bekleyen olunca"))
-                } header: { Text(L("Bankadan gelenler")) } footer: {
-                    Text(L("Banka e-postası ya da mesajından eklenen harcamalar ve onayını bekleyenler. Uygulama açıkken bildirim gelmez; iPhone kapalıyken ne zaman bakacağına iOS karar verir."))
-                }
+            Section {
+                anahtar(.eklenen, L("Harcama eklenince"))
+                anahtar(.bekleyen, L("Onay bekleyen olunca"))
+            } header: { Text(L("Bankadan gelenler")) } footer: {
+                Text(L("Banka e-postası, mesajı ya da Apple Pay'den eklenen harcamalar ve onayını bekleyenler. Uygulama açıkken bildirim gelmez; iPhone kapalıyken ne zaman bakacağına iOS karar verir."))
             }
 
             Section {} footer: {
@@ -102,13 +98,12 @@ struct BildirimAyarlari: View {
 
 // Ayarlar'daki satır: Bildirimler → kaç tanesi açık
 struct BildirimSatiri: View {
-    @EnvironmentObject private var model: Model
     @State private var ozet = ""
 
     var body: some View {
         NavigationLink { BildirimAyarlari() } label: {
             Satir(title: L("Bildirimler"), value: ozet)
         }
-        .onAppear { ozet = Bildirimler.ozet(banka: model.bankEmailsAllowed) }
+        .onAppear { ozet = Bildirimler.ozet(banka: true) }   // bankadan gelenler her ülkede (SMS, Apple Pay)
     }
 }

@@ -17,7 +17,7 @@ gastos,presupuesto,cuotas,control,finanzas,facturas,ahorro,extracto,vencimiento,
 
 ## Promotional text (≤170)
 
-Mira cada pago con tarjeta antes de que llegue: plazos, pago en 4 y extractos, mes a mes. Antes de comprar, pregunta: «¿Me lo puedo permitir?» Sin claves del banco.
+Novedad: paga con Apple Pay o recibe un SMS de compra de tu banco y el gasto se añade solo. Plazos, pago en 4 y vencimientos, mes a mes.
 
 ## Description (≤4000)
 
@@ -46,6 +46,11 @@ Antes de comprar, escribe el precio. CashFollow te muestra cómo cambian los pag
 - «Otra vez» añade la misma compra con la fecha de hoy
 - Suscripciones y alquiler: se apuntan una vez y se repiten cada mes
 
+■ Los gastos se añaden solos
+- Paga con Apple Pay y el gasto se añade automáticamente: con cualquier tarjeta de Cartera, da igual tu banco o tu país
+- Cuando tu banco te envía un SMS de compra, se leen el importe, el comercio y la tarjeta; una sola automatización para todos tus bancos
+- Se configura una vez con la app Atajos del iPhone; tus pagos y mensajes no salen de tu teléfono
+
 ■ Tu flujo de dinero
 - Pagos por mes, por tarjeta y por fecha
 - Añade tu nómina para ver lo que te queda libre cada mes
@@ -73,9 +78,8 @@ Privacidad: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Etiquetas: añade etiquetas como «Canarias» a tus compras y mira en una pantalla el coste total de un viaje, una boda o una reforma.
-- Inicia sesión con Apple: crea tu cuenta con un toque, sin confirmar el correo.
-- Los 3 primeros meses del Flujo son gratis: mira tu plan de pagos de los próximos tres meses sin Premium.
-- ¿Pagas con pago en 4? Añádelo al empezar y las cuatro fechas de pago entran en tu plan.
-- Añade tu primera tarjeta y mira al momento cuándo se paga la compra de hoy, con un aviso antes del cierre del extracto.
-- Nueva pantalla Premium: planes y precios más claros; la prueba gratuita indica el día en que empieza el cobro.
+- Gastos con Apple Pay: paga con Apple Pay y el gasto se añade automáticamente. Con cualquier tarjeta de Cartera, en cualquier banco y país; se configura una vez con la app Atajos.
+- Los SMS del banco ya funcionan en todos los países: se leen el importe, el comercio y la tarjeta del SMS de compra; los códigos y los mensajes de extracto no se añaden.
+- En la primera compra se te pregunta una vez qué tarjeta es; después, las compras van solas a la tarjeta correcta.
+- Añade gastos con Siri: Siri pregunta el importe, la compra y la tarjeta, y añade el gasto sin abrir la app.
+- Arma tu mes: al abrir la app por primera vez, añade tu sueldo y tus gastos fijos (alquiler, facturas) pieza a pieza y ve al momento lo que te queda a fin de mes.

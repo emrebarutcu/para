@@ -4,7 +4,7 @@ Bu dosya `.claude/skills/` altındaki ASO ve pazarlama skill'lerinin ortak bağl
 `TUTUNDURMA.md`. Bilinmeyen alanlar "[bilinmiyor]" diye bırakıldı; doldurulmadan tahmin yazılmaz.
 
 ## App Overview
-- **App Name:** CashFollow (tr: "CashFollow: Taksit Takibi", en-US: "CashFollow: BNPL Bill Tracker")
+- **App Name:** CashFollow (tr: "CashFollow: Kart Taksit Takibi"; 1.5.0'dan önce "CashFollow: Taksit Takibi", en-US: "CashFollow: BNPL Bill Tracker")
 - **App ID (Apple):** 6829311425 (`https://apps.apple.com/app/id6829311425`), paket `app.cashfollow.ios`
 - **App ID (Google Play):** yok (Android uygulaması yok; web uygulaması cashfollow.app her tarayıcıda çalışır)
 - **Category:** Finance; **Secondary:** Productivity

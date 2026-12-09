@@ -161,6 +161,23 @@ Kullanıcı kararıyla (24 Kasım 2026) yapılanlar:
   `account_created` `method: apple` payı; `paywall_shown` cash_flow sayısı (3 ay tadıyla düşmeli) ve ödeme ekranı başına
   satın alma.
 
+## Kendiliğinden ekleme yeni kullanıcıya (1.5.0)
+
+Kullanıcı isteğiyle (4 Aralık 2026): Apple Pay ve banka SMS'iyle kendiliğinden ekleme yeni kullanıcıya tanıtılır.
+Elle yazmak uygulamanın en büyük yükü; kurulan otomasyon her ödemede bildirimle uygulamaya geri getirir.
+
+- **Akışta, "Planın hazır"dan sonra kendi ekranı** (`auto_add`): "Harcamaların kendiliğinden eklensin", Apple Pay
+  ödemesinden CashFollow bildirimine önizleme (kullanıcının kendi kartının adıyla), iki yol (Apple Pay, banka SMS'i;
+  dokununca Ayarlar'daki kurulum ekranı sayfa olarak açılır), "Ücretsiz; telefonundan çıkmaz". Altta "Devam" ve
+  "Sonra kurarım". Etkinleşmeden sonra gelir: aha anını geciktirmez. Kurulum Kısayollar'da olduğundan akış beklemez.
+  Asistan (Premium) ekranından önce: ücretsiz değer önce. Daha önce kurulmuşsa (ilk işlem gelmiş) çıkmaz.
+- **Harcamalar'ın tepesinde bir kezlik teklif** (yeni kurulumda; akışı atlayan, kapatan ya da "Sonra" diyen için):
+  "Apple Pay" ve "Banka SMS'i" bağlantıları; ✕ ile gizlenir, kurulunca kaybolur. Ekstre ipucu ondan sonra görünür.
+- **App Store:** açıklamada "Harcamalar kendiliğinden eklenir" bölümü (10 dil), 1.5.0'ın yenilikleri.
+- **Ölçüm (önce / sonra):** `onboarding_step_viewed` auto_add → `auto_add_setup_opened` (surface onboarding) →
+  ilk 7 günde `wallet_received` / `sms_received`; koruma: `onboarding_closed` auto_add, asistan ekranını görme ve
+  `paywall_shown` `reason: onboarding_ai` (bir ekran araya girdi), ilk hafta geri dönüş.
+
 ## Ödeme ekranı denetimi (1.5.2)
 
 Kullanıcı isteğiyle (25 Kasım 2026) `paywall-optimization` skill'iyle denetlendi. Son 30 gün (PostHog, iPhone):
@@ -226,7 +243,8 @@ etkileri önce / sonra kohortlarıyla okunur.
 7. **Nakit açığı uyarısı:** bakiye sıfırın altına düşecekse iki gün önce bildirim, ayda en fazla bir kez
    (`Motor.cash`).
 8. **App Intents / Kısayollar** (yapıldı, 1.2.0): "Bu ay ne ödeyeceğim?" ve "Harcama ekle". Siri, Spotlight, eylem düğmesi ve Cüzdan
-   otomasyonu buradan gelir.
+   otomasyonu buradan gelir. Banka SMS'i (1.3.0, her ülkede 1.5.0) ve Apple Pay harcamaları (Cüzdan otomasyonu, 1.5.0)
+   yapıldı; tetikleyiciler gerçek telefonda doğrulanacak (SETUP.md → Apple Pay harcamaları → Sınanmayanlar).
 9. **Web eşitliği:** ✓ (1.1.0)
    - Başlarken paneli;
    - veri yokken sıfırlı panellerin gizlenmesi;
@@ -239,7 +257,7 @@ etkileri önce / sonra kohortlarıyla okunur.
 
 ### Daha sonra (3+ ay ya da altyapı / hukuk gerekir)
 
-11. **"Bu ay ödenecek" widget'ı** (WidgetKit): ✓ (1.5.0) "Bu ay ödenecek" (küçük, orta, kilit ekranı) ve "Sıradaki
+11. **"Bu ay ödenecek" widget'ı** (WidgetKit): ✓ (1.6.0) "Bu ay ödenecek" (küçük, orta, kilit ekranı) ve "Sıradaki
     ödemeler" (orta, büyük); App Group yerine paylaşılan Anahtar Zinciri (SETUP.md → iOS → Widget'lar).
 12. **Kesim günü mutabakatı ve seri:** "Bankandaki tutar 8.420 ₺ mi?" sorusu ve "4 ekstre üst üste zamanında" rozeti.
     (Biten taksidin kutlaması 1.1.0'da geldi; mutabakat ve seri açık.)
@@ -291,3 +309,23 @@ etkileri önce / sonra kohortlarıyla okunur.
 - Son ödeme günü tahmini (Türkiye'de kesim + 10, başka ülkede + 21) uygun mu? Aynı ekranda değiştirilebiliyor.
 - Satın alma formunda ücretsiz kullanıcıya ödeme planı gösterilsin mi? Dürüstlük düzeltmesi, ama "Alabilir miyim?"
   ödeme ekranı görüntülenmesini azaltabilir.
+
+## "Ayını kendin kur": IKEA etkisi (Aralık 2026, 1.5.0)
+
+İnsan kendi emeğiyle kurduğu şeye daha çok değer verir (IKEA etkisi), yeter ki kurmayı bitirebilsin: emek küçük, sonuç
+görünür ve kişinin kendisine ait olmalı. Akış zaten kullanıcının kendi kartını ve harcamasını girdiriyordu; eksik olan,
+kartı olmayanın ve taksidi olmayanın kurabileceği bir şeydi.
+
+- **Neden şimdi:** Almanya etkin kullanıcıda ilk sırada (son 60 gün 11 kişi, 7'si etkinleşti). Almanya hunisinde kart
+  adımını 3 kişi "Kredi kartım yok" ile geçti, harcamayı 4 kişi atladı. Kartı olmayan harcamayı atlayınca akış
+  bitiyordu: "Planın hazır" ve hatırlatma hiç görünmüyordu (yukarıda karara bırakılan 2. maddenin genişi).
+- **Yapılan:** harcamadan sonra "Ayını kendin kur" adımı. Maaş satırı hazır ve odakta; altında ülkenin düzenli
+  kalemleri kesik çizgili parçalar olarak durur (Almanya'da Warmmiete, Strom, Rundfunkbeitrag, Deutschlandticket…;
+  hazır kalemi olmayan ülkede kira, faturalar, telefon, ulaşım, abonelikler, sigorta). Dokunulan parça listeye ve ay
+  çubuğuna oturur, "ay sonunda kalan" yazdıkça değişir (üç ayda bir ödenen aylığa bölünür). "Ayımı kaydet" gerçek kayıt
+  yazar; "Planın hazır" kurulan ayı "Kendi kurduğun ay" diye gösterir. Atlanabilir; ilerleme çubuğu 5 adım.
+- **Ölçüm (önce / sonra, kohort sınırı 1.5.0):**
+  - Birincil: ilk hafta geri dönüş; Almanya ve Türkiye dışı ayrı.
+  - Adım: `onboarding_plan_built` / `onboarding_step_viewed` build (kurma oranı), `blocks` dağılımı (emek ne kadar).
+  - Kartsız yol: "Kredi kartım yok" diyenlerde `onboarding_aha_viewed` oranı (önceden 0).
+  - Koruma: `onboarding_closed` build (adım yük mü), 7 günde ayın kayıtlarının silinmesi.

@@ -4,10 +4,21 @@
 "Tutar" = "Montant";
 "Ne alındı?" = "Qu'avez-vous acheté ?";
 "Taksit sayısı" = "Nombre de mensualités";
-"Harcama formunu açar. Tutar, ne alındığı ve taksit sayısı verilirse form dolu gelir." = "Ouvre le formulaire de dépense. Si vous indiquez le montant, l'achat et le nombre de mensualités, le formulaire est prérempli.";
+"Tutarı, ne alındığını ve kartı sorar; harcamayı uygulamayı açmadan ekler." = "Demande le montant, l'achat et la carte, puis ajoute la dépense sans ouvrir l'app.";
 "Bu ay ödenecek tutarı, ödeneni ve kalanı söyler." = "Indique le montant dû ce mois-ci, ce qui est payé et ce qui reste.";
 
 /* Banka mesajından harcama eylemi (Kisayollar.swift → BankaMesajiEkle) */
 "Banka mesajından harcama ekle" = "Ajouter un achat depuis un message de la banque";
 "Bankanın harcama mesajını okur ve CashFollow'a harcama olarak ekler. Mesaj telefonda okunur." = "Lit le message de dépense de votre banque et l'ajoute à CashFollow comme achat. Le message est lu sur votre téléphone.";
 "Mesaj" = "Message";
+
+/* Cüzdan ödemesi eylemi (Kisayollar.swift → ApplePayHarcamasiEkle); Apple, Siri gibi adlar eylem metinlerinde olamaz (ITMS-90626) */
+"Cüzdan ödemesini ekle" = "Ajouter un paiement Cartes";
+"Cüzdan otomasyonunun verdiği ödemeyi CashFollow'a harcama olarak ekler. Kartın hangisi olduğu bir kez sorulur." = "Ajoute à CashFollow, comme achat, un paiement transmis par votre automatisation Cartes. La carte n'est demandée qu'une seule fois.";
+"İşyeri" = "Commerçant";
+"Kart" = "Carte";
+
+/* Siri'nin "Harcama ekle"de sorduğu sorular (Kisayollar.swift → requestValueDialog) */
+"Ne kadar?" = "Combien ?";
+"Ne aldın?" = "Qu'as-tu acheté ?";
+"Hangi kartla?" = "Avec quelle carte ?";

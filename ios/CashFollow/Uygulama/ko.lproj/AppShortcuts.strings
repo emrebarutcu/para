@@ -3,3 +3,8 @@
 "${applicationName} ile bu ayın ödemesi" = "${applicationName} 이번 달 결제";
 "${applicationName} ile harcama ekle" = "${applicationName}에 지출 추가";
 "${applicationName} harcama ekle" = "${applicationName} 지출 추가";
+"${applicationName}'da bu ay ne ödeyeceğim" = "${applicationName}에서 이번 달 얼마 내";
+"${applicationName}'a bu ay ne kadar ödeyeceğim" = "${applicationName} 이번 달 낼 돈";
+"${applicationName}'a harcama ekle" = "${applicationName}에 구매 추가";
+"${applicationName}'da harcama ekle" = "${applicationName}에 지출 기록";
+"${applicationName}'a harcama yaz" = "${applicationName}에서 지출 추가";

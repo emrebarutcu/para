@@ -264,6 +264,12 @@ struct SimdiAl: Decodable, Hashable {
     let perPayment: Double
     let owedToProvider: Double
     let nextCharge: Odeme?
+    let everyDays: Int?   // ödemeler arası gün (Pay in 4: 14; in3, Riverty, Billink: 30)
+
+    // Listede: "Klarna · Pay in 4"; ayda bir ödenende "in3 · 3 taksit"
+    var planAdi: String {
+        (everyDays ?? 14) >= 28 ? "\(name) · " + L("{0} taksit", payments) : "\(name) · Pay in \(payments)"
+    }
 }
 
 // Bonus ödemesi (Japonya, ボーナス払い; taksit.js bonus): 1 ya da 2 bonus, adı ("Yaz bonusu"…), ödemeler
@@ -584,7 +590,9 @@ struct Eposta: Decodable, Identifiable, Hashable {
     let emailId: Int           // telefona gelen banka mesajında (SMS) eksi (Mesajlar.swift)
     let sender: String?
     let subject: String?
-    let source: String?        // "sms": banka mesajı; yoksa e-posta
+    let source: String?        // "sms": banka mesajı, "wallet": Apple Pay işlemi (Cuzdan.swift); yoksa e-posta
+    let walletCard: String?    // Apple Pay: kartın Cüzdan'daki adı
+    let cash: Bool?            // Apple Pay: kart nakit (banka kartı) olarak eşlendi
     let parsed: Okunan
     // Gmail yönlendirme onayı ya da bankanın adres doğrulaması (kind verification): bağlantıyla onaylanır, harcama değildir
     struct Dogrulama: Decodable, Hashable {

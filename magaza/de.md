@@ -17,7 +17,7 @@ haushaltsbuch,ausgaben,finanzen,rechnung,fällig,abrechnung,schulden,fixkosten,a
 
 ## Promotional text (≤170)
 
-Jede Kartenzahlung sehen, bevor sie abgebucht wird: Raten, Pay in 4 und Abrechnungen, Monat für Monat. Vor dem Kauf fragen: „Kann ich mir das leisten?“ Ohne Bank-Login.
+Neu: Mit Apple Pay bezahlen oder eine Umsatz-SMS bekommen – die Ausgabe trägt sich selbst ein. Raten, Pay in 4 und Fälligkeiten, Monat für Monat.
 
 ## Description (≤4000)
 
@@ -46,6 +46,11 @@ Vor dem Kauf den Preis eingeben. CashFollow zeigt, wie sich die Zahlungen jedes 
 - „Nochmal“ trägt denselben Kauf mit dem heutigen Datum ein
 - Abos und Miete: einmal eintragen, wiederholt sich jeden Monat
 
+■ Ausgaben tragen sich selbst ein
+- Mit Apple Pay bezahlt – die Ausgabe wird automatisch eingetragen: mit jeder Karte in Wallet, egal welche Bank, egal welches Land
+- Schickt deine Bank eine Umsatz-SMS, werden Betrag, Händler und Karte gelesen; eine Automation reicht für alle deine Banken
+- Einmal mit der Kurzbefehle-App des iPhone eingerichtet; deine Zahlungen und Nachrichten verlassen dein iPhone nicht
+
 ■ Dein Geldfluss
 - Zahlungen nach Monat, Karte und Datum
 - Gehalt eintragen und sehen, was jeden Monat frei bleibt
@@ -73,9 +78,9 @@ Datenschutz: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Tags: Gib Käufen Tags wie „Mallorca“ und sieh auf einem Bildschirm, was eine Reise, eine Hochzeit oder eine Renovierung insgesamt gekostet hat.
-- Mit Apple anmelden: Konto mit einem Tipp anlegen, ohne E-Mail-Bestätigung.
-- Die ersten 3 Monate im Cashflow sind kostenlos: Sieh deinen Zahlungsplan für die nächsten drei Monate ohne Premium.
-- Zahlst du mit Pay in 4? Trag es bei der Einrichtung ein, und alle vier Zahlungstermine landen in deinem Plan.
-- Füge deine erste Karte hinzu und sieh sofort, wann der heutige Einkauf fällig ist, mit Erinnerung vor dem Abrechnungsschluss.
-- Neuer Premium-Bildschirm: klarere Pläne und Preise; beim kostenlosen Test steht, ab welchem Tag abgebucht wird.
+- Apple Pay-Ausgaben: Zahl mit Apple Pay und die Ausgabe wird automatisch eingetragen. Mit jeder Karte in Wallet, bei jeder Bank, in jedem Land; einmal mit der Kurzbefehle-App eingerichtet.
+- Bank-SMS jetzt in jedem Land: Betrag, Händler und Karte werden aus der Umsatz-SMS gelesen; TANs und Kontoauszugs-Nachrichten werden nicht eingetragen.
+- Bei der ersten Ausgabe wirst du einmal gefragt, welche Karte es ist; danach landen Ausgaben von selbst auf der richtigen Karte.
+- Ausgaben mit Siri: Siri fragt nach Betrag, Einkauf und Karte und trägt die Ausgabe ein, ohne dass du die App öffnest.
+- Bau deinen Monat: Beim ersten Start fügst du Gehalt und feste Kosten Stück für Stück hinzu und siehst sofort, was am Monatsende übrig bleibt.
+- Fertige Posten für Deutschland: Warmmiete, Strom, Rundfunkbeitrag, Deutschlandticket, Kfz-Versicherung, Kindergeld, Urlaubs- und Weihnachtsgeld; mit Datum, Rhythmus und Kategorie.

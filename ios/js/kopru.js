@@ -11,7 +11,8 @@
 //   native.random(n)       → n rastgele bayt (dizi)
 //   native.log(level, msg)
 // Banka e-postaları (check_inbox, list_inbox): Swift işlenmemişleri setInbox ile verir (yukarıda inbox). Telefona gelen
-// banka mesajları (SMS) aynı listeye eksi kimlikle ve source "sms" ile girer; onlar yalnızca telefonda durur.
+// banka mesajları (SMS) ve Apple Pay işlemleri aynı listeye eksi kimlikle ve source "sms" / "wallet" ile girer; onlar
+// yalnızca telefonda durur.
 (function (root) {
   const T = root.Taksit, V = root.Varlik, K = root.Kategori, Tablo = root.Tablo, N = root.Nakit, P = root.Para;
 
@@ -96,19 +97,22 @@
   }
   // Banka mesajı (SMS) kuyruğa alınmasın mı: şifre, ekstre gibi harcama olmayan mesajlar hiçbir yere yazılmaz
   // (eposta.js sms; hint: telefondaki modelin okuduğu, Mesajlar.swift)
+  // Hesabın para birimiyle okunur: tutarın yazılışı ("1 250,00 €"), "$" hangi dolar
   function smsSkip(text, hintJson) {
-    return !!root.Eposta.sms(String(text ?? ""), hintJson ? JSON.parse(hintJson) : null).skip;
+    return !!root.Eposta.sms(String(text ?? ""), hintJson ? JSON.parse(hintJson) : null, null, home).skip;
   }
   // Kuralların gördüğü tür: "otp" ise model hiç çağrılmaz (eposta.js smsKind)
   function smsKind(text) {
-    return root.Eposta.smsKind(String(text ?? ""));
+    return root.Eposta.smsKind(String(text ?? ""), home);
   }
   function inboxReleased() {
     const out = inbox.released;
     inbox.released = [];
     return JSON.stringify(out);
   }
+  // phone: liste telefondaki banka mesajlarını ve Apple Pay işlemlerini de taşır; onlar her ülkede (tools.js checkInboxAllowed)
   const inboxCtx = {
+    phone: true,
     pending: async () => inbox.rows,
     claim: async ids => {
       const ok = ids.map(Number).filter(id => inbox.granted.has(id));
@@ -225,6 +229,23 @@
   // ── Kayıt kolaylıkları, kutlama ve ay kapanışı (icgoru.js; web aynı işlevleri doğrudan çağırır) ──
   const I = root.Icgoru;
   // Harcama formunun işyeri önerileri: q yazılan metin (boşsa en son kullanılanlar)
+  // Ülkenin hazır düzenli gelir / giderleri (para.js presets; side "in" | "out"), bugüne göre ilk tarihleriyle:
+  // [{ id, side, desc, hint, date, repeat, every?, label ("Ayda bir", "12 ayda bir") }]
+  function presetView(x, today) {
+    const rep = P.presetRepeat(x);
+    return { id: x.id, side: x.side, desc: root.Dil.t(x.desc), hint: root.Dil.t(x.hint), date: P.presetDate(x, today), ...rep,
+      label: root.Tekrar.label(rep), ...(x.category ? { category: x.category } : {}) };
+  }
+  function presets(side) {
+    const today = todayOf();
+    return JSON.stringify(P.features(country).presets.filter(x => !side || x.side === side).map(x => presetView(x, today)));
+  }
+  // İlk açılışın "Ayını kur" adımının kalemleri (para.js planItems): maaş, sonra ülkenin giderleri ve gelirleri
+  function planItems() {
+    const today = todayOf();
+    return JSON.stringify(P.planItems(country).map(x => presetView(x, today)));
+  }
+
   function merchants(q, limit) {
     return JSON.stringify(I.merchants(loadState(), q || "", Number(limit) || 6));
   }
@@ -265,7 +286,8 @@
   // Formlar için sabitler
   function constants() {
     const f = P.features(country);
-    const provider = id => ({ id, name: T.bnplName({ bnpl: id }), hint: "" });
+    // Sağlayıcı ve planı: count ödeme, days günde bir (taksit.js bnplPlan; Pay in 4 ya da Hollanda'nın 3 aylık ödemesi)
+    const provider = id => ({ id, name: T.bnplName({ bnpl: id }), hint: "", ...T.bnplPlan(id) });
     return JSON.stringify({
       categories: K.CATEGORIES.map(c => ({ id: c.id, name: c.name, hint: c.hint })),
       // Formlarda sunulan varlıklar (ana para birimi, sık kullanılan yabancılar, altın) ve bütün para birimleri
@@ -287,6 +309,7 @@
       bnplAll: T.BNPL.map(provider),              // bütün sağlayıcılar: kayıtlı harcamanın sağlayıcısı başka ülkeninse adı
       cashDefault: V.cashDefault(home),
       inboxBanks: root.Eposta.BANKS,   // banka e-postaları: denenmiş bankalar (eposta.js)
+      smsWords: root.Eposta.smsWords(home),   // banka mesajları: otomasyonun "Mesaj şunu içerir" sözcükleri (eposta.js)
     });
   }
 
@@ -325,7 +348,7 @@
 
   root.Kopru = {
     loadTools, toScript, setRates, setPrices, setHome, setCountry, setCashDef, setInbox, inboxReleased, smsSkip, smsKind, run, marketCodes, constants, colors, sync, cash, assetPlan, asset,
-    merchants, finishing, monthSummary, cutoffs, parseLine,
+    merchants, presets, planItems, finishing, monthSummary, cutoffs, parseLine,
     defaultState: () => JSON.stringify(T.defaultState()),
   };
 })(this);

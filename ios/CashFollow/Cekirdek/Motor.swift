@@ -167,6 +167,27 @@ final class Motor {
         return ids
     }
 
+    // Ülkenin hazır düzenli gelir / giderleri (para.js presets; kopru.js presets), bugüne göre ilk tarihleriyle
+    struct Sablon: Decodable, Identifiable, Hashable {
+        let id: String; let side: String; let desc: String; let hint: String; let date: String
+        let `repeat`: Int; let every: Int?; let label: String
+        let category: String?     // giderin harcama kategorisi (kategori.js)
+        // "12 ayda bir", "Ayda bir · 10 kez"
+        var tekrar: String {
+            guard self.repeat > 1 else { return label }
+            return label + " · " + L("{0} kez", self.repeat)
+        }
+    }
+    func presets(side: String) -> [Sablon] {
+        guard let json = kopru.invokeMethod("presets", withArguments: [side])?.toString() else { return [] }
+        return (try? JSONDecoder().decode([Sablon].self, from: Data(json.utf8))) ?? []
+    }
+    // İlk açılışın "Ayını kur" kalemleri (para.js planItems): maaş, ülkenin giderleri ve gelirleri (yoksa temel giderler)
+    func planItems() -> [Sablon] {
+        guard let json = kopru.invokeMethod("planItems", withArguments: [])?.toString() else { return [] }
+        return (try? JSONDecoder().decode([Sablon].self, from: Data(json.utf8))) ?? []
+    }
+
     func marketCodes() -> [String] {
         kopru.invokeMethod("marketCodes", withArguments: [])?.toArray()?.compactMap { $0 as? String } ?? []
     }
@@ -265,7 +286,11 @@ final class Motor {
 
 struct Sabitler: Decodable {
     struct Ulke: Decodable, Identifiable, Hashable { let code: String; let name: String; let currency: String; var id: String { code } }
-    struct Kategori: Decodable, Identifiable, Hashable { let id: String; let name: String; let hint: String }
+    struct Kategori: Decodable, Identifiable, Hashable {
+        let id: String; let name: String; let hint: String
+        var count: Int? = nil   // BNPL sağlayıcısında: ödeme sayısı (Pay in 4: 4; Hollanda'nın in3'ü: 3)
+        var days: Int? = nil    // ödemeler arası gün (14; ayda bir 30)
+    }
     struct Varlik: Decodable, Identifiable, Hashable {
         let code: String; let name: String; let short: String; let symbol: String; let digits: Int
         var id: String { code }
@@ -289,6 +314,7 @@ struct Sabitler: Decodable {
     let bonusMonths: [Int]?       // varsayılan bonus ayları [yaz, kış]
     let cashDefault: [String]     // nakit tanımının varsayılanı
     let inboxBanks: [String]?     // banka e-postaları: desteklenen bankalar
+    let smsWords: [String]?       // banka mesajları: otomasyonun "Mesaj şunu içerir" sözcükleri (eposta.js smsWords; ilki asıl)
 }
 
 struct Renkler: Decodable {
