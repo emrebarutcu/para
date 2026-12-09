@@ -14,6 +14,7 @@ struct HarcamalarEkrani: View {
     @State private var gorunum = "liste"           // liste | kategori | etiket
     @State private var silinecek: Harcama?
     @State private var yine: Harcama?            // "Yine": aynı harcama bugünün tarihiyle, form dolu açılır
+    @State private var tekrar: TekrarHedefi?     // tekrarlayan: atla, bu tarihten itibaren değiştir, bitir (DuzenliEkrani)
     @State private var filtre = false
     @AppStorage("harcama.sirala") private var sirala = "next_payment"
     @AppStorage("harcama.yon") private var yon = "asc"
@@ -94,9 +95,7 @@ struct HarcamalarEkrani: View {
                 HarcamaFiltresi(sirala: $sirala, yon: $yon, kart: $kart, tur: $tur, kategori: $kategori)
             }
             .sheet(item: $yine) { HarcamaFormu(yine: $0) }
-            .sheet(item: $bitir) { p in
-                TekrarBitirFormu(tool: "update_purchase", id: p.id, ad: p.description, ilk: p.date ?? Bicim.key(Date()), tekrar: p.repeat)
-            }
+            .tekrarIslemleri($tekrar)
             .navigationDestination(for: String.self) { id in HarcamaDetayi(id: id) }
             .navigationDestination(for: EtiketHedefi.self) { EtiketRaporuEkrani(etiket: $0.ad) }
             .searchable(text: $search, prompt: Text(L("Ara")))
@@ -124,6 +123,11 @@ struct HarcamalarEkrani: View {
                             .buttonStyle(.plain)
                             .contextMenu {
                                 if p.date != nil, p.asset == Bicim.home { Button(L("Yine"), systemImage: "arrow.counterclockwise") { yine = p } }
+                                if p.repeat != nil, let ilk = p.date {
+                                    Button(L("Tekrar: atla, değiştir, bitir"), systemImage: "repeat") {
+                                        tekrar = TekrarHedefi(harcama: true, id: p.id, ad: p.description, ilk: ilk, tutar: p.total, varlik: p.asset, tekrar: p.repeat)
+                                    }
+                                }
                                 Button(L("Sil"), systemImage: "trash", role: .destructive) { silinecek = p }
                             }
                     }
@@ -437,7 +441,7 @@ struct HarcamaDetayi: View {
     @State private var confirm = false
     @State private var duzenle: Harcama?
     @State private var yine: Harcama?
-    @State private var bitir: Harcama?
+    @State private var tekrar: TekrarHedefi?
 
     var body: some View {
         Okunan(tool: "get_purchase", args: ["id": id], key: id) { (p: Harcama) in
@@ -528,10 +532,13 @@ struct HarcamaDetayi: View {
                     }
                     .buttonStyle(.plain)
                 }
-                // Tekrarlayan harcama (kira, abonelik): bundan sonra ya da bir aydan sonra bitir; geçmiştekiler kalır
-                if p.repeat != nil, p.date != nil {
-                    Button { bitir = p } label: {
-                        Label(L("Tekrarı bitir"), systemImage: "stop.circle").font(.body.weight(.semibold)).foregroundStyle(Tema.metin)
+                // Tekrarlayan harcama (kira, abonelik): bu seferlik atla, bu tarihten itibaren değiştir, bitir (Özet → Düzenli'deki
+                // işlemler); geçmiştekiler kalır
+                if p.repeat != nil, let ilk = p.date {
+                    Button {
+                        tekrar = TekrarHedefi(harcama: true, id: p.id, ad: p.description, ilk: ilk, tutar: p.total, varlik: p.asset, tekrar: p.repeat)
+                    } label: {
+                        Label(L("Tekrar: atla, değiştir, bitir"), systemImage: "repeat").font(.body.weight(.semibold)).foregroundStyle(Tema.metin)
                             .frame(maxWidth: .infinity).padding(.vertical, 14)
                             .background(Tema.yuzey, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
@@ -553,9 +560,7 @@ struct HarcamaDetayi: View {
             }
             .sheet(item: $duzenle) { HarcamaFormu(duzenle: $0) }
             .sheet(item: $yine) { HarcamaFormu(yine: $0) }
-            .sheet(item: $bitir) { p in
-                TekrarBitirFormu(tool: "update_purchase", id: p.id, ad: p.description, ilk: p.date ?? Bicim.key(Date()), tekrar: p.repeat)
-            }
+            .tekrarIslemleri($tekrar)
             .confirmationDialog(L("{0} ve bütün taksitleri silinsin mi?", p.description), isPresented: $confirm, titleVisibility: .visible) {
                 Button(L("Sil"), role: .destructive) {
                     try? model.write("delete_purchase", ["id": id])

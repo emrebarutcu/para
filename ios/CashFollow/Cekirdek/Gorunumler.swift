@@ -349,6 +349,7 @@ struct TekrarGorunumu: Decodable, Hashable {
     let processed: Int?
     let unit: String?
     let every: Int?
+    let skipped: [String]?    // atlanan tekrarların günleri (skip_repeat)
 
     // "/ay", "/hafta", "/gün" (her N'de birse boş: etiket söyler)
     var birim: String {
@@ -359,6 +360,30 @@ struct TekrarGorunumu: Decodable, Hashable {
         default: return L("/ay")
         }
     }
+}
+
+// Düzenli (list_recurring): süren tekrarlar, sıradaki önce; aylık gelir, gider ve net ana para biriminde
+struct DuzenliListesi: Decodable {
+    let count: Int
+    let incomeTry: Double
+    let spendingTry: Double
+    let netTry: Double
+    let items: [DuzenliKalem]
+}
+
+struct DuzenliKalem: Decodable, Identifiable, Hashable {
+    let kind: String          // entry | purchase
+    let id: String
+    let description: String
+    let direction: String     // in | out
+    let amount: Double
+    let asset: String
+    let card: String?
+    let person: String
+    let nextDate: String
+    let `repeat`: TekrarGorunumu?
+    let monthlyTry: Double?
+    let startsLater: Bool?
 }
 
 struct Hareket: Decodable, Identifiable, Hashable {

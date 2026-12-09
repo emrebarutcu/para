@@ -174,7 +174,8 @@ function repeatArgs(args, base, date) {
   const every = args.repeat_every !== undefined ? intArg(args.repeat_every, "repeat_every", 1, R.MAX_EVERY) : R.every(base);
   const unit = args.repeat_unit === undefined ? R.unit(base)
     : R.UNITS.includes(args.repeat_unit) ? args.repeat_unit : fail('repeat_unit must be "day", "week" or "month".');
-  const rep = R.fields({ repeat: n, every, unit });
+  // Atlananlar düzenlemede kalır (yeni tarih ya da sıklıkta tekrarın günü olmayanlar düşer)
+  const rep = R.fields({ date, repeat: n, every, unit, skip: R.skips(base) });
   if (until === undefined) return rep;
   const end = R.endOf(until) ?? fail('repeat_until must be a date like "2027-03-31" or a month like "2027-03".');
   if (!date) fail("A repeating one needs a date.");
@@ -190,7 +191,33 @@ function repeatView(x, today) {
   return r && {
     every: r.every, unit: r.unit, label: R.label(x), times: r.n || null,
     lastDate: R.lastDate(x), processed: R.countUntil(x, today), nextDate: R.nextDate(x, today),
+    ...(R.skips(x).length && { skipped: R.skips(x).filter(d => R.isSkipped(x, d)) }),
   };
+}
+
+// Atlananları atılmış kayıt
+function withoutSkip(x) {
+  const { skip, ...rest } = x;
+  return rest;
+}
+
+// Kaydın tekrar alanları atılmış hali (bölmede yeni alanlar eklenir)
+function withoutRepeat(x) {
+  const { repeat, every, unit, skip, ...rest } = x;
+  return rest;
+}
+
+// "Bu tarihten itibaren" (from_date): kayıt from'dan önceki tekrarlarla kalır, değişiklikler from'da ya da sonraki ilk
+// tekrardan başlayan yeni kayda yazılır (tekrar.js split). → { old, base } (old null: from'dan önce tekrar yok, kaydın
+// tamamı değişir; base yeni kaydın tabanı)
+function splitArgs(cur, args) {
+  if (!validDate(args.from_date)) fail('from_date must be a date like "2026-12-01".');
+  if (!R.rule(cur) || !T.parseDate(cur.date)) fail("from_date is for a repeating one: this doesn't repeat.");
+  if (args.date !== undefined) fail("from_date decides where the changed part starts: leave out date.");
+  const sp = R.split(cur, args.from_date);
+  if (!sp.after) fail(`It doesn't repeat on or after ${args.from_date}; nothing to change from then.`);
+  const base = { ...withoutRepeat(cur), ...sp.after };
+  return { old: sp.before && { ...withoutRepeat(cur), ...sp.before }, base };
 }
 
 // Kart belirtilmezse: tek kart varsa o, hiç yoksa nakit; birden çok kartta LLM sormalı
@@ -1558,13 +1585,21 @@ export const TOOLS = [
   {
     name: "update_purchase",
     title: "Update purchase",
-    description: "Change fields of a purchase; omitted fields stay as they are. Changing installments keeps the total unless amount is given too. To stop a repeating purchase (rent, subscription) from now on or after a month, pass repeat_until (today's date, or the month YYYY-MM); to change its amount only from a date on, end it there and add a new repeating purchase. In Japan, bonus switches a card purchase to bonus payment (once / twice) or back (null).",
-    inputSchema: obj({ id: S.str("Purchase id."), ...PURCHASE_FIELDS }, ["id"]),
+    description: "Change fields of a purchase; omitted fields stay as they are. Changing installments keeps the total unless amount is given too. To stop a repeating purchase (rent, subscription) from now on or after a month, pass repeat_until (today's date, or the month YYYY-MM); to change it only from a date on (rent raised from January) pass from_date: the answer's purchase is the new one from that date, previous the old one up to then. To skip just one time use skip_repeat. In Japan, bonus switches a card purchase to bonus payment (once / twice) or back (null).",
+    inputSchema: obj({ id: S.str("Purchase id."), from_date: S.date("Change only from this date on (bu tarihten itibaren), for a repeating one: the times before it keep the old values, a new repeating one with the changes starts at its first time on or after this date (the rest of the times, skipped ones too). E.g. a raise: amount and from_date. Without it a change applies to every time, past ones too."), ...PURCHASE_FIELDS }, ["id"]),
     annotations: { ...WRITE, idempotentHint: true },
     async run(args, ctx) {
       return ctx.mutate(state => {
         const cur = findPurchase(state, args.id);
-        const { personId, p } = buildPurchase(state, args, ctx.today, cur, ctx);
+        const sp = args.from_date !== undefined ? splitArgs(cur, args) : null;
+        if (sp?.old) {
+          const { personId, p } = buildPurchase(state, args, ctx.today, sp.base, ctx);
+          const next = { id: uid(), personId, ...p };
+          const i = state.installments.findIndex(x => x.id === cur.id);
+          state.installments.splice(i, 1, sp.old, next);
+          return { saved: true, purchase: purchaseView(state, next, ctx.today), previous: purchaseView(state, sp.old, ctx.today), preview: preview(state, next) };
+        }
+        const { personId, p } = buildPurchase(state, args, ctx.today, sp?.base ?? cur, ctx);
         const next = { id: cur.id, personId, ...p };
         state.installments = state.installments.map(x => (x.id === cur.id ? next : x));
         return { saved: true, purchase: purchaseView(state, next, ctx.today), preview: preview(state, next) };
@@ -2066,8 +2101,8 @@ export const TOOLS = [
   {
     name: "update_entry",
     title: "Update asset entry",
-    description: "Change fields of an asset entry; omitted fields stay as they are. To stop a repeating entry from now on or after a month, pass repeat_until (today's date, or the month YYYY-MM); if it has not happened yet, delete it instead. repeat 0 makes it repeat with no end again. Changing the amount of a repeating entry changes the times already passed too: to change it only from a date on, end this one (repeat_until) and add a new repeating entry from that date.",
-    inputSchema: obj({ id: S.str("Entry id."), ...ENTRY_FIELDS }, ["id"]),
+    description: "Change fields of an asset entry; omitted fields stay as they are. To stop a repeating entry from now on or after a month, pass repeat_until (today's date, or the month YYYY-MM); if it has not happened yet, delete it instead. repeat 0 makes it repeat with no end again. Changing a repeating entry changes the times already passed too, unless from_date is given (a raise from January: amount and from_date); then the answer has entry (the new one, from that date) and previous (the old one, up to then). To skip just one time use skip_repeat.",
+    inputSchema: obj({ id: S.str("Entry id."), from_date: S.date("Change only from this date on (bu tarihten itibaren), for a repeating one: the times before it keep the old values, a new repeating one with the changes starts at its first time on or after this date (the rest of the times, skipped ones too). E.g. a raise: amount and from_date. Without it a change applies to every time, past ones too."), ...ENTRY_FIELDS }, ["id"]),
     annotations: { ...WRITE, idempotentHint: true },
     async run(args, ctx) {
       return ctx.mutate(async state => {
@@ -2076,10 +2111,81 @@ export const TOOLS = [
         if (code !== cur.asset) checkMarketsAllowed(code, ctx);
         const rates = await ratesOrNull(ctx, state, [code]);
         if (code !== cur.asset) checkMarket(code, rates);
-        const next = { id: cur.id, ...buildEntry(state, args, ctx.today, cur, V.market(code) ? rates?.market?.[code] : rates?.rates?.[code]) };
+        const quote = V.market(code) ? rates?.market?.[code] : rates?.rates?.[code];
+        // Bu tarihten itibaren: eski kayıt öncesiyle kalır, değişiklik yeni kayda (hemen arkasına)
+        const sp = args.from_date !== undefined ? splitArgs(cur, args) : null;
+        if (sp?.old) {
+          const next = { id: uid(), ...buildEntry(state, args, ctx.today, sp.base, quote) };
+          const i = state.entries.findIndex(x => x.id === cur.id);
+          state.entries.splice(i, 1, sp.old, next);
+          return { saved: true, entry: entryView(state, next, rates, ctx.today), previous: entryView(state, sp.old, rates, ctx.today) };
+        }
+        const next = { id: cur.id, ...buildEntry(state, args, ctx.today, sp?.base ?? cur, quote) };
         state.entries = state.entries.map(x => (x.id === cur.id ? next : x));
         return { saved: true, entry: entryView(state, next, rates, ctx.today) };
       });
+    },
+  },
+  {
+    name: "skip_repeat",
+    title: "Skip one time of a repeating entry or purchase",
+    description: "Skip just one time of a repeating entry or purchase (yalnızca bu ay): the salary didn't come this month, the rent was paid another way, a subscription paused for a month. That day no longer counts in balances, card statements, cash flow or lists; the times before and after stay. date: the day of that time (default the next one after today; a past one works too). undo true brings a skipped time back. Answers with the entry or purchase (repeat.skipped lists the skipped days).",
+    inputSchema: obj({
+      id: S.str("Entry or purchase id (list_recurring, list_entries, list_purchases)."),
+      date: S.date("The day of the time to skip, YYYY-MM-DD. Default: the next time after today."),
+      undo: S.bool("true: bring back a skipped time (date required)."),
+    }, ["id"]),
+    annotations: { ...WRITE, idempotentHint: true },
+    async run(args, ctx) {
+      return ctx.mutate(async state => {
+        const id = String(args.id ?? "");
+        const e = state.entries.find(x => x.id === id), p = e ? null : state.installments.find(x => x.id === id);
+        const x = e ?? p ?? fail(`No entry or purchase with id "${id}". Use list_recurring to find ids.`);
+        if (!R.rule(x) || !T.parseDate(x.date)) fail("It doesn't repeat: only a repeating entry or purchase has times to skip.");
+        if (args.date !== undefined && !validDate(args.date)) fail('date must be a date like "2026-12-15".');
+        if (args.undo === true && args.date === undefined) fail("Pass date: the skipped day to bring back.");
+        const date = args.date ?? R.nextDate(x, ctx.today) ?? fail("It has no more times to skip.");
+        const list = R.withSkip(x, date, args.undo === true);
+        if (!list) {
+          const near = R.rawBetween(x, T.addDays(date, -40), T.addDays(date, 40)).map(o => o.date);
+          fail(`${date} is not one of its days${near.length ? ` (near it: ${near.join(", ")})` : ""}.`);
+        }
+        if (args.undo !== true && list.length > R.MAX_SKIP) fail(`At most ${R.MAX_SKIP} skipped times.`);
+        const next = list.length ? { ...x, skip: list } : withoutSkip(x);
+        if (e) {
+          state.entries = state.entries.map(y => (y.id === id ? next : y));
+          const rates = e.asset !== homeOf(state) ? await ratesOrNull(ctx, null, [e.asset]) : null;
+          return { saved: true, skipped: args.undo === true ? null : date, restored: args.undo === true ? date : null, entry: entryView(state, next, rates, ctx.today) };
+        }
+        state.installments = state.installments.map(y => (y.id === id ? next : y));
+        return { saved: true, skipped: args.undo === true ? null : date, restored: args.undo === true ? date : null, purchase: purchaseView(state, next, ctx.today) };
+      });
+    },
+  },
+  {
+    name: "list_recurring",
+    title: "Recurring income and spending (Düzenli)",
+    description: "Everything that repeats and is still going on — salary and other income, rent, bills, subscriptions, on a card or in cash — soonest next time first. Each: kind (entry = asset entry, purchase = card / cash purchase; use update_entry / update_purchase / skip_repeat with its id), id, description, direction (in / out), amount (each time, in its asset), asset, card (purchases), person, nextDate, repeat (label, times, lastDate = when it ends or null, processed, skipped) and monthlyTry (per month in the account's currency at today's rates; weekly ≈ 4.35 times). Totals per month: incomeTry, spendingTry, netTry; one that starts later in place of a running one with the same name (startsLater: a raise from January, from_date) is left out of them until the old one ends.",
+    inputSchema: obj({ person: S.str("Only this person's (id or name).") }),
+    annotations: READ,
+    async run(args, ctx) {
+      const state = await ctx.load();
+      const person = args.person !== undefined ? findPerson(state, args.person) : null;
+      const home = homeOf(state);
+      const codes = [...new Set([...state.entries.map(e => e.asset), ...state.installments.map(p => T.assetOf(p, home))])].filter(c => c !== home && !V.market(c));
+      const rates = codes.length ? await ratesOrNull(ctx, null, codes) : null;
+      const r = I.regulars(state, ctx.today, rates?.rates, person?.id ?? null);
+      return {
+        currency: home,
+        count: r.items.length,
+        incomeTry: round(r.totals.income), spendingTry: round(r.totals.spending), netTry: round(r.totals.net),
+        items: r.items.map(x => ({
+          kind: x.kind, id: x.item.id, description: x.item.desc, direction: x.in ? "in" : "out", amount: x.amount, asset: x.asset,
+          ...(x.kind === "purchase" && { card: cardById(state, x.item.cardId)?.name ?? "Nakit" }),
+          person: personName(state, x.item.personId), nextDate: x.next, repeat: repeatView(x.item, ctx.today),
+          monthlyTry: x.monthly == null ? null : round(x.monthly), ...(x.later && { startsLater: true }),
+        })),
+      };
     },
   },
   {

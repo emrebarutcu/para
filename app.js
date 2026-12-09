@@ -87,6 +87,7 @@ let inboxBusy = false;
 let inboxDraftId = null;      // formda açılan e-posta kaydı
 let inboxOpenId = null;       // içeriği gösterilen e-posta
 let entryFilter = "all";      // varlıklarda seçili kişi
+let repeatAt = null;          // form bir tekrarın satırından açıldıysa o tekrarın günü (atla, bu tarihten itibaren)
 const ENTRY_PAGE = 40;        // Hareketler'de bir seferde gösterilen satır
 let entryShown = ENTRY_PAGE;
 let timelineKind = "all";     // Akış'taki zaman çizelgesi (Girdi ve çıktılar): all | in | out
@@ -551,6 +552,7 @@ const els = {
   aiLocalTitle: $("aiLocalTitle"), aiLocalSub: $("aiLocalSub"), aiModeSeg: $("aiModeSeg"), aiProgress: $("aiProgress"),
   aiBackfill: $("aiBackfill"), aiAddNote: $("aiAddNote"), aiOther: $("aiOther"),
   insightPanel: $("insightPanel"), insightList: $("insightList"), insightMore: $("insightMore"),
+  regularPanel: $("regularPanel"), regularList: $("regularList"), regularMore: $("regularMore"), regularSum: $("regularSum"),
   catPanel: $("catPanel"), catList: $("catList"), catTotal: $("catTotal"), catNote: $("catNote"), catEmpty: $("catEmpty"),
   categoryChips: $("categoryChips"), categoryHint: $("categoryHint"),
   inboxCheck: $("inboxCheck"), inboxRenew: $("inboxRenew"), inboxTry: $("inboxTry"), inboxTryResult: $("inboxTryResult"),
@@ -627,13 +629,14 @@ function renderOverview(months, start, last) {
     renderHero(months, start);
     renderUpcoming(rows);
   }
+  renderRegular();
   renderInsights(!empty && start === t);
   const cash = !empty || steps.gelir;
   els.cashPanel.hidden = !cash;
   if (cash) renderCash();
   // Gösterecek hiçbir şey kalmadıysa (Başlarken gizlendi; veri yok ya da her şey ödenmiş) sayfa boş kalmaz: ilk harcamaya
   // çağrı, harcama varsa "Yaklaşan ödeme yok"
-  const nothing = empty && !cash && els.startPanel.hidden && els.insightPanel.hidden;
+  const nothing = empty && !cash && els.startPanel.hidden && els.insightPanel.hidden && els.regularPanel.hidden;
   els.overviewEmpty.hidden = !nothing;
   els.overviewEmpty.replaceChildren(...(!nothing ? [] : knownPurchases().length ? [el("p", "empty", L("Yaklaşan ödeme yok"))] : [firstPurchaseState()]));
 }
@@ -810,6 +813,7 @@ function insightAction(x) {
 }
 
 els.insightMore.addEventListener("click", () => { insightsOpen = !insightsOpen; render(); });
+els.regularMore.addEventListener("click", () => { regularAll = !regularAll; renderRegular(); });
 
 // Ayın harcamaları kategoriye göre (harcama tarihine göre; taksitli alışveriş tamamıyla), önceki 3 ayın ortalamasıyla.
 // Harcamalar → Kategoriler; ay panelin başlığındaki ay seçiciyle değişir.
@@ -871,6 +875,63 @@ function upcomingRows(last) {
   const debts = B.paymentsDue(state, today, today, until).filter(f => !f.paid);
   return [...events.map(ev => ({ date: ev.date, ev })), ...cards, ...debts.map(f => ({ date: f.date, late: !!f.late, f }))]
     .sort((a, b) => (b.late ? 1 : 0) - (a.late ? 1 : 0) || a.date.localeCompare(b.date)).slice(0, 4);
+}
+
+// ---------- Düzenli (Özet) ----------
+// Süren tekrarlar: maaş ve diğer gelirler, kira, fatura, abonelikler (kartlı ve nakit), sıradaki tekrarı önce
+// (icgoru.js regulars). Üstte aylık gelir, gider ve net (bir aydan sonra başlayacak olan, ör. Ocak'tan zamlı maaş,
+// toplama girmez). İlk REGULAR_SHOWN satır, "Tümü" hepsini açar. Dokununca kaydın formu: bu seferlik atla, bu tarihten
+// itibaren değiştir, bitir.
+const REGULAR_SHOWN = 4;
+let regularAll = false;
+
+function renderRegular() {
+  const today = T.todayKey();
+  const { items, totals } = I.regulars(state, today, curRates());
+  els.regularPanel.hidden = !items.length;
+  if (!items.length) return;
+  const parts = [];
+  if (totals.income > EPS) parts.push(L("aylık gelir {0}", fmtWhole(totals.income)));
+  if (totals.spending > EPS) parts.push(L("aylık gider {0}", fmtWhole(totals.spending)));
+  if (totals.income > EPS && totals.spending > EPS) parts.push(L("net {0}", (totals.net < 0 ? "−" : "+") + fmtWhole(Math.abs(totals.net))));
+  els.regularSum.textContent = parts.join(" · ");
+  els.regularSum.hidden = !parts.length;
+  const shown = regularAll ? items : items.slice(0, REGULAR_SHOWN);
+  els.regularList.replaceChildren(...shown.map(x => regularRow(x, today)));
+  els.regularMore.hidden = items.length <= REGULAR_SHOWN;
+  els.regularMore.textContent = regularAll ? L("Daha az") : L("Tümü ({0})", items.length);
+}
+
+function regularRow(x, today) {
+  const rec = x.item;
+  const li = el("li", "pay clickable");
+  li.tabIndex = 0;
+  li.setAttribute("role", "button");
+  li.setAttribute("aria-haspopup", "dialog");
+  const d = T.parseDate(x.next);
+  const badge = el("div", "date-badge");
+  badge.append(el("span", "d", String(d.day)), el("span", "w", T.monthShort(d.idx)));
+  const main = el("div", "pay-main");
+  const title = el("div", "pay-title");
+  if (x.kind === "purchase" && rec.cardId && cardById(rec.cardId)) title.append(cardMark(rec.cardId));
+  title.append(document.createTextNode(x.kind === "entry" ? entryTitle(rec) : rec.desc));
+  const sub = el("div", "pay-sub");
+  sub.append(el("span", "", R.label(rec)));
+  if (x.later) sub.append(el("span", "", L("{0} başlıyor", fmtDay(rec.date))));
+  else sub.append(el("span", "", relDays(x.next, today)));
+  const last = R.lastDate(rec);
+  if (last) sub.append(el("span", "", L("son {0}", fmtDay(last))));
+  if (R.skips(rec).some(s => s >= today && R.isSkipped(rec, s))) sub.append(el("span", "", L("atlanan var")));
+  if (state.people.length > 1) sub.append(el("span", "", personById(rec.personId)?.name ?? ""));
+  main.append(title, sub);
+  const amt = el("div", "pay-amt " + (x.in ? "in-text" : "out-text"), fmtAsset(x.in ? x.amount : -x.amount, x.asset, true));
+  li.append(badge, main, amt);
+  const open = () => (x.kind === "entry" ? openEntrySheet(rec) : openPurchaseSheet(rec));
+  li.addEventListener("click", open);
+  li.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+  });
+  return li;
 }
 
 function renderUpcoming(rows) {
@@ -3110,15 +3171,11 @@ function renderAssets() {
         : L("{0}, döviz ya da gram altın girişlerini ve çıkışlarını ekle; bakiyeni güncel kur ve fiyatla {0} olarak gösteririm.", homeShort()), btn));
     return;
   }
-  // Düzenli: süren tekrarlar (hareket ve nakit harcama), sıradaki tekrarına göre. Hareketler: olanlar ay ay, hesap
-  // özeti gibi: tekrarlayanın her tekrarı kendi gününde (bugüne kadar), tek seferlik kendi gününde (ileri tarihli de),
+  // Hareketler: olanlar ay ay, hesap özeti gibi (süren tekrarlar Özet → Düzenli'de): tekrarlayanın her tekrarı kendi gününde (bugüne kadar), tek seferlik kendi gününde (ileri tarihli de),
   // tarihi olmayan (Excel'den gelen) en sonda.
   const order = new Map([...state.entries, ...state.installments].map((x, i) => [x.id, i]));
   const repeats = x => (x.e ? V.repeatOf(x.e) != null : T.repeats(x.p));
   const items = [...mine.map(e => ({ e })), ...mineSpends.map(p => ({ p }))];
-  const running = items.filter(x => repeats(x) && R.nextDate(x.e ?? x.p, today))
-    .map(x => ({ ...x, next: R.nextDate(x.e ?? x.p, today) }))
-    .sort((a, b) => a.next.localeCompare(b.next) || order.get((a.e ?? a.p).id) - order.get((b.e ?? b.p).id));
   const moves = items.flatMap(x => {
     const rec = x.e ?? x.p;
     if (!repeats(x)) return [{ ...x, at: T.parseDate(rec.date) ? rec.date : "" }];
@@ -3126,13 +3183,6 @@ function renderAssets() {
   }).sort((a, b) => b.at.localeCompare(a.at) || order.get((b.e ?? b.p).id) - order.get((a.e ?? a.p).id) || (b.k ?? 0) - (a.k ?? 0));
 
   const row = x => (x.e ? entryRow(x.e, r, today, x.k == null ? null : x) : spendRow(x.p, r, today, x.k == null ? null : x));
-  if (running.length) {
-    const head = el("header", "panel-head");
-    head.append(el("h2", "", L("Düzenli")));
-    const panel = el("div", "panel list-panel");
-    for (const x of running) panel.append(row(x));
-    els.entryWrap.append(head, panel);
-  }
   const head = el("header", "panel-head");
   head.append(el("h2", "", L("Hareketler")));
   const list = el("div", "flow entry-months");
@@ -3493,8 +3543,9 @@ function entryRow(e, r, today, at = null) {
   if (n != null && !at) side.append(el("span", "sub", next ? L("sonraki {0}", fmtDayShort(next)) : L("bitti")));
 
   row.append(avatar(personById(e.personId)), main, side);
-  row.addEventListener("click", () => openEntrySheet(e));
-  row.addEventListener("keydown", ev => { if (ev.key === "Enter") openEntrySheet(e); });
+  const open = () => { repeatAt = at?.at ?? null; openEntrySheet(e); };
+  row.addEventListener("click", open);
+  row.addEventListener("keydown", ev => { if (ev.key === "Enter") open(); });
   return row;
 }
 
@@ -3530,8 +3581,9 @@ function spendRow(p, r, today, at = null) {
   if (!at && left.length) side.append(el("span", "sub", L("sonraki {0}", fmtDayShort(left[0].key))));
 
   row.append(avatar(personById(p.personId)), main, side);
-  row.addEventListener("click", () => openPurchaseSheet(p));
-  row.addEventListener("keydown", ev => { if (ev.key === "Enter") openPurchaseSheet(p); });
+  const open = () => { repeatAt = at?.at ?? null; openPurchaseSheet(p); };
+  row.addEventListener("click", open);
+  row.addEventListener("keydown", ev => { if (ev.key === "Enter") open(); });
   return row;
 }
 
@@ -4178,6 +4230,101 @@ function renderRepeat(box, x) {
 
   box.classList.add("repeat");
   box.replaceChildren(group("chips", L("Sıklık"), FREQ_PRESETS.map(([v, label]) => radioChip("freq", v, label, v === freq))), every, times);
+  const at = repeatAt;
+  repeatAt = null;
+  if (x?.id && r && T.parseDate(x.date)) box.append(repeatTools(box, x, at, today));
+}
+
+// Kayıtlı tekrarın araçları: bu seferlik atla (açıldığı tekrar ya da sıradaki), atlananları geri al ve değişikliğin
+// kapsamı (bütün tekrarlar ya da seçilen tarihten itibaren; başlamış tekrarda). Atla / geri al hemen kaydedilir.
+function repeatTools(box, x, at, today) {
+  const tools = el("div", "rep-tools");
+  const own = at && R.rawBetween(x, at, at).length && !R.isSkipped(x, at);
+  const target = own ? at : R.nextDate(x, today);
+  if (target) {
+    const line = el("div", "rep-skip");
+    const b = el("button", "btn btn-ghost sm", L("Bu seferlik atla"));
+    b.type = "button";
+    b.addEventListener("click", () => skipRepeat(box, x.id, target));
+    line.append(el("span", "", (own ? "" : L("Sıradaki") + " ") + fmtDay(target)), b);
+    tools.append(line);
+  }
+  const skipped = R.skips(x).filter(d => R.isSkipped(x, d));
+  if (skipped.length) {
+    const list = el("div", "chips");
+    for (const d of skipped) {
+      const c = el("button", "chip skipped", L("{0} atlandı", fmtDay(d)));
+      c.type = "button";
+      c.title = L("Geri al");
+      c.append(el("span", "undo", "↺"));
+      c.addEventListener("click", () => skipRepeat(box, x.id, d, true));
+      list.append(c);
+    }
+    tools.append(el("span", "field-label", L("Atlananlar")), list);
+  }
+  if (R.countUntil(x, today) > 0 || own) {
+    const from = Object.assign(document.createElement("input"), { type: "date", name: "fromDate", value: target ?? today });
+    from.setAttribute("aria-label", L("Bu tarihten itibaren"));
+    const fromBox = el("label", "inline-input rep-from");
+    fromBox.hidden = true;
+    fromBox.append(from);
+    const g = el("div", "chips");
+    g.setAttribute("role", "radiogroup");
+    g.append(radioChip("scope", "all", L("Bütün tekrarlar"), true), radioChip("scope", "from", L("Bu tarihten itibaren"), false));
+    tools.append(el("span", "field-label", L("Değişiklik")), g, fromBox);
+  }
+  return tools;
+}
+
+// Tekrarın bir gününü atla (undo: geri al): kayıt hemen kaydedilir, formun tekrar alanı yenilenir
+function skipRepeat(box, id, date, undo = false) {
+  const list = state.entries.some(x => x.id === id) ? "entries" : "installments";
+  const cur = state[list].find(x => x.id === id);
+  const skip = cur && R.withSkip(cur, date, undo);
+  if (!skip) return;
+  const { skip: _, ...rest } = cur;
+  const next = skip.length ? { ...rest, skip } : rest;
+  state[list] = state[list].map(x => (x.id === id ? next : x));
+  saveState();
+  render();
+  toast(undo ? L("{0} geri alındı", fmtDay(date)) : L("{0} atlandı", fmtDay(date)));
+  window.Analitik?.event(undo ? "repeat_unskipped" : "repeat_skipped", { kind: list === "entries" ? "entry" : "purchase" });
+  renderRepeat(box, next);
+  syncChecked(box.closest("form"));
+  if (box === els.entryRepeat) updateEntryForm(); else updatePurchasePreview();
+}
+
+// Formda "Bu tarihten itibaren" seçiliyse o gün; değilse null
+function repeatFrom(f) {
+  return f.scope?.value === "from" && T.parseDate(f.fromDate?.value) ? f.fromDate.value : null;
+}
+
+// "Bu tarihten itibaren": cur from'dan önceki tekrarlarıyla kalır, formdaki kayıt (rec) from'da ya da sonra gelen ilk
+// tekrardan başlar (tekrar.js split; atlananlar bölünür). rec'in sıklığı formdakidir; bitişi (N kez, son ay) formdaki
+// son tekrarın günüdür. → { old (null: from'dan önce tekrar yok), next (null: rec tek seferlik ya da kalan yok) } ya da null
+function splitRecord(cur, rec, from) {
+  const sp = R.split(cur, from);
+  if (!sp.after) return null;
+  const strip = ({ repeat, every, unit, skip, ...rest }) => rest;
+  const r = R.rule(rec);
+  let next = null;
+  if (r) {
+    const end = R.lastDate(rec);
+    const base = { date: sp.after.date, repeat: 0, every: r.every, unit: r.unit, skip: R.skips(sp.after) };
+    const cut = end ? R.endBy(base, end) : { n: 1, fields: R.fields(base) };
+    if (cut.n && cut.fields) next = { ...strip(rec), date: sp.after.date, ...cut.fields };
+  }
+  const old = sp.before ? { ...strip(cur), ...sp.before } : null;
+  return old || next ? { old, next } : null;
+}
+
+// Bölünen kaydı listeye yaz: eski kendi kimliğiyle, yeni hemen arkasında (eski yoksa yeni eskinin yerinde)
+function applySplit(list, cur, res) {
+  const out = [];
+  if (res.old) out.push({ id: cur.id, ...res.old });
+  if (res.next) out.push({ ...res.next, id: res.old ? uid() : cur.id });
+  const i = list.findIndex(x => x.id === cur.id);
+  return [...list.slice(0, i), ...out, ...list.slice(i + 1)];
 }
 
 // Formdaki tekrar → { rep: kayda yazılacak alanlar (tek seferlikte boş), error: hatalı alanın adı ya da null }
@@ -4219,6 +4366,7 @@ function repeatInput(box, t) {
     for (const r of box.querySelectorAll('input[name="times"]')) r.checked = t.value === "" ? r.value === "0" : r.value === v;
     f.untilM.value = "";
   }
+  if (t.name === "scope") box.querySelector(".rep-from").hidden = t.value !== "from";
   // Son ay seçilince "until" seçili; boşa dönünce süresiz
   if (t.name === "untilM") {
     t.classList.remove("invalid");
@@ -4657,7 +4805,7 @@ function collectPurchase() {
   const total = f.per.value === "1" && count > 1 && !bnpl && !bonus ? Math.round(amount * count * 100) / 100 : amount;
   const p = { desc, cardId: foreign ? null : f.card.value || null, count, total };
   if (foreign) p.asset = asset;
-  Object.assign(p, rep);
+  Object.assign(p, rep.repeat != null && editing ? R.fields({ date, ...rep, skip: R.skips(editing) }) : rep);
   if (bonus) p.bonus = true;
   if (bnpl) {
     p.bnpl = bnpl;
@@ -4917,7 +5065,14 @@ els.purchaseForm.addEventListener("submit", e => {
   if (tagsAdded) window.Analitik?.event("tag_added", { count: tagsAdded, tags: p.tags.length, source: "form" });
   const converted = !!convertingEntryId;          // eski varlık çıkışı harcamaya dönüşüyor: yeni harcama sayılmaz (ölçümde)
   const totals = adding ? monthTotals() : null;   // ekleme: ayların ödemesi önce → sonra (kaydın sonucu)
-  if (editingId) {
+  const cur = editingId ? state.installments.find(x => x.id === editingId) : null;
+  const from = cur && T.repeats(cur) ? repeatFrom(els.purchaseForm.elements) : null;
+  const split = from ? splitRecord(cur, { personId, ...p }, from) : null;
+  if (from && !split) { els.purchasePreview.replaceChildren(el("div", "warn", L("Bu tarihten sonra tekrar yok."))); return; }
+  if (split) {
+    // Bu tarihten itibaren: öncekiler eski haliyle kalır
+    state.installments = applySplit(state.installments, cur, split);
+  } else if (editingId) {
     state.installments = state.installments.map(x => (x.id === editingId ? { id: x.id, personId, ...p } : x));
   } else {
     state.installments.push({ id, personId, ...p });
@@ -4950,6 +5105,9 @@ els.purchaseForm.addEventListener("submit", e => {
       window.Analitik?.event("purchase_added", { installments: p.count, repeat: T.repeats(p), bnpl: !!p.bnpl, bonus: p.bonus ? p.count : 0,
         cash: !p.cardId, afford_shown: false, source: "web" });
     }
+  } else if (split) {
+    toast(L("{0} tarihinden itibaren güncellendi", fmtDay(split.next?.date ?? from)));
+    window.Analitik?.event("repeat_changed_from", { kind: "purchase" });
   } else {
     toast(L("Harcama güncellendi") + (p.category ? ` · ${K.category(p.category).name}` : nudge ? " · " + nudgeText : ""));
   }
@@ -5545,7 +5703,10 @@ function collectEntry() {
   if (!date) errors.push("date");
   if (error) errors.push(error);
   if (!personById(f.person.value)) errors.push("person");
-  const e = { personId: f.person.value, asset, amount: out ? -amount : amount, desc, date, ...rep };
+  const editing = editingEntryId ? state.entries.find(x => x.id === editingEntryId) : null;
+  // Atlananlar düzenlemede kalır (yeni tarih ya da sıklıkta tekrarın günü olmayanlar düşer)
+  const e = { personId: f.person.value, asset, amount: out ? -amount : amount, desc, date,
+    ...(rep.repeat != null && editing ? R.fields({ date, ...rep, skip: R.skips(editing) }) : rep) };
   if (price > 0) e.price = price;
   if (price > 0 && settle) e.settle = true;
   return { e, errors };
@@ -5760,7 +5921,14 @@ els.entryForm.addEventListener("submit", ev => {
     f[errors[0]]?.focus?.();
     return;
   }
-  if (editingEntryId) {
+  const cur = editingEntryId ? state.entries.find(x => x.id === editingEntryId) : null;
+  const from = cur && R.rule(cur) ? repeatFrom(f) : null;
+  if (from) {
+    // Bu tarihten itibaren: öncekiler eski haliyle kalır
+    const res = splitRecord(cur, e, from);
+    if (!res) { els.entryPreview.replaceChildren(el("div", "warn", L("Bu tarihten sonra tekrar yok."))); return; }
+    state.entries = applySplit(state.entries, cur, res);
+  } else if (editingEntryId) {
     state.entries = state.entries.map(x => (x.id === editingEntryId ? { id: x.id, ...e } : x));
   } else {
     state.entries.push({ id: uid(), ...e });
@@ -5771,7 +5939,11 @@ els.entryForm.addEventListener("submit", ev => {
   saveState();
   els.entrySheet.close();
   const what = mk ? (e.amount > 0 ? "buy" : "sell") : e.amount < 0 ? "fx" : V.settled(e, HOME) ? "buy" : "in";
-  toast(editingEntryId
+  if (from) {
+    toast(L("{0} tarihinden itibaren güncellendi", fmtDay(R.split(cur, from).after?.date ?? from)));
+    window.Analitik?.event("repeat_changed_from", { kind: "entry" });
+  }
+  else toast(editingEntryId
     ? { buy: L("Alış güncellendi"), sell: L("Satış güncellendi"), fx: L("Bozdurma güncellendi"), in: L("Giriş güncellendi") }[what]
     : { buy: L("Alış eklendi"), sell: L("Satış eklendi"), fx: L("Bozdurma eklendi"), in: L("Giriş eklendi") }[what]);
   editingEntryId = null;

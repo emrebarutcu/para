@@ -123,28 +123,20 @@ struct VarliklarEkrani: View {
     }
 }
 
-// Hareketler (web'deki gibi): üstte Düzenli (süren tekrarlar, sıradaki tekrarına göre), altta olanlar ay ay, hesap özeti
-// gibi: tekrarlayanın her tekrarı kendi gününde (bugüne kadar), tek seferlik kendi gününde. Satır: kişinin baş harfi,
-// açıklama, tarih · tekrar, tutar. Dokununca düzenleme; basılı tutunca düzenle, tekrarı bitir, sil.
+// Hareketler (web'deki gibi): olanlar ay ay, hesap özeti gibi: tekrarlayanın her tekrarı kendi gününde (bugüne kadar),
+// tek seferlik kendi gününde. Süren tekrarların kendisi Özet → Düzenli'de (DuzenliEkrani). Satır: kişinin baş harfi,
+// açıklama, tarih · tekrar, tutar. Dokununca düzenleme; basılı tutunca düzenle, bu tekrarı atla, bu tarihten itibaren
+// değiştir, tekrarı bitir, sil.
 struct HareketListesiBolumu: View {
     @EnvironmentObject private var model: Model
     @State private var silinecek: Hareket?
     @State private var duzenle: Hareket?
     @State private var bitir: Hareket?
+    @State private var degistir: TekrarHedefi?
     @State private var limit = 30
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Okunan(tool: "list_entries", args: ["repeating": true, "limit": 300], key: "duzenli") { (l: HareketListesi) in
-                let surenler = l.entries.filter { $0.repeat?.nextDate != nil }
-                    .sorted { ($0.repeat?.nextDate ?? "") < ($1.repeat?.nextDate ?? "") }
-                if !surenler.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        BolumBasligi(baslik: L("Düzenli"))
-                        Kart(dolgu: 14) { SatirListesi(veri: surenler) { satir($0) } }
-                    }
-                }
-            }
             BolumBasligi(baslik: L("Hareketler"))
             Okunan(tool: "list_entries", args: ["occurrences": true, "limit": limit], key: "\(limit)") { (l: HareketListesi) in
                 if l.entries.isEmpty {
@@ -167,6 +159,7 @@ struct HareketListesiBolumu: View {
         .sheet(item: $bitir) { e in
             TekrarBitirFormu(tool: "update_entry", id: e.id, ad: ad(e), ilk: e.firstDate ?? e.date, tekrar: e.repeat)
         }
+        .sheet(item: $degistir) { TekrarDegistirFormu(hedef: $0) }
         .confirmationDialog(silinecek.map { $0.repeat != nil ? L("{0} ve bütün tekrarları silinsin mi?", ad($0)) : L("{0} silinsin mi?", ad($0)) } ?? "",
                             isPresented: Binding(get: { silinecek != nil }, set: { if !$0 { silinecek = nil } }), titleVisibility: .visible) {
             if let e = silinecek, e.repeat?.nextDate != nil {
@@ -221,7 +214,19 @@ struct HareketListesiBolumu: View {
         .onTapGesture { duzenle = e }
         .contextMenu {
             Button(L("Düzenle"), systemImage: "pencil") { duzenle = e }
-            if e.repeat != nil { Button(L("Tekrarı bitir"), systemImage: "stop.circle") { bitir = e } }
+            if e.repeat != nil {
+                if e.occurrence != nil {
+                    Button(L("Bu tekrarı atla"), systemImage: "arrow.uturn.right") {
+                        try? model.write("skip_repeat", ["id": e.id, "date": e.date])
+                        Analitik.olay("repeat_skipped", ["kind": "entry"])
+                    }
+                }
+                Button(L("Bu tarihten itibaren değiştir"), systemImage: "calendar.badge.clock") {
+                    degistir = TekrarHedefi(harcama: false, id: e.id, ad: ad(e), ilk: e.firstDate ?? e.date, tutar: e.amount,
+                                            varlik: e.asset, tekrar: e.repeat, gun: e.occurrence != nil ? e.date : nil)
+                }
+                Button(L("Tekrarı bitir"), systemImage: "stop.circle") { bitir = e }
+            }
             Button(L("Sil"), systemImage: "trash", role: .destructive) { silinecek = e }
         }
     }

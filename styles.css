@@ -1661,6 +1661,21 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .repeat select:focus { border-color: var(--text-2); background: var(--surface); box-shadow: 0 0 0 3px var(--focus); }
 .repeat select.invalid { border-color: var(--danger); }
 .entry-months .more-btn { align-self: center; }
+/* Kayıtlı tekrarın araçları: bu seferlik atla, atlananlar (dokununca geri alınır), değişikliğin kapsamı */
+.rep-tools { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.rep-skip { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--text-2); }
+.chip.skipped { text-decoration: line-through; color: var(--text-3); }
+.chip.skipped .undo { text-decoration: none; margin-inline-start: 6px; color: var(--text-2); }
+.repeat input[type="date"] {
+  height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface-2);
+  font: inherit; font-size: 16px; color: var(--text);
+}
+.rep-from input { width: auto !important; }
+
+/* Özet → Düzenli: aylık gelir / gider satırı */
+.regular-sum { font-size: 13px; color: var(--text-2); margin: -4px 0 6px; }
+.regular-panel .pay-amt.in-text { color: var(--income); }
+.regular-panel .pay-amt.out-text { color: var(--expense); }
 
 /* ── Borçlar ── */
 /* İki satırlık etikette tutarlar hizalı: etiket üstte, tutar (ve altındaki fark satırı) altta */
