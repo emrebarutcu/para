@@ -17,3 +17,6 @@
 "Tutarları görmek için uygulamayı aç" = "金額を見るにはアプリを開いてください";
 "Ödemelerini görmek için CashFollow'u aç" = "支払いを見るにはCashFollowを開いてください";
 "Harcama ekle" = "購入を追加";
+"Gelecek ay (%@)" = "来月（%@）";
+"%@ hafifliyor" = "%@減ります";
+"%@ artıyor" = "%@増えます";

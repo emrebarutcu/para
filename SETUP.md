@@ -385,9 +385,12 @@ dosyaları pakete kopyalar). Bu yüzden ayrı depo değil: şema, araçlar ve iO
 - **Widget'lar** (WidgetKit, hedef `CashFollowWidget`, klasör `ios/CashFollowWidget/`): "Bu ay ödenecek" (küçük, orta;
   kilit ekranında dikdörtgen, yuvarlak, satır içi) ve "Sıradaki ödemeler" (orta, büyük). Eklenti hesap yapmaz: uygulama
   veri değişince (2 sn içindeki değişiklikler bir kez), arka plana geçerken, banka e-postası / SMS'i eklenince ve kilit
-  açılıp kapanınca `get_overview`'dan bir anlık görüntü yazar (`Uygulama/WidgetGuncelle.swift`; tutarlar ve günler
-  biçimlenmiş), widget onu okur (`ios/Ortak/WidgetVerisi.swift`, iki hedefte de derlenir). Geçen günlerin ödemeleri
-  listeden widget'ta düşer; ay dönünce gelecek ayın toplamı görünür, ondan sonrası için uygulama açılmalı. Paylaşım App
+  açılıp kapanınca `get_overview` (ay, kalan, sıradakiler) ve gerekirse `get_cashflow` (üç ay) ile bir anlık görüntü yazar
+  (`Uygulama/WidgetGuncelle.swift`), widget onu okur (`ios/Ortak/WidgetVerisi.swift`, iki hedefte de derlenir). Uygulama
+  açılmadan günler geçerse widget Özet'in kuralını yürütür: otomatik ödenen kartın ve nakdin günü geçen ödemesi ödenmiş
+  sayılır (kalan azalır, listeden düşer), elle ödenen kartınki gecikmiş görünür; ay dönünce gelecek ay görünür, ondan
+  sonrası için uygulama açılmalı. Anahtar Zinciri okunamazsa (yeniden başlatma sonrası ilk kilit açılmadan) 15 dakikada
+  bir yeniden dener; çıkışta ve hesap silinince veri silinir. Ödeme günü Akıllı Yığın'da öne çıkar. Paylaşım App
   Group değil, paylaşılan Anahtar Zinciri grubu `TEAMID.app.cashfollow.ortak`: her profilde zaten izinli
   (`keychain-access-groups: TEAMID.*`), App Group ise developer.apple.com'da elle kayıt ister. Grup adı Info.plist'te
   (`CFOrtakAnahtarGrubu = $(DEVELOPMENT_TEAM).app.cashfollow.ortak`); takımsız derlemede (simülatör, CI) boştur ve widget

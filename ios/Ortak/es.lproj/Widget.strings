@@ -17,3 +17,6 @@
 "Tutarları görmek için uygulamayı aç" = "Abre la app para ver los importes";
 "Ödemelerini görmek için CashFollow'u aç" = "Abre CashFollow para ver tus pagos";
 "Harcama ekle" = "Añadir compra";
+"Gelecek ay (%@)" = "Mes siguiente (%@)";
+"%@ hafifliyor" = "%@ menos";
+"%@ artıyor" = "%@ más";

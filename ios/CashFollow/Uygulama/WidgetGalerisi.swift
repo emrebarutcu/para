@@ -4,18 +4,21 @@ import WidgetKit
 // Widget'ların ekran görüntüsü (-galeri 16…18; ekran.yml "adimlar"): eklentinin görünümleri (Ortak/WidgetGorunumleri.swift)
 // örnek veriyle, gerçek boyutlarında (6,9 inç iPhone) bir ana ekran ve kilit ekranı zemininde.
 //   16 ana ekran: küçük (Bu ay ödenecek, kilitli), orta (Bu ay ödenecek, Sıradaki ödemeler)
-//   17 ana ekran: büyük (Sıradaki ödemeler), koyu temada orta
+//   17 ana ekran: büyük (Sıradaki ödemeler), koyu temada orta; uygulama açılmadan beş gün geçmiş gibi
 //   18 kilit ekranı: satır içi, yuvarlak, dikdörtgen; uygulama kilitliyken ve veri yokken
 // Kilit ekranında sistem widget'ı tek renk (beyaz) çizer; burada koyu zeminde beyaz yazıyla benzetilir.
 struct WidgetGalerisi: View {
     let sayfa: Int
     @EnvironmentObject private var model: Model
 
-    private var veri: WidgetVerisi? {
-        (try? model.read("get_overview") as Ozet).map { WidgetGuncelle.olustur($0, kilitli: false) }
-    }
+    private var veri: WidgetVerisi? { WidgetGuncelle.olustur(model) }
     private var kilitli: WidgetVerisi? { veri.map { var v = $0; v.kilitli = true; return v } }
     private var gun: String { WGun.anahtar(Date()) }
+    // Uygulama açılmadan beş gün geçmiş gibi: günü geçen ödemeler düşer, kalan azalır (aynı ay içinde kalınırsa)
+    private var sonraki: String {
+        let g = WGun.anahtar(WGun.takvim.date(byAdding: .day, value: 5, to: Date()) ?? Date())
+        return g.prefix(7) == gun.prefix(7) ? g : gun
+    }
 
     var body: some View {
         switch sayfa {
@@ -31,8 +34,8 @@ struct WidgetGalerisi: View {
                 .ignoresSafeArea()
             VStack(spacing: 22) {
                 if sayfa == 17 {
-                    kutu(364, 382) { WSiradakiGorunumu(veri: veri, gun: gun, family: .systemLarge) }
-                    kutu(364, 170) { WBuAyGorunumu(veri: veri, gun: gun, family: .systemMedium) }
+                    kutu(364, 382) { WSiradakiGorunumu(veri: veri, gun: sonraki, family: .systemLarge) }
+                    kutu(364, 170) { WBuAyGorunumu(veri: veri, gun: sonraki, family: .systemMedium) }
                         .environment(\.colorScheme, .dark)
                 } else {
                     HStack(spacing: 24) {
@@ -65,7 +68,7 @@ struct WidgetGalerisi: View {
             VStack(spacing: 18) {
                 WBuAyGorunumu(veri: veri, gun: gun, family: .accessoryInline)
                     .font(.headline).lineLimit(1).frame(width: 300)
-                Text(Date(), format: .dateTime.hour().minute())
+                Text(verbatim: "9:41")
                     .font(.system(size: 92, weight: .semibold, design: .rounded))
                 HStack(spacing: 14) {
                     WBuAyGorunumu(veri: veri, gun: gun, family: .accessoryCircular).frame(width: 76, height: 76)
