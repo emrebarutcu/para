@@ -149,6 +149,16 @@ Varlık, nakit ya da içgörü hesabına dokunan değişiklikten sonra çalışt
 
 ### Yükseltme notları
 
+- **1.6.0** — **Düzenli gelir ve giderler** Özet'te (web ve iPhone; Varlıklar'ın altından taşındı): maaş, kira, fatura,
+  abonelik (kartlı ve nakit) sıradaki önce, aylık gelir / gider / net. Tekrarda: **tekrarı bitir** (bundan sonra yok ya da
+  bir ayın sonunda; geçmiş tekrarlar kalır), **bu seferlik atla** (ve geri al) ve **bu tarihten itibaren değiştir** (kayıt
+  ikiye bölünür: öncesi eski değerlerle, sonrası yenisiyle; zam, kira artışı). Varlıklar → Hareketler ay ay, her tekrar
+  kendi gününde. Atlananlar `tekrar.js`'te (`skip`, `isSkipped`, `split`, `withSkip`): bakiye, ekstre, nakit akışı ve
+  listeler onları saymaz. **Yayından önce** (`sql.yml` birleşmede kendisi çalıştırır) `supabase/gecis/1.6.0.sql`:
+  `entries.repeat_skip`, `purchases.repeat_skip` (boş olabilen `date[]`); yeni istemci bu sütunu yazdığı için çalışmazsa
+  eşitleme durur. Eşitleme biçimi `SCHEMA = 11`; eski istemciler atlananları bilmez ama silmez. MCP: `update_entry` /
+  `update_purchase` `repeat_until` ve `from_date` (yanıtta `previous`), yeni `skip_repeat` ve `list_recurring`;
+  `list_entries` `occurrences` / `repeating`; tekrar görünümünde `skipped`.
 - **1.5.0** — **Apple Pay harcamaları** (iPhone, her ülkede; Kısayollar'ın Cüzdan otomasyonu, bölüm 6 → Apple Pay
   harcamaları) ve **banka mesajları her ülkede** (otomasyonun sözcüğü hesabın para birimine göre: TL, $, €…; kurallar
   ve telefondaki model her dilde okur). Geçiş yok. İsteğe bağlı: `app_config`'e `wallet_shortcut_url` (hazır kısayol;

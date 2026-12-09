@@ -457,6 +457,12 @@ create or replace function etiketler_gecerli(t text[]) returns boolean language 
 $$;
 alter table purchases add column if not exists tags text[] check (etiketler_gecerli(tags));
 
+-- ── Atlanan tekrarlar (1.6) ─────────────────────────────────────────────────
+-- Tekrarlayan hareket ya da harcamanın atlanan günleri ("yalnızca bu ay olmadı", tekrar.js skip): o günler bakiyeye,
+-- ödemelere ve listelere girmez. Boşsa atlanan yok. supabase/gecis/1.6.0.sql ile aynı.
+alter table entries add column if not exists repeat_skip date[] check (repeat_skip is null or cardinality(repeat_skip) between 1 and 120);
+alter table purchases add column if not exists repeat_skip date[] check (repeat_skip is null or cardinality(repeat_skip) between 1 and 120);
+
 -- ── Uygulama ayarları (1.3) ──────────────────────────────────────────────────
 -- Sürüm çıkarmadan değiştirilebilen, herkese açık değerler (anahtar → değer). Herkes okur, yalnızca panelden / service
 -- role ile yazılır. sms_shortcut_url: iPhone'da "Kısayolu ekle"nin açtığı hazır kısayolun iCloud bağlantısı (boşken düğme

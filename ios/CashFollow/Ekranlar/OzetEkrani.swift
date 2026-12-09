@@ -32,6 +32,7 @@ struct OzetEkrani: View {
                             BuAyKarti(o: o)
                             IcgoruTepesi()
                             siradakiler(o)
+                            DuzenliKarti()
                             if teklif, !o.upcomingPayments.isEmpty { HatirlatmaTeklifi(goster: $teklif) }
                             if let a = aySonu, ozetKapatilan != a.month {
                                 AyKapanisiKarti(ozet: a, ac: {
@@ -39,6 +40,8 @@ struct OzetEkrani: View {
                                     Analitik.olay("month_summary_opened", ["source": "overview"])
                                 }, kapat: { withAnimation { ozetKapatilan = a.month } })
                             }
+                        } else {
+                            DuzenliKarti()   // yeni kullanıcının maaşı, kirası
                         }
                         IcgoruBolumu()
                         if !bos || baslarken?.gelir == true { NakitKarti() }

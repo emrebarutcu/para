@@ -58,7 +58,7 @@ test("yeni, değişen ve silinen kayıtlar bulunur", () => {
   assert.deepEqual(plan.purchases.upsert.map(x => x.row), [{
     id: "p3", person_id: "ali", card_id: "k2", description: "Yeni", total: 100, count: 1, date: "2026-10-19",
     first_due: null, plan_count: null, category: null, category_by: null,
-    asset: null, repeat_count: null, repeat_every: null, repeat_unit: null, bnpl: null, bonus: null, tags: null,
+    asset: null, repeat_count: null, repeat_every: null, repeat_unit: null, repeat_skip: null, bnpl: null, bonus: null, tags: null,
   }]);
   assert.deepEqual(plan.purchases.delete, ["p1"]);
   assert.deepEqual(plan.people.delete, []);
@@ -163,7 +163,7 @@ test("varlık hareketleri: satıra çevrilir, geçersizler ve kişisi olmayanlar
   );
   const plan = changes(state, base);
   assert.deepEqual(plan.entries.upsert.map(x => x.row), [{ id: "e2", person_id: "ali", asset: "USD", amount: -30, description: "Tatil", date: "2026-10-19",
-    repeat_count: null, repeat_every: null, repeat_unit: null, price: null, settle: null }]);
+    repeat_count: null, repeat_every: null, repeat_unit: null, repeat_skip: null, price: null, settle: null }]);
   assert.deepEqual(toState({}).entries, []);
 });
 
@@ -538,4 +538,22 @@ test("Premium: etkin ya da ek sürede ve süresi bitmemiş; expires_at boş sür
   assert.equal(premium({ status: "grace", expires_at: "2026-11-03T00:00:00Z" }, now), true);
   for (const status of ["billing_retry", "expired", "revoked"]) assert.equal(premium({ status, expires_at: null }, now), false, status);
   assert.equal(premium({ status: "active", expires_at: "yarın" }, now), false);
+});
+
+test("atlanan tekrarlar: repeat_skip yalnızca tekrarlayanda, sıralı ve tekrarsız; satırdan geri okunur", () => {
+  const state = {
+    people: [{ id: "ben", name: "Ben" }], cards: [], debts: [],
+    entries: [
+      { id: "m", personId: "ben", asset: "TRY", amount: 10, desc: "Maaş", date: "2026-08-15", repeat: 0, skip: ["2026-12-15", "2026-11-15", "2026-11-15", "x"] },
+      { id: "t", personId: "ben", asset: "TRY", amount: 10, desc: "Tek", date: "2026-08-15", skip: ["2026-09-15"] },
+    ],
+    installments: [{ id: "k", personId: "ben", cardId: null, desc: "Kira", total: 5, count: 1, date: "2026-08-01", repeat: 0, skip: ["2026-10-01"] }],
+  };
+  const ch = changes(state, {});
+  const rows = Object.fromEntries(ch.entries.upsert.map(({ row }) => [row.id, row]));
+  assert.deepEqual(rows.m.repeat_skip, ["2026-11-15", "2026-12-15"]);
+  assert.equal(rows.t.repeat_skip, null);
+  assert.deepEqual(ch.purchases.upsert[0].row.repeat_skip, ["2026-10-01"]);
+  const back = Tablo.toState({ entries: [{ ...rows.m, user_id: "u" }], purchases: [], people: [{ id: "ben", name: "Ben" }], cards: [], debts: [] });
+  assert.deepEqual(back.entries[0].skip, ["2026-11-15", "2026-12-15"]);
 });

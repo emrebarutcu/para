@@ -237,6 +237,38 @@
     return out.sort((a, b) => b.monthly - a.monthly);
   }
 
+  // Düzenli: süren (sırada tekrarı olan) tekrarlayan hareketler ve harcamalar (kartlı abonelikler de), sıradaki tekrarına
+  // göre. Her biri { kind: "entry" | "purchase", item, in (giriş mi), amount (her seferinde, kendi biriminde), asset,
+  // next, monthly (aylık karşılığı ana para biriminde, kur yoksa null), later (aynı adla süreninin yerine sonra başlıyor) }; totals: aylık gelir, gider ve net (ana para
+  // biriminde, kuru olmayanlar hariç). personId verilirse yalnızca onun.
+  function regulars(state, today, rates, personId = null) {
+    home = P.homeOf(state);
+    const out = [];
+    const mine = x => !personId || x.personId === personId;
+    for (const e of known(state).entries) {
+      if (!mine(e) || V.repeatOf(e) == null || V.market(e.asset)) continue;
+      const next = R.nextDate(e, today);
+      if (!next) continue;
+      const m = V.toTry(Math.abs(e.amount) * R.perMonth(e), e.asset, rates, home);
+      out.push({ kind: "entry", item: e, in: e.amount > 0, amount: Math.abs(e.amount), asset: e.asset, next, monthly: m });
+    }
+    for (const p of known(state).purchases) {
+      if (!mine(p) || !T.repeats(p)) continue;
+      const next = R.nextDate(p, today);
+      if (!next) continue;
+      const asset = T.assetOf(p, home), amount = T.originalTotal(p);
+      out.push({ kind: "purchase", item: p, in: false, amount, asset, next, monthly: V.toTry(amount * R.perMonth(p), asset, rates, home) });
+    }
+    out.sort((a, b) => a.next.localeCompare(b.next) || b.amount - a.amount);
+    // Aylık toplamlara, aynı adla süren eskisinin yerine sonra başlayacak olan (ör. Ocak'tan zamlı maaş: "bu tarihten
+    // itibaren") girmez; eskisi bitince o sayılır
+    const key = x => `${x.in}|${K.keyOf(x.item.desc)}`;
+    for (const x of out) x.later = x.item.date > today && out.some(y => y !== x && key(y) === key(x) && y.item.date < x.item.date);
+    const sum = side => out.filter(x => x.in === side && x.monthly != null && !x.later).reduce((s, x) => s + x.monthly, 0);
+    const income = sum(true), spending = sum(false);
+    return { items: out, totals: { income, spending, net: income - spending } };
+  }
+
   // date günü yapılacak alışverişin her kartta ilk ödemesi; ilk ödemesi en geç olan önce. Limiti dolu kart sonda. Limit
   // kullanımı alışveriş gününe değil bugüne göredir (borc.js cardUsed: elle ödenen kartta ödenmemiş geçmiş ekstreler dahil)
   function cardTiming(state, date, today = T.todayKey()) {
@@ -736,7 +768,7 @@
   }
 
   const api = {
-    insights, monthFlows, categoryBreakdown, spendingByMonth, recurring, cardTiming, HORIZON,
+    insights, monthFlows, categoryBreakdown, spendingByMonth, recurring, regulars, cardTiming, HORIZON,
     progress, lastInstallment, finishing, merchants, monthSummary,
     FREE, headline, tagList, tagSummary,
   };
