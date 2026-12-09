@@ -40,6 +40,7 @@ struct CashFollowApp: App {
             }
             if phase == .background {
                 kilit.arkaPlan()
+                WidgetGuncelle.yaz(model)
                 Analitik.gonder()
                 EpostaBildirim.planla(model)
             }
@@ -70,10 +71,21 @@ struct AnaEkran: View {
         }
         // Bir işin sonucu (harcama kaydedildi…) üstte kısa bir bantla
         .overlay(alignment: .top) { BantGorunumu() }
-        // Ödeme hatırlatmaları veri değişince yeniden kurulur (2 sn içindeki değişiklikler bir kez)
+        // Ödeme hatırlatmaları ve widget'lar veri değişince yenilenir (2 sn içindeki değişiklikler bir kez)
         .task(id: model.revision) {
             try? await Task.sleep(nanoseconds: 2_000_000_000)
-            if !Task.isCancelled { await Hatirlatma.kur(model) }
+            guard !Task.isCancelled else { return }
+            WidgetGuncelle.yaz(model)
+            await Hatirlatma.kur(model)
+        }
+        // Widget'a dokununca (cashfollow://ozet, cashfollow://harcama: form açılır; CashFollowWidget/)
+        .onOpenURL { url in
+            guard url.scheme == "cashfollow" else { return }
+            switch url.host {
+            case "harcama": if !model.showWelcome { sekme = 0; kisayol = KisayolHarcamasi() }
+            default: sekme = 0
+            }
+            Analitik.olay("widget_opened", ["target": url.host ?? "ozet"])
         }
         // Bildirime dokununca açılacak sekme (EpostaBildirim → Harcamalar)
         .onReceive(Yonlendirici.shared.$sekme.compactMap { $0 }) { yeni in

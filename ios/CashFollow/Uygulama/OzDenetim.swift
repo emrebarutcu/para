@@ -21,7 +21,24 @@ enum OzDenetim {
                                         "date": "2026-10-01", "repeat": 0])
             let detail: Harcama = try m.run("get_purchase", ["id": p.purchase.id])
             try check(detail.payments?.map(\.date) == ["2026-10-20", "2026-11-20", "2026-12-20"], "taksit tarihleri: \(detail.payments ?? [])")
-            let _: Ozet = try m.run("get_overview")
+            let ozet: Ozet = try m.run("get_overview")
+            // Widget verisi (WidgetGuncelle → Ortak/WidgetVerisi.swift): JSON'a gidip aynı döner; bu ay, kalan ve sıradakiler
+            // Özet'le aynı; ödeme günü geçince kalan o kadar azalır, ödeme listeden düşer
+            let wAkis: Akis = try m.run("get_cashflow", ["months": 3, "include_items": false])
+            let w = WidgetGuncelle.olustur(ozet, akis: wAkis)
+            let w2 = try JSONDecoder().decode(WidgetVerisi.self, from: JSONEncoder().encode(w))
+            let wBugun = w.ay(ozet.today)
+            try check(w2 == w && w.buAy.ay == ozet.month && wBugun?.toplam == ozet.dueThisMonth
+                      && wBugun?.kalan == min(ozet.dueThisMonth, ozet.progress?.left ?? ozet.dueThisMonth)
+                      && Array(w.siradakiler(ozet.today).prefix(ozet.upcomingPayments.count).map(\.tarih))
+                         == ozet.upcomingPayments.map(\.date), "widget: \(w)")
+            if let ilk = w.siradakiler(ozet.today).first(where: { !$0.elle && !$0.gec && $0.tarih.hasPrefix(ozet.month) }),
+               let ertesi = WGun.tarih(ilk.tarih).flatMap({ WGun.takvim.date(byAdding: .day, value: 1, to: $0) }).map(WGun.anahtar),
+               ertesi.hasPrefix(ozet.month), let a = w.ay(ertesi), let b = wBugun {
+                let once = w.siradakiler(ozet.today).filter { !$0.elle && !$0.gec && $0.tarih <= ilk.tarih }.reduce(0) { $0 + $1.tutar }
+                try check(abs(a.kalan - max(0, b.kalan - once)) < 0.01 && !w.siradakiler(ertesi).contains(ilk),
+                          "widget ertesi gün: \(a) \(b)")
+            }
             let cards: KartListesi = try m.run("list_cards")
             try check(cards.cards.first?.limit == 50000 && cards.cards.first?.purchaseCount == 1, "kart: \(cards.cards)")
             let _: HarcamaListesi = try m.run("list_purchases", ["status": "all"])

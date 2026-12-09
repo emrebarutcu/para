@@ -14,7 +14,8 @@ addan değil takım kimliğinden (subject.OU) kurulur.
 Yayındaki sürümü sertifikanın iptali etkilemez (App Store uygulamayı Apple'ın imzasıyla dağıtır).
 
   asc_imza.py olustur <çıktı klasörü>   → eski CI sertifikalarını ayıklar; anahtar.pem, sertifika.cer,
-                                          profil.mobileprovision; GITHUB_ENV'e CERT_SHA1, id'ler
+                                          profil.mobileprovision, profil-widget.mobileprovision (widget eklentisi,
+                                          BUNDLE_ID.widget; App ID'si yoksa oluşturulur); GITHUB_ENV'e CERT_SHA1, id'ler
   asc_imza.py sil <sertifika id> <profil id>   → yalnızca elle
   asc_imza.py durum <build numarası> [bekleme sn]  → App Store Connect'in build'i işlemesini bekler, son build'leri ve
                                                     TestFlight gruplarını yazar; build geçersizse (INVALID) hata
@@ -127,15 +128,46 @@ def ayikla(bundle):
         print(f"Son yüklenen build'in sertifikası korunur: {sirali[0][0]}")
 
 
+def app_id(identifier):
+    ids = [x for x in call("GET", f"/bundleIds?filter[identifier]={identifier}&limit=50")["data"]
+           if x["attributes"]["identifier"] == identifier]
+    return ids[0]["id"] if ids else None
+
+
+def widget_app_id(identifier):
+    """Widget eklentisinin App ID'si (app.cashfollow.ios.widget); yoksa oluşturulur. Yetenek gerekmez: uygulamayla
+    paylaşılan Anahtar Zinciri grubu (TEAMID.app.cashfollow.ortak) her profilde izinlidir (Ortak/WidgetVerisi.swift)."""
+    var = app_id(identifier)
+    if var:
+        return var
+    ok, cevap = dene("POST", "/bundleIds", {"data": {"type": "bundleIds", "attributes": {
+        "identifier": identifier, "name": "CashFollow Widget", "platform": "IOS"}}})
+    if not ok:
+        sys.exit(f"::error::{identifier} App ID'si oluşturulamadı ({cevap}). developer.apple.com → Identifiers → + → App IDs"
+                 f" → App → Explicit, Bundle ID {identifier}, açıklama \"CashFollow Widget\" (yetenek gerekmez); sonra yeniden çalıştır.")
+    print(f"{identifier} App ID'si oluşturuldu")
+    return cevap["data"]["id"]
+
+
+def profil(bundle_db_id, cert_id, ad, dosya):
+    p = call("POST", "/profiles", {"data": {"type": "profiles",
+        "attributes": {"name": ad, "profileType": "IOS_APP_STORE"},
+        "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bundle_db_id}},
+                          "certificates": {"data": [{"type": "certificates", "id": cert_id}]}}}})["data"]
+    with open(dosya, "wb") as f:
+        f.write(base64.b64decode(p["attributes"]["profileContent"]))
+    return p
+
+
 def olustur(out):
     os.makedirs(out, exist_ok=True)
     bundle = os.environ["BUNDLE_ID"]
-    ids = [x for x in call("GET", f"/bundleIds?filter[identifier]={bundle}&limit=50")["data"]
-           if x["attributes"]["identifier"] == bundle]
-    if not ids:
+    uygulama = app_id(bundle)
+    if not uygulama:
         sys.exit(f"{bundle} App ID'si yok: developer.apple.com → Identifiers'ta kaydet (SETUP.md → TestFlight)")
+    widget = widget_app_id(bundle + ".widget")
     ayikla(bundle)
-    env("SIWA", "1" if apple_ile_giris(ids[0]["id"]) else "0")   # profil yetenekten sonra üretilmeli
+    env("SIWA", "1" if apple_ile_giris(uygulama) else "0")   # profil yetenekten sonra üretilmeli
 
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     csr = (x509.CertificateSigningRequestBuilder()
@@ -148,13 +180,12 @@ def olustur(out):
     c = x509.load_der_x509_certificate(der)
     name = c.subject.get_attributes_for_oid(NameOID.COMMON_NAME)[0].value
 
-    profile = call("POST", "/profiles", {"data": {"type": "profiles",
-        "attributes": {"name": f"CashFollow CI {os.environ.get('GITHUB_RUN_ID', int(time.time()))}", "profileType": "IOS_APP_STORE"},
-        "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": ids[0]["id"]}},
-                          "certificates": {"data": [{"type": "certificates", "id": cert["id"]}]}}}})["data"]
+    # Adları "CashFollow CI" ile başlar: sonraki çalışmada sertifikasıyla birlikte ayıklanır (ayikla)
+    calisma = os.environ.get("GITHUB_RUN_ID", int(time.time()))
+    profile = profil(uygulama, cert["id"], f"CashFollow CI {calisma}", os.path.join(out, "profil.mobileprovision"))
     env("PROFILE_ID", profile["id"])
-    with open(os.path.join(out, "profil.mobileprovision"), "wb") as f:
-        f.write(base64.b64decode(profile["attributes"]["profileContent"]))
+    wprofile = profil(widget, cert["id"], f"CashFollow CI Widget {calisma}", os.path.join(out, "profil-widget.mobileprovision"))
+    env("WIDGET_PROFILE_ID", wprofile["id"])
 
     with open(os.path.join(out, "anahtar.pem"), "wb") as f:
         f.write(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.TraditionalOpenSSL,

@@ -1,0 +1,22 @@
+/* Widget metinleri (Ortak/WidgetGorunumleri.swift → WMetin); anahtar Türkçe metin. Uygulamanın sözlüğündeki (dil/<kod>.json) karşılıklarıyla aynı */
+"Bu ay ödenecek" = "A pagar este mes";
+"Bu ay ne kadar ödeyeceğin, ne kadarının ödendiği ve sıradaki ödeme." = "Cuánto pagas este mes, cuánto llevas pagado y el próximo pago.";
+"Sıradaki ödemeler" = "Próximos pagos";
+"Önümüzdeki ödeme günleri: hangi kart, ne kadar, ne zaman." = "Tus próximos días de pago: qué tarjeta, cuánto y cuándo.";
+"Sıradaki" = "Próximos";
+"Ödenecek taksit yok" = "Nada pendiente";
+"Bu ay ödemen yok" = "No tienes pagos este mes";
+"Hepsi ödendi" = "Todo pagado";
+"kalan %@" = "quedan %@";
+"bugün" = "hoy";
+"yarın" = "mañana";
+"%lld gün sonra" = "dentro de %lld días";
+"gecikti" = "vencido";
+"Nakit" = "Efectivo";
+"CashFollow kilitli" = "CashFollow está bloqueado";
+"Tutarları görmek için uygulamayı aç" = "Abre la app para ver los importes";
+"Ödemelerini görmek için CashFollow'u aç" = "Abre CashFollow para ver tus pagos";
+"Harcama ekle" = "Añadir compra";
+"Gelecek ay (%@)" = "Mes siguiente (%@)";
+"%@ hafifliyor" = "%@ menos";
+"%@ artıyor" = "%@ más";

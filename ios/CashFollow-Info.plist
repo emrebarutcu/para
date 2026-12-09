@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Xcode'un ürettiği Info.plist'e eklenenler (GENERATE_INFOPLIST_FILE; build ayarıyla verilemeyen anahtarlar).
-     Banka e-postaları arka planda: EpostaBildirim.swift. Dosya CashFollow klasörünün dışında: kaynak olarak kopyalanmasın. -->
+     Banka e-postaları arka planda: EpostaBildirim.swift. Dosya CashFollow klasörünün dışında: kaynak olarak kopyalanmasın.
+     cashfollow:// widget'a dokununca açılır (AnaEkran.onOpenURL). CFOrtakAnahtarGrubu: widget'larla paylaşılan Anahtar
+     Zinciri grubu (Ortak/WidgetVerisi.swift). -->
 <plist version="1.0">
 <dict>
 	<!-- Siri'nin uygulama adı yerine de tanıdığı adlar (Kisayollar.swift: kısayol cümlesinde ad geçmeli). Türkçe konuşan
@@ -31,5 +33,18 @@
 	<array>
 		<string>app.cashfollow.ios.eposta</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>app.cashfollow.ios</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>cashfollow</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFOrtakAnahtarGrubu</key>
+	<string>$(DEVELOPMENT_TEAM).app.cashfollow.ortak</string>
 </dict>
 </plist>
