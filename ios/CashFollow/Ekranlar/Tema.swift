@@ -539,6 +539,7 @@ struct TutarGirisi: View {
                 .foregroundStyle(metin.isEmpty ? Tema.metin : renk)
                 .keyboardType(.decimalPad)
                 .focused(odak)
+                .accessibilityLabel(simge.isEmpty ? L("Tutar") : L("Tutar") + " (" + simge + ")")   // yer tutucu yalnızca "0"
                 .fixedSize(horizontal: sonda && !metin.isEmpty, vertical: false)   // birim rakamların hemen ardında
             if sonda {
                 Text(simge).font(.system(size: 22, weight: .semibold)).foregroundStyle(Tema.metin3)
