@@ -364,6 +364,7 @@ struct HareketFormu: View {
     @State private var saving = false
     @State private var bitirAcik = false
     @State private var sablonlar: [Motor.Sablon] = []   // ülkenin hazır gelirleri (Hollanda: vakantiegeld…); giderler harcama formunda
+    @FocusState private var tutarOdak: Bool
     @State private var sablon: Motor.Sablon?            // seçilen hazır kalem: tekrarı (yıllık, 10 kez…) onunla, açıklama değişse de
 
     private var market: Bool { kind == "FON" || kind == "BIST" }
@@ -376,83 +377,30 @@ struct HareketFormu: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    switch gercekTur {
-                    case .gelir, .gider:
-                        TextField(L("Tutar ({0})", Bicim.homeSymbol), text: $amount).keyboardType(.decimalPad)
-                        TextField(gercekTur == .gelir ? L("Ne geliri? (ör. Maaş)") : L("Ne için? (ör. Kira)"), text: $desc)
-                        if duzenle == nil, !sablonlar.isEmpty { sablonSatiri }
-                    case .doviz:
-                        Picker(L("Hangisi"), selection: $kind) {
-                            ForEach(dovizler) { a in Text(Bicim.paraAdi(a.code, a.name)).tag(a.code) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    if gercekTur == .doviz || gercekTur == .piyasa { Kart { ustSecim } }
+                    Kart { tutarBolumu }
+                    tekrarBolumu
+                    if gercekTur == .doviz { Kart { odemeBolumu } }
+                    Kart {
+                        DatePicker(L("Tarih"), selection: $date, displayedComponents: .date)
+                            .environment(\.locale, Bicim.locale)
+                        if people.count > 1 {
+                            Ayirici()
+                            FormEtiketi(L("Kimin"))
+                            KisiCipleri(kisiler: people, secim: $person)
                         }
-                        Picker(L("İşlem"), selection: $direction) {
-                            Text(L("Aldım")).tag("in")
-                            Text(L("Sattım")).tag("out")
-                        }
-                        .pickerStyle(.segmented)
-                        TextField(kind == "GAU" ? L("Kaç gram") : L("Ne kadar ({0})", kind), text: $amount).keyboardType(.decimalPad)
-                        TextField(L("Açıklama (isteğe bağlı)"), text: $desc)
-                    case .piyasa:
-                        Picker(L("Tür"), selection: $kind) {
-                            Text(L("Fon (TEFAS)")).tag("FON")
-                            Text(L("Hisse (BIST)")).tag("BIST")
-                        }
-                        .pickerStyle(.segmented)
-                        TextField(kind == "FON" ? L("Fon kodu (ör. AFT)") : L("İşlem kodu (ör. THYAO)"), text: $ticker)
-                            .textInputAutocapitalization(.characters).autocorrectionDisabled()
-                        Picker(L("İşlem"), selection: $direction) {
-                            Text(L("Alış")).tag("in")
-                            Text(L("Satış")).tag("out")
-                        }
-                        .pickerStyle(.segmented)
-                        TextField(L("Adet"), text: $amount).keyboardType(.decimalPad)
-                        TextField(L("Birim fiyat ({0}, boşsa bugünkü)", Bicim.homeSymbol), text: $price).keyboardType(.decimalPad)
                     }
-                    DatePicker(L("Tarih"), selection: $date, displayedComponents: .date).environment(\.locale, Bicim.locale)
-                    if people.count > 1 {
-                        Picker(L("Kimin"), selection: $person) { ForEach(people) { Text($0.name).tag($0.id) } }
-                    }
-                }
-                if (gercekTur == .gelir || gercekTur == .gider) && duzenle?.repeat == nil {
-                    Section {
-                        Toggle(tekrarEtiketi, isOn: $monthly)
-                    } footer: {
-                        Text(tekrarAlti)
-                    }
-                }
-                // Tekrarlayan hareket: bundan sonra ya da bir aydan sonra bitirmek (TekrarBitirFormu)
-                if let t = duzenle?.repeat {
-                    Section {
-                        Button { bitirAcik = true } label: { Label(L("Tekrarı bitir"), systemImage: "stop.circle") }
-                    } header: {
-                        Text(L("Tekrar"))
-                    } footer: {
-                        Text([t.label, t.lastDate.map { L("son {0}", Bicim.day($0)) } ?? L("süresiz"), t.nextDate.map { L("sonraki {0}", Bicim.day($0)) }]
-                            .compactMap { $0 }.joined(separator: " · "))
-                    }
-                }
-                if gercekTur == .doviz {
-                    Section {
-                        Toggle(direction == "in" ? L("Parasını {0} bakiyemden ödedim", Bicim.homeShort) : L("Karşılığı {0} bakiyeme geçti", Bicim.homeShort), isOn: $settle)
-                        if settle {
-                            TextField(L("Kur ({0}, boşsa bugünkü)", Bicim.homeSymbol), text: $price).keyboardType(.decimalPad)
-                        }
-                    } footer: {
-                        Text(settle
-                             ? (direction == "in" ? L("Gelir sayılmaz; paran {0}'den dövize / altına geçer.", Bicim.homeShort) : L("Gelir sayılmaz; paran dövizden / altından {0}'ye geçer.", Bicim.homeShort))
-                             : L("Kapalıysa {0} ödemeden gelen ya da giden miktar (hediye, döviz maaş).", Bicim.homeShort))
-                    }
-                }
-                HataMetni(text: error)
-                Section {
+                    .font(.subheadline)
+                    .tint(Tema.metin)
+                    HataMetni(text: error)
                     AltKaydet(eksik: eksik) { Task { await save() } }
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
                 }
+                .padding(16)
             }
-            .tint(Tema.metin)
+            .scrollDismissesKeyboard(.interactively)
+            .background(Tema.zemin)
             .navigationTitle(duzenle == nil ? gercekTur.baslik : L("Hareketi düzenle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -468,6 +416,134 @@ struct HareketFormu: View {
                 }
             }
         }
+    }
+
+    // Döviz / altın: hangisi (sık kullanılanlar çip, gerisi Diğer'de) ve aldım / sattım. Fon / hisse: tür, kod, alış / satış.
+    @ViewBuilder private var ustSecim: some View {
+        if gercekTur == .doviz {
+            FormEtiketi(L("Hangisi"))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(sikDovizler) { a in
+                        Cip(ad: a.code == "GAU" ? L("Gram altın") : a.code, secili: kind == a.code) { kind = a.code }
+                    }
+                    Menu {
+                        Picker(L("Hangisi"), selection: $kind) {
+                            ForEach(dovizler) { a in Text(Bicim.paraAdi(a.code, a.name)).tag(a.code) }
+                        }
+                    } label: {
+                        let diger = sikDovizler.contains { $0.code == kind }
+                        Text(diger ? L("Diğer") : kind)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(diger ? Tema.metin : Tema.ustMetin)
+                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .background(diger ? Tema.yuzey : Tema.metin, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Tema.cizgi2, lineWidth: diger ? 1 : 0))
+                    }
+                }
+            }
+            SegmentSecici(parcalar: [
+                .init(id: "in", ad: L("Aldım"), simge: "arrow.down", renk: Tema.iyi),
+                .init(id: "out", ad: L("Sattım"), simge: "arrow.up", renk: Tema.tehlike),
+            ], secim: $direction)
+        } else {
+            SegmentSecici(parcalar: [
+                .init(id: "FON", ad: L("Fon (TEFAS)"), simge: "chart.pie"),
+                .init(id: "BIST", ad: L("Hisse (BIST)"), simge: "chart.line.uptrend.xyaxis"),
+            ], secim: $kind)
+            TextField(kind == "FON" ? L("Fon kodu (ör. AFT)") : L("İşlem kodu (ör. THYAO)"), text: $ticker)
+                .font(.title2.weight(.bold).monospaced())
+                .textInputAutocapitalization(.characters).autocorrectionDisabled()
+            SegmentSecici(parcalar: [
+                .init(id: "in", ad: L("Alış"), simge: "arrow.down", renk: Tema.iyi),
+                .init(id: "out", ad: L("Satış"), simge: "arrow.up", renk: Tema.tehlike),
+            ], secim: $direction)
+        }
+    }
+
+    // Tutar: büyük, gelirde yeşil +, giderde kırmızı −; altında açıklama ve hazır kalemler
+    @ViewBuilder private var tutarBolumu: some View {
+        switch gercekTur {
+        case .gelir, .gider:
+            let gelir = gercekTur == .gelir
+            TutarGirisi(metin: $amount, simge: Bicim.homeSymbol, isaret: gelir ? "+" : "−", renk: gelir ? Tema.iyi : Tema.tehlike, odak: $tutarOdak)
+            Ayirici()
+            TextField(gelir ? L("Ne geliri? (ör. Maaş)") : L("Ne için? (ör. Kira)"), text: $desc).font(.title3)
+            if duzenle == nil, !sablonlar.isEmpty { sablonSatiri }
+        case .doviz:
+            TutarGirisi(metin: $amount, simge: dovizSimgesi, sonda: kind == "GAU", isaret: direction == "in" ? "+" : "−",
+                        renk: direction == "in" ? Tema.iyi : Tema.tehlike, odak: $tutarOdak)
+            if let k = karsilik { Text(k).font(.footnote).foregroundStyle(Tema.metin3).monospacedDigit() }
+            Ayirici()
+            TextField(L("Açıklama (isteğe bağlı)"), text: $desc)
+        case .piyasa:
+            FormEtiketi(L("Adet"))
+            TutarGirisi(metin: $amount, simge: "", isaret: direction == "in" ? "+" : "−",
+                        renk: direction == "in" ? Tema.iyi : Tema.tehlike, odak: $tutarOdak)
+            Ayirici()
+            TextField(L("Birim fiyat ({0}, boşsa bugünkü)", Bicim.homeSymbol), text: $price).keyboardType(.decimalPad)
+            if let k = karsilik { Text(k).font(.footnote).foregroundStyle(Tema.metin3).monospacedDigit() }
+        }
+    }
+
+    // Tekrar: yeni ya da tekrarsız harcamada anahtar; tekrarlayanda etiketi ve "Tekrarı bitir"
+    @ViewBuilder private var tekrarBolumu: some View {
+        if gercekTur == .gelir || gercekTur == .gider {
+            if let t = duzenle?.repeat {
+                Kart {
+                    HStack(spacing: 12) {
+                        Image(systemName: "repeat").font(.subheadline.weight(.semibold)).foregroundStyle(Tema.ustMetin)
+                            .frame(width: 34, height: 34)
+                            .background(gercekTur == .gelir ? Tema.iyi : Tema.tehlike, in: Circle())
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(t.label ?? L("Tekrar")).font(.subheadline.weight(.semibold))
+                            Text([t.lastDate.map { L("son {0}", Bicim.day($0)) } ?? L("süresiz"), t.nextDate.map { L("sonraki {0}", Bicim.day($0)) }]
+                                .compactMap { $0 }.joined(separator: " · "))
+                                .font(.footnote).foregroundStyle(Tema.metin3)
+                        }
+                        Spacer()
+                        KucukDugme(ad: L("Tekrarı bitir"), simge: "stop.circle") { bitirAcik = true }
+                    }
+                }
+            } else {
+                Kart {
+                    SecenekSatiri(simge: "repeat", renk: gercekTur == .gelir ? Tema.iyi : Tema.tehlike,
+                                  baslik: tekrarEtiketi, aciklama: tekrarAlti, acik: $monthly)
+                }
+            }
+        }
+    }
+
+    // Döviz / altın: parası ana para biriminden mi ödendi (aktarım) ve kuru
+    @ViewBuilder private var odemeBolumu: some View {
+        SecenekSatiri(simge: "arrow.left.arrow.right", renk: Tema.metin2,
+                      baslik: direction == "in" ? L("Parasını {0} bakiyemden ödedim", Bicim.homeShort) : L("Karşılığı {0} bakiyeme geçti", Bicim.homeShort),
+                      aciklama: settle
+                        ? (direction == "in" ? L("Gelir sayılmaz; paran {0}'den dövize / altına geçer.", Bicim.homeShort) : L("Gelir sayılmaz; paran dövizden / altından {0}'ye geçer.", Bicim.homeShort))
+                        : L("Kapalıysa {0} ödemeden gelen ya da giden miktar (hediye, döviz maaş).", Bicim.homeShort),
+                      acik: $settle)
+        if settle {
+            Ayirici()
+            TextField(L("Kur ({0}, boşsa bugünkü)", Bicim.homeSymbol), text: $price).keyboardType(.decimalPad).font(.subheadline)
+        }
+    }
+
+    // Döviz formunda sık kullanılanlar: formların varlıkları (sık yabancılar, altın), ana para birimi hariç
+    private var sikDovizler: [Sabitler.Varlik] {
+        (model.constants?.assets ?? []).filter { $0.code != Bicim.home }
+    }
+
+    private var dovizSimgesi: String {
+        if kind == "GAU" { return L("gr") }
+        let a = (model.constants?.assets ?? []) + (model.constants?.currencies ?? [])
+        return a.first { $0.code == kind }?.symbol ?? kind
+    }
+
+    // Kur ya da birim fiyat yazılıysa ana para birimindeki karşılığı ("≈ ₺43.250")
+    private var karsilik: String? {
+        guard let a = Bicim.parse(amount), a > 0, let p = Bicim.parse(price), p > 0 else { return nil }
+        if gercekTur == .doviz && !settle { return nil }
+        return "≈ " + Bicim.tl(a * p)
     }
 
     // Hazır kalemler: dokununca açıklama, ilk tarih ve tekrar dolar; tutarı kullanıcı yazar
@@ -534,9 +610,10 @@ struct HareketFormu: View {
             direction = "in"
             if maas { monthly = true; if desc.isEmpty { desc = L("Maaş") } }
         case .gider: direction = "out"
-        case .doviz: kind = dovizler.first?.code ?? "USD"
+        case .doviz: kind = sikDovizler.first?.code ?? dovizler.first?.code ?? "USD"
         case .piyasa: kind = "FON"
         }
+        if tur != .piyasa, Ornek.galeri == nil, Ornek.tur == nil { tutarOdak = true }   // yeni kayıtta önce tutar
     }
 
     private var valid: Bool { eksik == nil }

@@ -485,3 +485,139 @@ struct AltKaydet: View {
         .animation(.snappy(duration: 0.2), value: eksik)
     }
 }
+
+// ── Ekleme formlarının parçaları (harcama formunun dili: kartlar, büyük tutar, çipler) ──────────────────────────────
+
+// Bölümlü seçici: simgeli, seçili parça dolu (Cip gibi); sistemin gri segmented seçicisinin yerine
+struct SegmentSecici: View {
+    struct Parca: Identifiable { let id: String; let ad: String; var simge: String? = nil; var renk: Color? = nil }
+    let parcalar: [Parca]
+    @Binding var secim: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(parcalar) { p in
+                let secili = p.id == secim
+                Button { withAnimation(.snappy(duration: 0.2)) { secim = p.id } } label: {
+                    HStack(spacing: 6) {
+                        if let s = p.simge {
+                            Image(systemName: s).font(.footnote.weight(.bold))
+                                .foregroundStyle(secili ? (p.renk ?? Tema.ustMetin) : Tema.metin3)
+                        }
+                        Text(p.ad).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .foregroundStyle(secili ? Tema.ustMetin : Tema.metin2)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .background { if secili { Capsule().fill(Tema.metin) } }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(secili ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(Tema.yuzey2, in: Capsule())
+    }
+}
+
+// Büyük tutar girişi: işaret (+ / −) ve birim simgesi küçük, rakamlar büyük; renk gelirde yeşil, giderde kırmızı
+struct TutarGirisi: View {
+    @Binding var metin: String
+    var simge: String                 // ₺, $, gr…
+    var sonda = false                 // birim sonda (gr, adet)
+    var isaret: String? = nil         // "+" ya da "−"
+    var renk: Color = Tema.metin
+    var odak: FocusState<Bool>.Binding
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if let isaret { Text(isaret).font(.system(size: 30, weight: .semibold)).foregroundStyle(renk.opacity(0.75)) }
+            if !sonda, !simge.isEmpty { Text(simge).font(.system(size: 28, weight: .semibold)).foregroundStyle(Tema.metin3) }
+            TextField("0", text: $metin)
+                .font(.system(size: 40, weight: .bold)).monospacedDigit()
+                .foregroundStyle(metin.isEmpty ? Tema.metin : renk)
+                .keyboardType(.decimalPad)
+                .focused(odak)
+                .fixedSize(horizontal: sonda && !metin.isEmpty, vertical: false)   // birim rakamların hemen ardında
+            if sonda {
+                Text(simge).font(.system(size: 22, weight: .semibold)).foregroundStyle(Tema.metin3)
+                if !metin.isEmpty { Spacer(minLength: 0) }
+            }
+        }
+    }
+}
+
+// Simgeli seçenek satırı (kartın içinde): renkli yuvarlakta simge, başlık, altında açıklama, sağda anahtar
+struct SecenekSatiri: View {
+    let simge: String
+    var renk: Color = Tema.metin2
+    let baslik: String
+    var aciklama: String? = nil
+    @Binding var acik: Bool
+
+    var body: some View {
+        Toggle(isOn: $acik.animation(.snappy(duration: 0.25))) {
+            HStack(spacing: 12) {
+                Image(systemName: simge).font(.subheadline.weight(.semibold)).foregroundStyle(acik ? Tema.ustMetin : renk)
+                    .frame(width: 34, height: 34)
+                    .background(acik ? renk : Tema.yuzey2, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(baslik).font(.subheadline.weight(.semibold)).foregroundStyle(Tema.metin)
+                    if let aciklama { Text(aciklama).font(.footnote).foregroundStyle(Tema.metin3).fixedSize(horizontal: false, vertical: true) }
+                }
+            }
+        }
+        .tint(Tema.iyi)
+    }
+}
+
+// Kişi seçimi: renkli çipler (birden fazla kişi varsa)
+struct KisiCipleri: View {
+    @EnvironmentObject private var model: Model
+    let kisiler: [Kisi]
+    @Binding var secim: String
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(kisiler) { k in Cip(ad: k.name, renk: model.kisiRengi(k.id), secili: secim == k.id) { secim = k.id } }
+            }
+        }
+    }
+}
+
+// Taksit sayısı: sık seçilenler çip, gerisi "Diğer" menüsünde
+struct TaksitCipleri: View {
+    let sik: [Int]
+    let aralik: ClosedRange<Int>
+    @Binding var secim: Int
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(sik, id: \.self) { n in Cip(ad: "\(n)", secili: secim == n) { secim = n } }
+                Menu {
+                    Picker(L("Taksit"), selection: $secim) {
+                        ForEach(aralik, id: \.self) { Text(L("{0} taksit", $0)).tag($0) }
+                    }
+                } label: {
+                    let diger = sik.contains(secim)
+                    Text(diger ? L("Diğer") : L("{0} taksit", secim))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(diger ? Tema.metin : Tema.ustMetin)
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .background(diger ? Tema.yuzey : Tema.metin, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Tema.cizgi2, lineWidth: diger ? 1 : 0))
+                }
+            }
+        }
+    }
+}
+
+// Kartın içinde küçük gri başlık
+struct FormEtiketi: View {
+    let metin: String
+    init(_ metin: String) { self.metin = metin }
+    var body: some View { Text(metin).font(.footnote.weight(.semibold)).foregroundStyle(Tema.metin3) }
+}

@@ -368,7 +368,7 @@ struct BorcFormu: View {
     @State private var not = ""
     @State private var kisi = ""
     @State private var kisiler: [Kisi] = []
-    @State private var dahaFazla = false
+    @FocusState private var tutarOdak: Bool
     @State private var hata: String?
 
     // baslangic: + menüsünden gelen tür (borrowed, lent, loan)
@@ -381,73 +381,86 @@ struct BorcFormu: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    Picker(L("Tür"), selection: $tur) {
-                        Text(L("Borç verdim")).tag("lent")
-                        Text(L("Borç aldım")).tag("borrowed")
-                        Text(L("Kredi")).tag("loan")
-                    }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                }
-                if kredi {
-                    Section {
-                        TextField(L("Banka (ör. Ziraat)"), text: $kim)
-                        TextField(L("Aylık taksit ({0})", Bicim.homeSymbol), text: $tutar).keyboardType(.decimalPad)
-                        Picker(L("Kaç taksit"), selection: $taksit) { ForEach(2...120, id: \.self) { Text("\($0)").tag($0) } }
-                        DatePicker(L("İlk taksit"), selection: $vade, displayedComponents: .date).environment(\.locale, Bicim.locale)
-                        Toggle(L("Taksitler otomatik ödeniyor"), isOn: $otomatik)
-                    } footer: {
-                        Text(otomatik ? L("Her taksit tarihinde ödenmiş sayılır ve nakdinden düşer.") : L("Ödediğinde kredinin sayfasından \"Ödemeyi kaydet\" ile işlersin."))
-                    }
-                } else {
-                    Section {
-                        TextField(tur == "lent" ? L("Kime") : L("Kimden"), text: $kim)
-                        HStack {
-                            TextField(L("Tutar"), text: $tutar).keyboardType(.decimalPad)
-                            Picker("", selection: $varlik) {
-                                ForEach(model.constants?.assets ?? []) { a in Text(a.code == "GAU" ? L("gr") : a.symbol).tag(a.code) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    SegmentSecici(parcalar: [
+                        .init(id: "lent", ad: L("Borç verdim"), simge: "arrow.up.right", renk: Tema.iyi),
+                        .init(id: "borrowed", ad: L("Borç aldım"), simge: "arrow.down.left", renk: Tema.tehlike),
+                        .init(id: "loan", ad: L("Kredi"), simge: "building.columns"),
+                    ], secim: $tur)
+
+                    Kart {
+                        if kredi {
+                            FormEtiketi(L("Aylık taksit ({0})", Bicim.homeSymbol))
+                        } else if (model.constants?.assets.count ?? 0) > 1 {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(model.constants?.assets ?? []) { a in
+                                        Cip(ad: a.code == "GAU" ? L("Gram altın") : a.code, secili: varlik == a.code) { varlik = a.code }
+                                    }
+                                }
                             }
-                            .pickerStyle(.menu)
-                            .labelsHidden()
                         }
-                        Toggle(L("Taksitle geri ödenecek"), isOn: $taksitli.animation())
-                        if taksitli {
-                            Picker(L("Kaç taksit"), selection: $taksit) { ForEach(2...120, id: \.self) { Text("\($0)").tag($0) } }
+                        TutarGirisi(metin: $tutar, simge: simge, sonda: !kredi && varlik == "GAU",
+                                    isaret: kredi ? nil : tur == "lent" ? "−" : "+",
+                                    renk: kredi ? Tema.metin : tur == "lent" ? Tema.tehlike : Tema.iyi, odak: $tutarOdak)
+                        Ayirici()
+                        TextField(kredi ? L("Banka (ör. Ziraat)") : tur == "lent" ? L("Kime") : L("Kimden"), text: $kim).font(.title3)
+                        Text(kredi ? (otomatik ? L("Her taksit tarihinde ödenmiş sayılır ve nakdinden düşer.") : L("Ödediğinde kredinin sayfasından \"Ödemeyi kaydet\" ile işlersin."))
+                             : tur == "lent" ? L("Verdiğin para nakdinden düşer; geri aldıkça eklenir.") : L("Aldığın para nakdine eklenir; geri ödedikçe düşer."))
+                            .font(.footnote).foregroundStyle(Tema.metin3)
+                    }
+
+                    Kart {
+                        if kredi {
+                            FormEtiketi(L("Kaç taksit"))
+                            TaksitCipleri(sik: [12, 24, 36, 48, 60], aralik: 2...120, secim: $taksit)
+                            Ayirici()
                             DatePicker(L("İlk taksit"), selection: $vade, displayedComponents: .date).environment(\.locale, Bicim.locale)
+                            Ayirici()
+                            SecenekSatiri(simge: "checkmark.circle", renk: Tema.iyi, baslik: L("Taksitler otomatik ödeniyor"), acik: $otomatik)
                         } else {
-                            Toggle(L("Geri ödeme tarihi var"), isOn: $vadeli.animation())
-                            if vadeli {
-                                DatePicker(L("Geri ödeme"), selection: $vade, displayedComponents: .date).environment(\.locale, Bicim.locale)
+                            SecenekSatiri(simge: "square.stack.3d.up", renk: Tema.metin2, baslik: L("Taksitle geri ödenecek"), acik: $taksitli)
+                            if taksitli {
+                                TaksitCipleri(sik: [3, 6, 12, 24], aralik: 2...120, secim: $taksit)
+                                DatePicker(L("İlk taksit"), selection: $vade, displayedComponents: .date).environment(\.locale, Bicim.locale)
+                            } else {
+                                Ayirici()
+                                SecenekSatiri(simge: "calendar", renk: Tema.metin2, baslik: L("Geri ödeme tarihi var"), acik: $vadeli)
+                                if vadeli {
+                                    DatePicker(L("Geri ödeme"), selection: $vade, displayedComponents: .date).environment(\.locale, Bicim.locale)
+                                }
                             }
                         }
-                    } footer: {
-                        Text(tur == "lent" ? L("Verdiğin para nakdinden düşer; geri aldıkça eklenir.") : L("Aldığın para nakdine eklenir; geri ödedikçe düşer."))
                     }
-                }
-                Section {
-                    DisclosureGroup(L("Daha fazla"), isExpanded: $dahaFazla) {
+                    .font(.subheadline)
+                    .tint(Tema.metin)
+
+                    Kart {
                         DatePicker(kredi ? L("Kredinin çekildiği gün") : L("Tarih"), selection: $tarih, displayedComponents: .date)
                             .environment(\.locale, Bicim.locale)
                         if kredi {
+                            Ayirici()
                             TextField(L("Hesaba yatan tutar (isteğe bağlı)"), text: $cekilen).keyboardType(.decimalPad)
                         }
                         if kisiler.count > 1 {
-                            Picker(L("Kimin"), selection: $kisi) { ForEach(kisiler) { Text($0.name).tag($0.id) } }
+                            Ayirici()
+                            FormEtiketi(L("Kimin"))
+                            KisiCipleri(kisiler: kisiler, secim: $kisi)
                         }
+                        Ayirici()
                         TextField(L("Not (isteğe bağlı)"), text: $not)
                     }
-                }
-                HataMetni(text: hata)
-                Section {
+                    .font(.subheadline)
+                    .tint(Tema.metin)
+
+                    HataMetni(text: hata)
                     AltKaydet(eksik: eksik, eylem: kaydet)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
                 }
+                .padding(16)
             }
-            .tint(Tema.metin)
+            .scrollDismissesKeyboard(.interactively)
+            .background(Tema.zemin)
             .navigationTitle(baslik)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -462,6 +475,13 @@ struct BorcFormu: View {
                 if kisi.isEmpty { kisi = kisiler.first?.id ?? "ben" }
             }
         }
+    }
+
+    // Tutarın birimi: ana para biriminin ya da seçilen dövizin simgesi, altında gr
+    private var simge: String {
+        if !kredi, varlik == "GAU" { return L("gr") }
+        let kod = kredi ? Bicim.home : varlik
+        return model.constants?.assets.first { $0.code == kod }?.symbol ?? Bicim.homeSymbol
     }
 
     private var eksik: String? {
