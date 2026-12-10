@@ -622,3 +622,26 @@ struct FormEtiketi: View {
     init(_ metin: String) { self.metin = metin }
     var body: some View { Text(metin).font(.footnote.weight(.semibold)).foregroundStyle(Tema.metin3) }
 }
+
+// Tekrarlayan kaydı düzenlerken değişikliğin kapsamı: bütün tekrarlar ya da seçilen günden sonrakiler (update_entry /
+// update_purchase from_date; öncekiler eski değerlerle kalır). Yalnızca tekrarı başlamış ve süren kayıtta gösterilir.
+struct KapsamSecici: View {
+    @Binding var kapsam: String       // "all" | "from"
+    @Binding var tarih: Date
+    let eskiTutar: String             // öncekilerin kalacağı tutar (açıklamada)
+
+    var body: some View {
+        FormEtiketi(L("Değişiklik"))
+        SegmentSecici(parcalar: [
+            .init(id: "all", ad: L("Bütün tekrarlar"), simge: "repeat"),
+            .init(id: "from", ad: L("Bu tarihten itibaren"), simge: "calendar.badge.clock"),
+        ], secim: $kapsam)
+        if kapsam == "from" {
+            DatePicker(L("Bu tarihten itibaren"), selection: $tarih, displayedComponents: .date)
+                .environment(\.locale, Bicim.locale)
+                .font(.subheadline).tint(Tema.metin)
+            Text(L("Önceki tekrarlar {0} olarak kalır; seçtiğin günden sonraki ilk tekrardan yeni tutar geçerli.", eskiTutar))
+                .font(.footnote).foregroundStyle(Tema.metin3)
+        }
+    }
+}

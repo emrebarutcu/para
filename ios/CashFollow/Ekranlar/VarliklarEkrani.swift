@@ -365,6 +365,8 @@ struct HareketFormu: View {
     @State private var bitirAcik = false
     @State private var sablonlar: [Motor.Sablon] = []   // ülkenin hazır gelirleri (Hollanda: vakantiegeld…); giderler harcama formunda
     @FocusState private var tutarOdak: Bool
+    @State private var kapsam = "all"                  // tekrarlayanı düzenlerken: all | from (bu tarihten itibaren)
+    @State private var kapsamTarihi = Date()
     @State private var sablon: Motor.Sablon?            // seçilen hazır kalem: tekrarı (yıllık, 10 kez…) onunla, açıklama değişse de
 
     private var market: Bool { kind == "FON" || kind == "BIST" }
@@ -504,6 +506,10 @@ struct HareketFormu: View {
                         Spacer()
                         KucukDugme(ad: L("Tekrarı bitir"), simge: "stop.circle") { bitirAcik = true }
                     }
+                    if let e = duzenle, (t.processed ?? 0) > 0, t.nextDate != nil {
+                        Ayirici()
+                        KapsamSecici(kapsam: $kapsam, tarih: $kapsamTarihi, eskiTutar: Bicim.amount(e.amount, asset: e.asset))
+                    }
                 }
             } else {
                 Kart {
@@ -599,6 +605,7 @@ struct HareketFormu: View {
             desc = e.description
             date = Bicim.date(e.firstDate ?? e.date) ?? Date()   // bir tekrarından açıldıysa da ilk tarih
             monthly = e.repeat != nil
+            kapsamTarihi = Bicim.date(e.repeat?.nextDate ?? "") ?? Date()
             settle = e.settledInTry ?? false
             if let p = e.price { price = p.formatted(.number.locale(Bicim.locale).grouping(.never).precision(.fractionLength(0...4))) }
             if let p = people.first(where: { $0.name == e.person }) { person = p.id }
@@ -638,6 +645,9 @@ struct HareketFormu: View {
             a["repeat"] = sablon?.repeat ?? 0
             if let n = sablon?.every, n != 1 { a["repeat_every"] = n }
         }
+        // Bu tarihten itibaren: kayıt ikiye bölünür; ilk tarih değişmez (araç date ile birlikte almaz)
+        let bolunur = duzenle?.repeat?.nextDate != nil && (duzenle?.repeat?.processed ?? 0) > 0 && kapsam == "from"
+        if bolunur { a["from_date"] = Bicim.key(kapsamTarihi); a["date"] = nil }
         if gercekTur == .doviz { a["settle"] = settle }
         if let p = Bicim.parse(price), p > 0, market || (gercekTur == .doviz && settle) { a["price"] = p }
         // Fon / hisse kodu ve bugünkü fiyatı Worker'dan (add_entry kodu bunlarla doğrular)
@@ -645,6 +655,7 @@ struct HareketFormu: View {
         do {
             if let e = duzenle { a["id"] = e.id; try model.write("update_entry", a) } else { try model.write("add_entry", a) }
             Analitik.olay(duzenle == nil ? "entry_added" : "entry_edited", ["type": gercekTur.rawValue, "repeat": monthly, "preset": sablon?.id ?? ""])
+            if bolunur { Analitik.olay("repeat_changed_from", ["kind": "entry"]) }
             dismiss()
         } catch {
             self.error = error.localizedDescription

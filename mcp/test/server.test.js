@@ -718,6 +718,38 @@ test("yalnızca bu ay atla, bu tarihten itibaren değiştir, Düzenli listesi", 
   assert.equal(d.netTry, 50000 - 22120);
 });
 
+test("iPhone düzenleme formu: bütün alanlarla bu tarihten itibaren (date gönderilmez)", async () => {
+  const sb = fakeSupabase();
+  const c = client(sb);
+  // Bugün 2026-10-18
+  await c.call("add_card", { name: "Bonus", cutoff_day: 10, due_day: 20 });
+  const kisi = (await c.call("list_people")).people[0].id;
+  const kart = (await c.call("list_cards")).cards[0].id;
+  const maas = await c.call("add_entry", { asset: "TRY", direction: "in", amount: 50000, description: "Maaş", date: "2026-07-15", repeat: 0 });
+  // HareketFormu.save: asset, direction, amount, description, person, from_date
+  const zam = await c.call("update_entry", { id: maas.entry.id, asset: "TRY", direction: "in", amount: 60000, description: "Maaş",
+    person: kisi, from_date: "2026-11-01" });
+  assert.equal(zam.error, undefined);
+  assert.equal(zam.previous.repeat.lastDate, "2026-10-15");
+  assert.equal(zam.entry.date, "2026-11-15");
+  assert.equal(zam.entry.amount, 60000);
+  // HarcamaFormu.args: description, amount, installments, card, person, category, tags (boş: null), from_date
+  const abone = await c.call("add_purchase", { description: "Müzik", amount: 100, card: kart, date: "2026-08-05", repeat: 0, category: "eglence" });
+  const yeni = await c.call("update_purchase", { id: abone.purchase.id, description: "Müzik", amount: 130, installments: 1, card: kart,
+    person: kisi, category: "eglence", tags: null, from_date: "2026-11-01" });
+  assert.equal(yeni.error, undefined);
+  assert.equal(yeni.previous.repeat.lastDate, "2026-10-05");
+  assert.equal(yeni.purchase.date, "2026-11-05");
+  assert.equal(yeni.purchase.total, 130);
+  assert.equal(yeni.purchase.card, "Bonus");
+  assert.equal(yeni.purchase.category, "eglence");
+  // Önizleme (dryRun): add_purchase from_date'siz, date ile
+  const on = await c.call("add_purchase", { description: "Müzik", amount: 130, installments: 1, card: kart, person: kisi,
+    category: "eglence", date: "2026-08-05", dry_run: true });
+  assert.equal(on.error, undefined);
+  assert.equal(on.saved, false);
+});
+
 test("harcama varlıktan: döviz / altın harcaması ve nakit harcama bakiyeden düşer; her N hafta / ayda bir tekrar", async () => {
   const sb = fakeSupabase();
   const c = client(sb);
