@@ -6,7 +6,7 @@
 # App Store sayfası görüntüleri ekran-goruntuleri dalından yükler (magaza.yml): bir özelliği denemek için elle
 # çalıştırırken "dal"a başka bir ad verilir (ör. ekran-karsilama), mağazanınkiler değişmez. "karsilama" yalnızca ilk
 # açılış akışını çeker (Türkçe ve İngilizce; koyu seçiliyse koyu tema da). "adimlar" yalnızca verilen adımları çeker
-# (Türkiye örnek verisiyle, Türkçe ve İngilizce): yeni bir ekranı bütün turları beklemeden görmek için.
+# (Türkiye örnek verisiyle, Türkçe ve İngilizce; koyu seçiliyse Türkçe koyu da): yeni bir ekranı bütün turları beklemeden görmek için.
 name: Ekran görüntüleri
 
 on:
@@ -96,6 +96,7 @@ jobs:
           if [ -n "$OZEL" ]; then
             tur "" light "$OZEL" $EK $TR
             tur en- light "$OZEL" $EK -AppleLanguages "(en)" -AppleLocale en_TR
+            if [ "${{ inputs.koyu }}" = "true" ]; then tur "" dark "$OZEL" $EK $TR; fi
             ls out
             # Telefondaki modelin örnek banka mesajlarını okuması (bilgi için; MesajZekasi.swift "-zeka-dene")
             xcrun simctl terminate "$UDID" app.cashfollow.ios 2>/dev/null || true
