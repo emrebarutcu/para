@@ -499,13 +499,18 @@ struct SegmentSecici: View {
             ForEach(parcalar) { p in
                 let secili = p.id == secim
                 Button { withAnimation(.snappy(duration: 0.2)) { secim = p.id } } label: {
-                    HStack(spacing: 6) {
-                        if let s = p.simge {
-                            Image(systemName: s).font(.footnote.weight(.bold))
-                                .foregroundStyle(secili ? (p.renk ?? Tema.ustMetin) : Tema.metin3)
+                    // Sığmazsa (Almancanın uzun adları) simgesiz, gerekirse biraz küçülerek
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) {
+                            if let s = p.simge {
+                                Image(systemName: s).font(.footnote.weight(.bold))
+                                    .foregroundStyle(secili ? (p.renk ?? Tema.ustMetin) : Tema.metin3)
+                            }
+                            Text(p.ad).font(.subheadline.weight(.semibold)).lineLimit(1)
                         }
-                        Text(p.ad).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(p.ad).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                     }
+                    .padding(.horizontal, 6)
                     .foregroundStyle(secili ? Tema.ustMetin : Tema.metin2)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
@@ -651,5 +656,21 @@ struct KapsamSecici: View {
             Text(L("Önceki tekrarlar {0} olarak kalır; seçtiğin günden sonraki ilk tekrardan yeni tutar geçerli.", eskiTutar))
                 .font(.footnote).foregroundStyle(Tema.metin3)
         }
+    }
+}
+
+// Yazılınca etiketi kaybolmayan alan: boşken yer tutucu, doluyken üstte küçük başlık (kur, birim fiyat: yalnızca
+// rakam kalınca neyin rakamı olduğu anlaşılmıyordu)
+struct EtiketliAlan: View {
+    let baslik: String
+    @Binding var metin: String
+    var klavye: UIKeyboardType = .decimalPad
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if !metin.isEmpty { FormEtiketi(baslik).transition(.opacity) }
+            TextField(baslik, text: $metin).keyboardType(klavye)
+        }
+        .animation(.snappy(duration: 0.2), value: metin.isEmpty)
     }
 }

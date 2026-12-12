@@ -450,7 +450,7 @@ struct BorcFormu: View {
                             .environment(\.locale, Bicim.locale)
                         if kredi {
                             Ayirici()
-                            TextField(L("Hesaba yatan tutar (isteğe bağlı)"), text: $cekilen).keyboardType(.decimalPad)
+                            EtiketliAlan(baslik: L("Hesaba yatan tutar (isteğe bağlı)"), metin: $cekilen)
                         }
                         if kisiler.count > 1 {
                             Ayirici()

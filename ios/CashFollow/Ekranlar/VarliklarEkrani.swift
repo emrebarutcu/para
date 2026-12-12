@@ -486,7 +486,7 @@ struct HareketFormu: View {
             TutarGirisi(metin: $amount, simge: "", isaret: direction == "in" ? "+" : "−",
                         renk: direction == "in" ? Tema.iyi : Tema.tehlike, odak: $tutarOdak)
             Ayirici()
-            TextField(L("Birim fiyat ({0}, boşsa bugünkü)", Bicim.homeSymbol), text: $price).keyboardType(.decimalPad)
+            EtiketliAlan(baslik: L("Birim fiyat ({0}, boşsa bugünkü)", Bicim.homeSymbol), metin: $price)
             if let k = karsilik { Text(k).font(.footnote).foregroundStyle(Tema.metin3).monospacedDigit() }
         }
     }
@@ -533,7 +533,7 @@ struct HareketFormu: View {
                       acik: $settle)
         if settle {
             Ayirici()
-            TextField(L("Kur ({0}, boşsa bugünkü)", Bicim.homeSymbol), text: $price).keyboardType(.decimalPad).font(.subheadline)
+            EtiketliAlan(baslik: L("Kur ({0}, boşsa bugünkü)", Bicim.homeSymbol), metin: $price).font(.subheadline)
         }
     }
 
