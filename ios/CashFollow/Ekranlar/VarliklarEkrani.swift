@@ -305,7 +305,8 @@ struct TekrarBitirFormu: View {
         switch secim {
         case "suresiz": a["repeat"] = 0
         case "bugun": a["repeat_until"] = Bicim.key(Date())
-        default: a["repeat_until"] = secim
+        // Zaten bittiği ay seçiliyse tam son günü: haftalık / günlük tekrar ay sonuna uzamasın (değiştirmeden Kaydet)
+        default: a["repeat_until"] = tekrar?.lastDate.flatMap { $0.hasPrefix(secim) ? $0 : nil } ?? secim
         }
         do {
             try model.write(tool, a)

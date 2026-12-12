@@ -2031,7 +2031,7 @@ export const TOOLS = [
   {
     name: "list_entries",
     title: "List asset entries",
-    description: "Lira / foreign currency / gold inflows and outflows and fund / stock buys and sales, newest first. A repeating entry is one item (amount each time) with its repeat details (label, times, processed, nextDate, lastDate = when it ends, null if never); with occurrences each time it happened is its own item. Fund / stock trades have type, price (TRY per unit at the trade), tradeValueTry and settledInTry (the amount left / entered the TRY balance).",
+    description: "Lira / foreign currency / gold inflows and outflows and fund / stock buys and sales, newest first. A repeating entry is one item (amount each time) with its repeat details (label, times, processed, nextDate, lastDate = when it ends, null if never); with occurrences each time it happened is its own item (one that hasn't started yet: once, on its first date). Fund / stock trades have type, price (TRY per unit at the trade), tradeValueTry and settledInTry (the amount left / entered the TRY balance).",
     inputSchema: obj({
       person: S.str("Only this person's entries (id or name)."),
       asset: ENTRY_ASSET,
@@ -2039,7 +2039,7 @@ export const TOOLS = [
       to: S.date("Only entries on or before this date (repeating ones: starting on or before it)."),
       search: S.str("Case-insensitive text to look for in the description."),
       repeating: S.bool("true: only repeating entries (with their repeat: next time, last time); false: only one-off ones."),
-      occurrences: S.bool("List each time a repeating entry happened (up to today and to) as its own item, on its own date, with occurrence (1 = the first time); times still to come are left out. One-off entries as they are. Like a statement, newest first."),
+      occurrences: S.bool("List each time a repeating entry happened (up to today and to) as its own item, on its own date, with occurrence (1 = the first time); times still to come are left out (a repeating one that hasn't started yet is listed once, as itself, on its first date). One-off entries as they are. Like a statement, newest first."),
       limit: S.int("Maximum number of entries (default 100).", 1, 1000),
     }),
     annotations: READ,
@@ -2058,7 +2058,7 @@ export const TOOLS = [
       // Tekrarlar: her biri kendi gününde (bugüne ve to'ya kadar)
       const upTo = args.to && args.to < ctx.today ? args.to : ctx.today;
       const all = !args.occurrences ? found.map(e => ({ e, date: e.date }))
-        : found.flatMap(e => V.repeatOf(e) == null ? [{ e, date: e.date }]
+        : found.flatMap(e => V.repeatOf(e) == null || e.date > upTo ? [{ e, date: e.date }]   // başlamamış tekrar: bir kez, ilk gününde
           : R.between(e, args.from && args.from > e.date ? args.from : e.date, upTo).map(x => ({ e, date: x.date, k: x.k })));
       all.sort((a, b) => b.date.localeCompare(a.date) || order.get(b.e.id) - order.get(a.e.id) || (b.k ?? 0) - (a.k ?? 0));
       const limit = intArg(args.limit, "limit", 1, 1000, 100);

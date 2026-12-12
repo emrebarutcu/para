@@ -159,11 +159,13 @@
 
   // Tekrarın day'de (dahil) bitmesi: son tekrar day ya da öncesi. → { n: o güne kadarki tekrar sayısı (atlananlar
   // dahil), fields: kayda yazılacak alanlar ({} tek seferlik; n MAX_REPEAT'i aşarsa null) }. n 0 ise kalan tekrar yoktur:
-  // kayıt silinmeli. Zaten daha önce bitiyorsa alanlar değişmez. Atlananlar korunur.
+  // kayıt silinmeli (o güne kadarkilerin hepsi atlanmışsa da: tek seferliğe dönen kayıt atlananı tutamaz, geri gelirdi).
+  // Zaten daha önce bitiyorsa alanlar değişmez. Atlananlar korunur.
   function endBy(x, day) {
     const r = rule(x);
     const n = reached(x, day);
     if (!r || !n) return { n, fields: n ? fields(x) : null };
+    if (!countUntil(x, day)) return { n: 0, fields: null };
     if (n > MAX_REPEAT) return { n, fields: null };
     return { n, fields: n === 1 ? {} : fields({ date: x.date, repeat: n, every: r.every, unit: r.unit, skip: skips(x) }) };
   }
@@ -172,31 +174,43 @@
   // başlayan yeni kayıt kalanları alır (N kezde kalan sayı, süresizde süresiz; atlananlar ikisine bölünür).
   // → { before: eski kaydın alanları ({} tek seferlik; null: from'dan önce tekrar yok, kaydın tamamı değişir),
   //     after: { date, …alanlar } (null: from'da ya da sonra tekrar kalmadı) }
+  // Bir parçanın bütün tekrarları atlanmışsa o parça yoktur (tek seferliğe dönen parça atlananı tutamaz, geri gelirdi).
   function split(x, from) {
     const r = rule(x);
     if (!r || !parse(from)) return { before: null, after: null };
-    const k = reached(x, fromDayNum(dayNum(from) - 1));
+    const prev = fromDayNum(dayNum(from) - 1);
+    const k = reached(x, prev);
     if (r.n && k >= r.n) return { before: fields(x), after: null };
     const date = dateAt(x, k), skip = skips(x);
-    const after = { date, ...fields({ date, repeat: r.n ? (r.n - k === 1 ? 1 : r.n - k) : 0, every: r.every, unit: r.unit, skip: skip.filter(d => d >= date) }) };
-    if (!k) return { before: null, after };
+    const kalan = r.n ? r.n - k - skip.filter(d => d >= date && rawBetween(x, d, d).length).length : 1;
+    const after = kalan <= 0 ? null
+      : { date, ...fields({ date, repeat: r.n ? (r.n - k === 1 ? 1 : r.n - k) : 0, every: r.every, unit: r.unit, skip: skip.filter(d => d >= date) }) };
+    if (!k || !countUntil(x, prev)) return { before: null, after };
     const before = k === 1 ? {} : fields({ date: x.date, repeat: k, every: r.every, unit: r.unit, skip: skip.filter(d => d < date) });
     return { before, after };
   }
 
-  // Atlananlara date eklenir (undo: çıkarılır) → yeni liste; date bu tekrarın günü değilse null
+  // N kezlik tekrarın gerçekten olacak tekrar sayısı (atlananlar hariç; ilerlemede countUntil'in karşılığı); süresizse null
+  function times(x) {
+    const r = rule(x);
+    if (!r || !r.n) return null;
+    return r.n - skips(x).filter(d => isSkipped(x, d)).length;
+  }
+
+  // Atlananlara date eklenir (undo: çıkarılır) → yeni liste; date bu tekrarın günü değilse null. Liste kesilmez:
+  // MAX_SKIP'i aşıyorsa çağıran reddeder (kesilse en eski atlanan sessizce geri gelirdi).
   function withSkip(x, date, undo = false) {
     if (!rule(x) || !rawBetween(x, date, date).length) return null;
     const set = new Set(skips(x));
     if (undo) set.delete(date); else set.add(date);
-    return [...set].sort().slice(-MAX_SKIP);
+    return [...set].sort();
   }
 
   // "YYYY-MM" ya da "YYYY-MM-DD" → o ayın son günü ya da o gün; geçersizse null
   function endOf(v) {
     const s = String(v ?? "");
     const m = /^(\d{4})-(\d{2})$/.exec(s);
-    if (m) return monthDate(Number(m[1]) * 12 + Number(m[2]) - 1, 31);
+    if (m) return Number(m[2]) >= 1 && Number(m[2]) <= 12 ? monthDate(Number(m[1]) * 12 + Number(m[2]) - 1, 31) : null;
     const p = parse(s);
     return p && s.length === 10 && fromDayNum(dayNum(s)) === s ? s : null;
   }
@@ -224,7 +238,7 @@
     return r ? (r.every === 1 ? D.t(`/${UNIT_NAMES[r.unit]}`) : D.t(`/{0} ${UNIT_NAMES[r.unit]}`, r.every)) : "";
   }
 
-  const api = { MAX_REPEAT, MAX_EVERY, MAX_SKIP, UNITS, UNIT_NAMES, UNIT_IN, count, every, unit, rule, skips, fields, dateAt, reached, countUntil, rawBetween, between, isSkipped, lastDate, nextDate, endBy, split, withSkip, endOf, perMonth, label, per };
+  const api = { MAX_REPEAT, MAX_EVERY, MAX_SKIP, UNITS, UNIT_NAMES, UNIT_IN, count, every, unit, rule, skips, fields, dateAt, reached, countUntil, rawBetween, between, isSkipped, lastDate, nextDate, endBy, split, times, withSkip, endOf, perMonth, label, per };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Tekrar = api;
 })(this);

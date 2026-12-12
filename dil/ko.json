@@ -1801,5 +1801,6 @@
  "Değişiklik": "변경",
  "{0} geri alındı": "{0} 되돌림",
  "Bu tarihten sonra tekrar yok.": "이 날짜 이후 회차가 없습니다.",
- "{0} tarihinden itibaren güncellendi": "{0}부터 업데이트됨"
+ "{0} tarihinden itibaren güncellendi": "{0}부터 업데이트됨",
+ "En fazla {0} tekrar atlanabilir.": "최대 {0}회까지 건너뛸 수 있습니다."
 }

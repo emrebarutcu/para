@@ -1801,5 +1801,6 @@
  "Değişiklik": "Change",
  "{0} geri alındı": "{0} restored",
  "Bu tarihten sonra tekrar yok.": "No times after this date.",
- "{0} tarihinden itibaren güncellendi": "Updated from {0} on"
+ "{0} tarihinden itibaren güncellendi": "Updated from {0} on",
+ "En fazla {0} tekrar atlanabilir.": "You can skip at most {0} times."
 }

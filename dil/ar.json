@@ -1801,5 +1801,6 @@
  "Değişiklik": "التغيير",
  "{0} geri alındı": "تمت استعادة {0}",
  "Bu tarihten sonra tekrar yok.": "لا توجد مرات بعد هذا التاريخ.",
- "{0} tarihinden itibaren güncellendi": "تم التحديث اعتبارًا من {0}"
+ "{0} tarihinden itibaren güncellendi": "تم التحديث اعتبارًا من {0}",
+ "En fazla {0} tekrar atlanabilir.": "يمكنك تخطي {0} مرة كحد أقصى."
 }

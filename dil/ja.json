@@ -1801,5 +1801,6 @@
  "Değişiklik": "変更",
  "{0} geri alındı": "{0}を元に戻しました",
  "Bu tarihten sonra tekrar yok.": "この日以降の回はありません。",
- "{0} tarihinden itibaren güncellendi": "{0}から更新しました"
+ "{0} tarihinden itibaren güncellendi": "{0}から更新しました",
+ "En fazla {0} tekrar atlanabilir.": "スキップできるのは最大{0}回です。"
 }

@@ -1801,5 +1801,6 @@
  "Değişiklik": "Cambio",
  "{0} geri alındı": "{0} restaurada",
  "Bu tarihten sonra tekrar yok.": "No hay veces después de esta fecha.",
- "{0} tarihinden itibaren güncellendi": "Actualizado desde el {0}"
+ "{0} tarihinden itibaren güncellendi": "Actualizado desde el {0}",
+ "En fazla {0} tekrar atlanabilir.": "Puedes saltar como máximo {0} veces."
 }

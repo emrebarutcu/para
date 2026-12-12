@@ -1801,5 +1801,6 @@
  "Değişiklik": "Wijziging",
  "{0} geri alındı": "{0} hersteld",
  "Bu tarihten sonra tekrar yok.": "Geen keren na deze datum.",
- "{0} tarihinden itibaren güncellendi": "Bijgewerkt vanaf {0}"
+ "{0} tarihinden itibaren güncellendi": "Bijgewerkt vanaf {0}",
+ "En fazla {0} tekrar atlanabilir.": "Je kunt maximaal {0} keer overslaan."
 }

@@ -252,7 +252,8 @@
       const m = V.toTry(Math.abs(e.amount) * R.perMonth(e), e.asset, rates, home);
       out.push({ kind: "entry", item: e, in: e.amount > 0, amount: Math.abs(e.amount), asset: e.asset, next, monthly: m });
     }
-    for (const p of known(state).purchases) {
+    // Hesaba katılmayan kartın abonelikleri sayılmaz (recurring gibi)
+    for (const p of paying(state, known(state).purchases)) {
       if (!mine(p) || !T.repeats(p)) continue;
       const next = R.nextDate(p, today);
       if (!next) continue;
@@ -261,9 +262,9 @@
     }
     out.sort((a, b) => a.next.localeCompare(b.next) || b.amount - a.amount);
     // Aylık toplamlara, aynı adla süren eskisinin yerine sonra başlayacak olan (ör. Ocak'tan zamlı maaş: "bu tarihten
-    // itibaren") girmez; eskisi bitince o sayılır
-    const key = x => `${x.in}|${K.keyOf(x.item.desc)}`;
-    for (const x of out) x.later = x.item.date > today && out.some(y => y !== x && key(y) === key(x) && y.item.date < x.item.date);
+    // itibaren") girmez; eskisi bitince o sayılır. Aynı kişinin, aynı birimde, aynı adlı olanı (adsızlar eşleşmez)
+    const key = x => K.keyOf(x.item.desc) ? `${x.in}|${x.item.personId}|${x.asset}|${K.keyOf(x.item.desc)}` : null;
+    for (const x of out) x.later = x.item.date > today && key(x) != null && out.some(y => y !== x && key(y) === key(x) && y.item.date < x.item.date);
     const sum = side => out.filter(x => x.in === side && x.monthly != null && !x.later).reduce((s, x) => s + x.monthly, 0);
     const income = sum(true), spending = sum(false);
     return { items: out, totals: { income, spending, net: income - spending } };

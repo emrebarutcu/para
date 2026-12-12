@@ -1801,5 +1801,6 @@
  "Değişiklik": "Änderung",
  "{0} geri alındı": "{0} wiederhergestellt",
  "Bu tarihten sonra tekrar yok.": "Nach diesem Datum gibt es keine Termine.",
- "{0} tarihinden itibaren güncellendi": "Ab {0} aktualisiert"
+ "{0} tarihinden itibaren güncellendi": "Ab {0} aktualisiert",
+ "En fazla {0} tekrar atlanabilir.": "Es können höchstens {0} Termine übersprungen werden."
 }

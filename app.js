@@ -2416,13 +2416,13 @@ function purchaseRow({ p, pays, plan, left, paid, next }, today) {
   for (const t of Tb.tags(p.tags) || []) meta.append(tagLink(t));
   main.append(meta);
   if (rule?.n) {
-    const done = R.countUntil(p, today);
+    const done = R.countUntil(p, today), total = R.times(p);   // atlananlar ikisinde de yok: bitince dolu
     const prog = el("div", "progress");
     const bar = el("div", "bar");
     const fill = el("span");
-    fill.style.width = `${(done / rule.n) * 100}%`;
+    fill.style.width = `${total ? (done / total) * 100 : 100}%`;
     bar.append(fill);
-    prog.append(bar, el("span", "", L("{0}/{1} tekrar", done, rule.n)));
+    prog.append(bar, el("span", "", L("{0}/{1} tekrar", done, total)));
     main.append(prog);
   } else if (plan > 1 && !rule) {
     const prog = el("div", "progress");
@@ -3178,7 +3178,8 @@ function renderAssets() {
   const items = [...mine.map(e => ({ e })), ...mineSpends.map(p => ({ p }))];
   const moves = items.flatMap(x => {
     const rec = x.e ?? x.p;
-    if (!repeats(x)) return [{ ...x, at: T.parseDate(rec.date) ? rec.date : "" }];
+    // Henüz başlamamış tekrar bir kez, ilk gününde (yoksa eklendiği listede görünmezdi)
+    if (!repeats(x) || rec.date > today) return [{ ...x, at: T.parseDate(rec.date) ? rec.date : "" }];
     return R.between(rec, rec.date, today).map(o => ({ ...x, at: o.date, k: o.k }));
   }).sort((a, b) => b.at.localeCompare(a.at) || order.get((b.e ?? b.p).id) - order.get((a.e ?? a.p).id) || (b.k ?? 0) - (a.k ?? 0));
 
@@ -3520,13 +3521,13 @@ function entryRow(e, r, today, at = null) {
   if (n != null) meta.append(el("span", "", repeatMeta(e, at)));
   main.append(meta);
   if (n && !at) {
-    const done = V.processedCount(e, today);
+    const done = V.processedCount(e, today), total = R.times(e) ?? n;   // atlananlar ikisinde de yok
     const prog = el("div", "progress");
     const bar = el("div", "bar");
     const fill = el("span");
-    fill.style.width = `${(done / n) * 100}%`;
+    fill.style.width = `${total ? (done / total) * 100 : 100}%`;
     bar.append(fill);
-    prog.append(bar, el("span", "", L("{0}/{1} işlendi", done, n)));
+    prog.append(bar, el("span", "", L("{0}/{1} işlendi", done, total)));
     main.append(prog);
   }
 
@@ -4282,6 +4283,7 @@ function skipRepeat(box, id, date, undo = false) {
   const cur = state[list].find(x => x.id === id);
   const skip = cur && R.withSkip(cur, date, undo);
   if (!skip) return;
+  if (!undo && skip.length > R.MAX_SKIP) return toast(L("En fazla {0} tekrar atlanabilir.", R.MAX_SKIP));
   const { skip: _, ...rest } = cur;
   const next = skip.length ? { ...rest, skip } : rest;
   state[list] = state[list].map(x => (x.id === id ? next : x));
@@ -4289,7 +4291,10 @@ function skipRepeat(box, id, date, undo = false) {
   render();
   toast(undo ? L("{0} geri alındı", fmtDay(date)) : L("{0} atlandı", fmtDay(date)));
   window.Analitik?.event(undo ? "repeat_unskipped" : "repeat_skipped", { kind: list === "entries" ? "entry" : "purchase" });
-  renderRepeat(box, next);
+  // Yalnızca atla / geri al ve kapsam araçları yenilenir: formdaki kaydedilmemiş sıklık, kaç kez, son ay kalır
+  const eski = box.querySelector(".rep-tools");
+  const yeni = repeatTools(box, next, null, T.todayKey());
+  if (eski) eski.replaceWith(yeni); else box.append(yeni);
   syncChecked(box.closest("form"));
   if (box === els.entryRepeat) updateEntryForm(); else updatePurchasePreview();
 }
@@ -4557,7 +4562,7 @@ function renderPurchaseStatus(p) {
   if (!p) return;
   const today = T.todayKey();
   if (T.repeats(p)) {
-    const n = R.rule(p).n, done = R.countUntil(p, today), next = R.nextDate(p, today);
+    const n = R.times(p), done = R.countUntil(p, today), next = R.nextDate(p, today);   // atlananlar hariç
     els.purchaseStatus.textContent = [L("{0} kez işlendi", `${done}${n ? `/${n}` : ""}`), next ? L("sonraki {0}", fmtDay(next)) : L("bitti")].join(" · ");
     return;
   }
@@ -4805,7 +4810,9 @@ function collectPurchase() {
   const total = f.per.value === "1" && count > 1 && !bnpl && !bonus ? Math.round(amount * count * 100) / 100 : amount;
   const p = { desc, cardId: foreign ? null : f.card.value || null, count, total };
   if (foreign) p.asset = asset;
-  Object.assign(p, rep.repeat != null && editing ? R.fields({ date, ...rep, skip: R.skips(editing) }) : rep);
+  // Atlananlar kalır: düzenlenen harcamanın ya da harcamaya dönüşen eski çıkışın (yoksa dönüşümde kaybolup geri gelirdi)
+  const skipFrom = editing ?? (convertingEntryId ? state.entries.find(x => x.id === convertingEntryId) : null);
+  Object.assign(p, rep.repeat != null && skipFrom ? R.fields({ date, ...rep, skip: R.skips(skipFrom) }) : rep);
   if (bonus) p.bonus = true;
   if (bnpl) {
     p.bnpl = bnpl;
