@@ -4309,6 +4309,7 @@ function repeatFrom(f) {
 // son tekrarın günüdür. → { old (null: from'dan önce tekrar yok), next (null: rec tek seferlik ya da kalan yok) } ya da null
 function splitRecord(cur, rec, from) {
   const sp = R.split(cur, from);
+  if (sp.fazla) return { fazla: true };   // öncesinde MAX_REPEAT'ten çok tekrar: bölünemez
   if (!sp.after) return null;
   const strip = ({ repeat, every, unit, skip, ...rest }) => rest;
   const r = R.rule(rec);
@@ -5076,6 +5077,7 @@ els.purchaseForm.addEventListener("submit", e => {
   const from = cur && T.repeats(cur) ? repeatFrom(els.purchaseForm.elements) : null;
   const split = from ? splitRecord(cur, { personId, ...p }, from) : null;
   if (from && !split) { els.purchasePreview.replaceChildren(el("div", "warn", L("Bu tarihten sonra tekrar yok."))); return; }
+  if (split?.fazla) { els.purchasePreview.replaceChildren(el("div", "warn", L("Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.", R.MAX_REPEAT))); return; }
   if (split) {
     // Bu tarihten itibaren: öncekiler eski haliyle kalır
     state.installments = applySplit(state.installments, cur, split);
@@ -5934,6 +5936,7 @@ els.entryForm.addEventListener("submit", ev => {
     // Bu tarihten itibaren: öncekiler eski haliyle kalır
     const res = splitRecord(cur, e, from);
     if (!res) { els.entryPreview.replaceChildren(el("div", "warn", L("Bu tarihten sonra tekrar yok."))); return; }
+    if (res.fazla) { els.entryPreview.replaceChildren(el("div", "warn", L("Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.", R.MAX_REPEAT))); return; }
     state.entries = applySplit(state.entries, cur, res);
   } else if (editingEntryId) {
     state.entries = state.entries.map(x => (x.id === editingEntryId ? { id: x.id, ...e } : x));

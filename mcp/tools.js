@@ -215,6 +215,7 @@ function splitArgs(cur, args) {
   if (!R.rule(cur) || !T.parseDate(cur.date)) fail("from_date is for a repeating one: this doesn't repeat.");
   if (args.date !== undefined) fail("from_date decides where the changed part starts: leave out date.");
   const sp = R.split(cur, args.from_date);
+  if (sp.fazla) fail(`It happened more than ${R.MAX_REPEAT} times before ${args.from_date}; one entry can't keep that many. Change all of its times instead (leave out from_date).`);
   if (!sp.after) fail(`It doesn't repeat on or after ${args.from_date}; nothing to change from then.`);
   const base = { ...withoutRepeat(cur), ...sp.after };
   return { old: sp.before && { ...withoutRepeat(cur), ...sp.before }, base };

@@ -173,7 +173,8 @@
   // "Bu tarihten itibaren": from'dan önceki tekrarlar eski kayıtta kalır; from'da ya da sonra gelen ilk tekrardan
   // başlayan yeni kayıt kalanları alır (N kezde kalan sayı, süresizde süresiz; atlananlar ikisine bölünür).
   // → { before: eski kaydın alanları ({} tek seferlik; null: from'dan önce tekrar yok, kaydın tamamı değişir),
-  //     after: { date, …alanlar } (null: from'da ya da sonra tekrar kalmadı) }
+  //     after: { date, …alanlar } (null: from'da ya da sonra tekrar kalmadı), fazla: true (from'dan önce MAX_REPEAT'ten
+  //     çok tekrar var: bölünemez, ikisi de null) }
   // Bir parçanın bütün tekrarları atlanmışsa o parça yoktur (tek seferliğe dönen parça atlananı tutamaz, geri gelirdi).
   function split(x, from) {
     const r = rule(x);
@@ -181,10 +182,16 @@
     const prev = fromDayNum(dayNum(from) - 1);
     const k = reached(x, prev);
     if (r.n && k >= r.n) return { before: fields(x), after: null };
+    // Eski parça MAX_REPEAT'ten çok tekrar tutamaz (ör. 2 yıldır günlük): bölünmez (yoksa tek seferliğe döner, geçmiş silinirdi)
+    if (k > MAX_REPEAT) return { before: null, after: null, fazla: true };
     const date = dateAt(x, k), skip = skips(x);
     const kalan = r.n ? r.n - k - skip.filter(d => d >= date && rawBetween(x, d, d).length).length : 1;
+    // Yeni kaydın günü kısa ayda son güne çekilmiş olabilir (31 → 30 Nisan; sonrakiler 30'unda): atlananlar aynı sıradaki
+    // tekrarın gününe taşınır (yoksa 31 Temmuz'daki atlama yeni kayıtta 30 Temmuz'a denk gelmez, ay geri gelirdi)
+    const yeni = { date, repeat: 0, every: r.every, unit: r.unit };
+    const tasi = d => { const o = rawBetween(x, d, d)[0]; return o ? dateAt(yeni, o.k - k) : d; };
     const after = kalan <= 0 ? null
-      : { date, ...fields({ date, repeat: r.n ? (r.n - k === 1 ? 1 : r.n - k) : 0, every: r.every, unit: r.unit, skip: skip.filter(d => d >= date) }) };
+      : { date, ...fields({ date, repeat: r.n ? (r.n - k === 1 ? 1 : r.n - k) : 0, every: r.every, unit: r.unit, skip: skip.filter(d => d >= date).map(tasi) }) };
     if (!k || !countUntil(x, prev)) return { before: null, after };
     const before = k === 1 ? {} : fields({ date: x.date, repeat: k, every: r.every, unit: r.unit, skip: skip.filter(d => d < date) });
     return { before, after };

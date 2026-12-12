@@ -1802,5 +1802,6 @@
  "{0} geri alındı": "{0}を元に戻しました",
  "Bu tarihten sonra tekrar yok.": "この日以降の回はありません。",
  "{0} tarihinden itibaren güncellendi": "{0}から更新しました",
- "En fazla {0} tekrar atlanabilir.": "スキップできるのは最大{0}回です。"
+ "En fazla {0} tekrar atlanabilir.": "スキップできるのは最大{0}回です。",
+ "Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.": "この日より前に{0}回を超えて繰り返しているため、分割できません。すべての回を変更してください。"
 }

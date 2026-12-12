@@ -1802,5 +1802,6 @@
  "{0} geri alındı": "{0} restaurada",
  "Bu tarihten sonra tekrar yok.": "No hay veces después de esta fecha.",
  "{0} tarihinden itibaren güncellendi": "Actualizado desde el {0}",
- "En fazla {0} tekrar atlanabilir.": "Puedes saltar como máximo {0} veces."
+ "En fazla {0} tekrar atlanabilir.": "Puedes saltar como máximo {0} veces.",
+ "Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.": "Se repitió más de {0} veces antes de esta fecha, así que no se puede dividir. Cambia todas sus repeticiones."
 }

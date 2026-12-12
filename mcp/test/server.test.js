@@ -758,6 +758,28 @@ test("tekrar QA: atlanan geri gelmez, atlama sınırı, takip dışı kart, ayn�
   assert.deepEqual(olan.entries.map(e => [e.date, e.occurrence ?? null]), [["2026-11-10", null]]);
 });
 
+test("tekrar QA: ayın 31'i kısa aya bölününce atlanan geri gelmez; 600'den çok tekrar bölünmez", async () => {
+  const sb = fakeSupabase();
+  const c = client(sb);
+  // Ayın 31'inde maaş; 31 Ocak atlandı; Kasım'dan itibaren zam (yeni kayıt 30 Kasım'dan başlar): Ocak yine gelmez
+  const maas = await c.call("add_entry", { asset: "TRY", direction: "in", amount: 50000, description: "Maaş", date: "2026-08-31", repeat: 12 });
+  await c.call("skip_repeat", { id: maas.entry.id, date: "2027-01-31" });
+  const zam = await c.call("update_entry", { id: maas.entry.id, amount: 60000, from_date: "2026-11-01" });
+  assert.equal(zam.error, undefined);
+  assert.equal(zam.entry.date, "2026-11-30");
+  const aylar = (await c.call("list_entries", { occurrences: true, to: "2027-02-28" })).entries.map(e => e.date.slice(0, 7));
+  assert.equal(aylar.includes("2027-01"), false);
+  assert.equal(zam.entry.repeat.times, 9);
+  assert.deepEqual(zam.entry.repeat.skipped.map(d => d.slice(0, 7)), ["2027-01"]);
+  // 2 yıldır günlük: öncesi 600'den çok tekrar, tek kayıtta tutulamaz; geçmişi silmeden reddedilir
+  const kahve = await c.call("add_entry", { asset: "TRY", direction: "out", amount: 10, description: "Kahve", date: "2024-10-01", repeat: 0, repeat_unit: "day" });
+  const bol = await c.call("update_entry", { id: kahve.entry.id, amount: 12, from_date: "2026-10-01" });
+  assert.match(bol.error, /more than 600 times/);
+  const kayit = sb.db.entries.find(r => r.id === kahve.entry.id);
+  assert.equal(kayit.repeat_count, 0);
+  assert.equal(Number(kayit.amount), -10);
+});
+
 test("iPhone düzenleme formu: bütün alanlarla bu tarihten itibaren (date gönderilmez)", async () => {
   const sb = fakeSupabase();
   const c = client(sb);

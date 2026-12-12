@@ -1802,5 +1802,6 @@
  "{0} geri alındı": "{0} hersteld",
  "Bu tarihten sonra tekrar yok.": "Geen keren na deze datum.",
  "{0} tarihinden itibaren güncellendi": "Bijgewerkt vanaf {0}",
- "En fazla {0} tekrar atlanabilir.": "Je kunt maximaal {0} keer overslaan."
+ "En fazla {0} tekrar atlanabilir.": "Je kunt maximaal {0} keer overslaan.",
+ "Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.": "Het is vóór deze datum meer dan {0} keer herhaald en kan niet worden gesplitst. Wijzig in plaats daarvan alle herhalingen."
 }

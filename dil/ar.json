@@ -1802,5 +1802,6 @@
  "{0} geri alındı": "تمت استعادة {0}",
  "Bu tarihten sonra tekrar yok.": "لا توجد مرات بعد هذا التاريخ.",
  "{0} tarihinden itibaren güncellendi": "تم التحديث اعتبارًا من {0}",
- "En fazla {0} tekrar atlanabilir.": "يمكنك تخطي {0} مرة كحد أقصى."
+ "En fazla {0} tekrar atlanabilir.": "يمكنك تخطي {0} مرة كحد أقصى.",
+ "Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.": "تكرّر أكثر من {0} مرة قبل هذا التاريخ، لذا لا يمكن تقسيمه. غيّر كل تكراراته بدلًا من ذلك."
 }

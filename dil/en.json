@@ -1802,5 +1802,6 @@
  "{0} geri alındı": "{0} restored",
  "Bu tarihten sonra tekrar yok.": "No times after this date.",
  "{0} tarihinden itibaren güncellendi": "Updated from {0} on",
- "En fazla {0} tekrar atlanabilir.": "You can skip at most {0} times."
+ "En fazla {0} tekrar atlanabilir.": "You can skip at most {0} times.",
+ "Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.": "It repeated more than {0} times before this date, so it can't be split. Change all of its times instead."
 }
