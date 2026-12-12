@@ -386,17 +386,19 @@ struct HareketFormu: View {
                     Kart { tutarBolumu }
                     tekrarBolumu
                     if gercekTur == .doviz { Kart { odemeBolumu } }
-                    Kart {
-                        DatePicker(L("Tarih"), selection: $date, displayedComponents: .date)
-                            .environment(\.locale, Bicim.locale)
+                    if !bolunur || people.count > 1 { Kart {
+                        if !bolunur {   // bu tarihten itibaren: ilk tarih değişmez, tarihi kapsam seçicide
+                            DatePicker(L("Tarih"), selection: $date, displayedComponents: .date)
+                                .environment(\.locale, Bicim.locale)
+                        }
                         if people.count > 1 {
-                            Ayirici()
+                            if !bolunur { Ayirici() }
                             FormEtiketi(L("Kimin"))
                             KisiCipleri(kisiler: people, secim: $person)
                         }
                     }
                     .font(.subheadline)
-                    .tint(Tema.metin)
+                    .tint(Tema.metin) }
                     HataMetni(text: error)
                     AltKaydet(eksik: eksik) { Task { await save() } }
                 }
@@ -490,14 +492,14 @@ struct HareketFormu: View {
     }
 
     // Tekrar: yeni ya da tekrarsız harcamada anahtar; tekrarlayanda etiketi ve "Tekrarı bitir"
+    // Tekrarlayan kaydın kartı her türde (döviz maaşı da tekrarlayabilir); yeni kayıtta tekrar anahtarı gelir / giderde
     @ViewBuilder private var tekrarBolumu: some View {
-        if gercekTur == .gelir || gercekTur == .gider {
-            if let t = duzenle?.repeat {
+        if let t = duzenle?.repeat {
                 Kart {
                     HStack(spacing: 12) {
                         Image(systemName: "repeat").font(.subheadline.weight(.semibold)).foregroundStyle(Tema.ustMetin)
                             .frame(width: 34, height: 34)
-                            .background(gercekTur == .gelir ? Tema.iyi : Tema.tehlike, in: Circle())
+                            .background(direction == "in" ? Tema.iyi : Tema.tehlike, in: Circle())
                         VStack(alignment: .leading, spacing: 2) {
                             Text(t.label ?? L("Tekrar")).font(.subheadline.weight(.semibold))
                             Text([t.lastDate.map { L("son {0}", Bicim.day($0)) } ?? L("süresiz"), t.nextDate.map { L("sonraki {0}", Bicim.day($0)) }]
@@ -509,15 +511,15 @@ struct HareketFormu: View {
                     }
                     if let e = duzenle, (t.processed ?? 0) > 0, t.nextDate != nil {
                         Ayirici()
-                        KapsamSecici(kapsam: $kapsam, tarih: $kapsamTarihi, eskiTutar: Bicim.amount(e.amount, asset: e.asset))
+                        KapsamSecici(kapsam: $kapsam, tarih: $kapsamTarihi, eskiTutar: Bicim.amount(e.amount, asset: e.asset),
+                                     ilk: Bicim.date(e.firstDate ?? e.date) ?? Date(), son: t.lastDate.flatMap(Bicim.date))
                     }
                 }
-            } else {
+        } else if gercekTur == .gelir || gercekTur == .gider {
                 Kart {
                     SecenekSatiri(simge: "repeat", renk: gercekTur == .gelir ? Tema.iyi : Tema.tehlike,
                                   baslik: tekrarEtiketi, aciklama: tekrarAlti, acik: $monthly)
                 }
-            }
         }
     }
 
@@ -639,6 +641,9 @@ struct HareketFormu: View {
 
     private var valid: Bool { eksik == nil }
 
+    // Tekrarı başlamış, süren kayıtta "Bu tarihten itibaren" seçili: kayıt o günden ikiye bölünür
+    private var bolunur: Bool { duzenle?.repeat?.nextDate != nil && (duzenle?.repeat?.processed ?? 0) > 0 && kapsam == "from" }
+
     // Kaydetmek için ne eksik (alttaki düğmede yazar)
     private var eksik: String? {
         if gercekTur == .piyasa && ticker.trimmingCharacters(in: .whitespaces).isEmpty { return kind == "FON" ? L("Fon kodunu yaz") : L("Hisse kodunu yaz") }
@@ -660,7 +665,6 @@ struct HareketFormu: View {
             if let n = sablon?.every, n != 1 { a["repeat_every"] = n }
         }
         // Bu tarihten itibaren: kayıt ikiye bölünür; ilk tarih değişmez (araç date ile birlikte almaz)
-        let bolunur = duzenle?.repeat?.nextDate != nil && (duzenle?.repeat?.processed ?? 0) > 0 && kapsam == "from"
         if bolunur { a["from_date"] = Bicim.key(kapsamTarihi); a["date"] = nil }
         if gercekTur == .doviz { a["settle"] = settle }
         if let p = Bicim.parse(price), p > 0, market || (gercekTur == .doviz && settle) { a["price"] = p }

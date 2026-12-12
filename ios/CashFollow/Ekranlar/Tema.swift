@@ -629,6 +629,8 @@ struct KapsamSecici: View {
     @Binding var kapsam: String       // "all" | "from"
     @Binding var tarih: Date
     let eskiTutar: String             // öncekilerin kalacağı tutar (açıklamada)
+    let ilk: Date                     // ilk tekrarın günü
+    let son: Date?                    // son tekrarın günü (süresizse yok): sonrası seçilemez
 
     var body: some View {
         FormEtiketi(L("Değişiklik"))
@@ -637,9 +639,15 @@ struct KapsamSecici: View {
             .init(id: "from", ad: L("Bu tarihten itibaren"), simge: "calendar.badge.clock"),
         ], secim: $kapsam)
         if kapsam == "from" {
-            DatePicker(L("Bu tarihten itibaren"), selection: $tarih, displayedComponents: .date)
-                .environment(\.locale, Bicim.locale)
-                .font(.subheadline).tint(Tema.metin)
+            Group {
+                if let son, son >= ilk {
+                    DatePicker(L("Bu tarihten itibaren"), selection: $tarih, in: ilk...son, displayedComponents: .date)
+                } else {
+                    DatePicker(L("Bu tarihten itibaren"), selection: $tarih, in: ilk..., displayedComponents: .date)
+                }
+            }
+            .environment(\.locale, Bicim.locale)
+            .font(.subheadline).tint(Tema.metin)
             Text(L("Önceki tekrarlar {0} olarak kalır; seçtiğin günden sonraki ilk tekrardan yeni tutar geçerli.", eskiTutar))
                 .font(.footnote).foregroundStyle(Tema.metin3)
         }

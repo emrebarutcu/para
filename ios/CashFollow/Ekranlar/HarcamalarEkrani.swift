@@ -649,7 +649,10 @@ struct HarcamaFormu: View {
 
                     // Tekrarlayanı düzenlerken: bütün tekrarlar ya da bu tarihten itibaren (öncekiler eski tutarla kalır)
                     if let p = duzenle, bolunebilir {
-                        Kart { KapsamSecici(kapsam: $kapsam, tarih: $kapsamTarihi, eskiTutar: Bicim.amount(p.total, asset: p.asset)) }
+                        Kart {
+                            KapsamSecici(kapsam: $kapsam, tarih: $kapsamTarihi, eskiTutar: Bicim.amount(p.total, asset: p.asset),
+                                         ilk: p.date.flatMap(Bicim.date) ?? Date(), son: p.repeat?.lastDate.flatMap(Bicim.date))
+                        }
                     }
 
                     Kart {
@@ -742,6 +745,7 @@ struct HarcamaFormu: View {
                     Kart {
                         DatePicker(L("Tarih"), selection: $date, displayedComponents: .date)
                             .environment(\.locale, Bicim.locale)
+                            .disabled(bolunebilir && kapsam == "from")   // bu tarihten itibaren: ilk tarih değişmez
                         if people.count > 1 {
                             Ayirici()
                             HStack {

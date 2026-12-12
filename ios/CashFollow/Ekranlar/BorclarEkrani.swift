@@ -482,6 +482,7 @@ struct BorcFormu: View {
             .onAppear {
                 kisiler = (try? model.read("list_people") as KisiListesi)?.people ?? []
                 if kisi.isEmpty { kisi = kisiler.first?.id ?? "ben" }
+                if tutar.isEmpty, Ornek.galeri == nil, Ornek.tur == nil { tutarOdak = true }   // önce tutar
             }
         }
     }

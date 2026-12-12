@@ -102,10 +102,12 @@ jobs:
             tur "" light "$OZEL" $EK $TR
             tur en- light "$OZEL" $EK -AppleLanguages "(en)" -AppleLocale en_TR
             if [ "${{ inputs.koyu }}" = "true" ]; then tur "" dark "$OZEL" $EK $TR; fi
+            set -f   # elle girilen dillerde * gibi karakterler dosya adına açılmasın
             for d in $DILLER; do
               case "$d" in *[!a-z]*) echo "geçersiz dil: $d"; continue ;; esac
               tur "$d-" light "$OZEL" $EK -AppleLanguages "($d)" -AppleLocale "${d}_TR"
             done
+            set +f
             ls out
             # Telefondaki modelin örnek banka mesajlarını okuması (bilgi için; MesajZekasi.swift "-zeka-dene")
             xcrun simctl terminate "$UDID" app.cashfollow.ios 2>/dev/null || true
