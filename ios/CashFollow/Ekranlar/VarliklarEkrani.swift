@@ -348,6 +348,7 @@ struct HareketFormu: View {
     var tur: HareketTuru = .gelir
     var duzenle: Hareket? = nil
     var maas = false     // Başlarken'in maaş adımı: "Maaş" yazılı, her ay tekrarlar
+    var ornek: [String: String]? = nil   // yalnızca ekran görüntüleri (-galeri): dolu form (amount, price, kind, direction, ticker, kapsam)
     @State private var yuklendi = false
     @State private var kind = Bicim.home     // ana para birimi, diğer para birimleri, GAU, FON, BIST
     @State private var ticker = ""
@@ -609,6 +610,7 @@ struct HareketFormu: View {
             settle = e.settledInTry ?? false
             if let p = e.price { price = p.formatted(.number.locale(Bicim.locale).grouping(.never).precision(.fractionLength(0...4))) }
             if let p = people.first(where: { $0.name == e.person }) { person = p.id }
+            ornekUygula()
             return
         }
         if tur == .gelir, !maas { sablonlar = model.motor?.presets(side: "in") ?? [] }
@@ -621,6 +623,18 @@ struct HareketFormu: View {
         case .piyasa: kind = "FON"
         }
         if tur != .piyasa, Ornek.galeri == nil, Ornek.tur == nil { tutarOdak = true }   // yeni kayıtta önce tutar
+        ornekUygula()
+    }
+
+    private func ornekUygula() {
+        guard let o = ornek else { return }
+        if let v = o["kind"] { kind = v }
+        if let v = o["direction"] { direction = v }
+        if let v = o["ticker"] { ticker = v }
+        if let v = o["amount"] { amount = v }
+        if let v = o["price"] { price = v }
+        if let v = o["desc"] { desc = v }
+        if let v = o["kapsam"] { kapsam = v }
     }
 
     private var valid: Bool { eksik == nil }

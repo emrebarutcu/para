@@ -372,7 +372,16 @@ struct BorcFormu: View {
     @State private var hata: String?
 
     // baslangic: + menüsünden gelen tür (borrowed, lent, loan)
-    init(baslangic: String = "borrowed") { _tur = State(initialValue: baslangic) }
+    init(baslangic: String = "borrowed", ornek: (tutar: String, kim: String, taksit: Int)? = nil) {
+        _tur = State(initialValue: baslangic)
+        // Yalnızca ekran görüntüleri (-galeri): dolu, taksitle geri ödenecek
+        if let o = ornek {
+            _tutar = State(initialValue: o.tutar)
+            _kim = State(initialValue: o.kim)
+            _taksitli = State(initialValue: true)
+            _taksit = State(initialValue: o.taksit)
+        }
+    }
 
     private var kredi: Bool { tur == "loan" }
     private var taksitSayisi: Int { kredi ? taksit : (taksitli ? taksit : 1) }
