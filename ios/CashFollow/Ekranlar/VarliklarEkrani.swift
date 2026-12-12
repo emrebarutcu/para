@@ -400,7 +400,7 @@ struct HareketFormu: View {
                     .font(.subheadline)
                     .tint(Tema.metin) }
                     HataMetni(text: error)
-                    AltKaydet(eksik: eksik) { Task { await save() } }
+                    AltKaydet(eksik: eksik, mesgul: saving) { Task { await save() } }
                 }
                 .padding(16)
             }
@@ -483,7 +483,7 @@ struct HareketFormu: View {
             TextField(L("Açıklama (isteğe bağlı)"), text: $desc)
         case .piyasa:
             FormEtiketi(L("Adet"))
-            TutarGirisi(metin: $amount, simge: "", isaret: direction == "in" ? "+" : "−",
+            TutarGirisi(metin: $amount, simge: "", isaret: direction == "in" ? "+" : "−", erisim: L("Adet"),
                         renk: direction == "in" ? Tema.iyi : Tema.tehlike, odak: $tutarOdak)
             Ayirici()
             EtiketliAlan(baslik: L("Birim fiyat ({0}, boşsa bugünkü)", Bicim.homeSymbol), metin: $price)
@@ -608,7 +608,8 @@ struct HareketFormu: View {
             desc = e.description
             date = Bicim.date(e.firstDate ?? e.date) ?? Date()   // bir tekrarından açıldıysa da ilk tarih
             monthly = e.repeat != nil
-            kapsamTarihi = Bicim.date(e.repeat?.nextDate ?? "") ?? Date()
+            // Bir tekrarından (Hareketler'deki satır) açıldıysa o gün, yoksa sıradaki tekrar
+            kapsamTarihi = Bicim.date(e.occurrence != nil ? e.date : e.repeat?.nextDate ?? "") ?? Date()
             settle = e.settledInTry ?? false
             if let p = e.price { price = p.formatted(.number.locale(Bicim.locale).grouping(.never).precision(.fractionLength(0...4))) }
             if let p = people.first(where: { $0.name == e.person }) { person = p.id }
@@ -653,6 +654,7 @@ struct HareketFormu: View {
     }
 
     private func save() async {
+        guard !saving else { return }   // alttaki ve üstteki Kaydet'e art arda dokunmak iki kayıt yazmasın
         saving = true
         defer { saving = false }
         var a: [String: Any] = [

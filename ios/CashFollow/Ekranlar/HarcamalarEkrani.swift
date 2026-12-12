@@ -744,11 +744,14 @@ struct HarcamaFormu: View {
                     }
                     else if let p = preview { duzenlemeOnizlemesi(p) }
                     Kart {
-                        DatePicker(L("Tarih"), selection: $date, displayedComponents: .date)
-                            .environment(\.locale, Bicim.locale)
-                            .disabled(bolunebilir && kapsam == "from")   // bu tarihten itibaren: ilk tarih değişmez
+                        // Bu tarihten itibaren: ilk tarih değişmez, tarihi kapsam seçicide (gelir formundaki gibi gizli)
+                        let tarihVar = !(bolunebilir && kapsam == "from")
+                        if tarihVar {
+                            DatePicker(L("Tarih"), selection: $date, displayedComponents: .date)
+                                .environment(\.locale, Bicim.locale)
+                        }
                         if people.count > 1 {
-                            Ayirici()
+                            if tarihVar { Ayirici() }
                             HStack {
                                 Text(L("Kimin"))
                                 Spacer()
@@ -758,7 +761,7 @@ struct HarcamaFormu: View {
                                 .labelsHidden()
                             }
                         }
-                        Ayirici()
+                        if tarihVar || people.count > 1 { Ayirici() }
                         HStack {
                             Text(L("Kategori"))
                             Spacer()
@@ -790,7 +793,7 @@ struct HarcamaFormu: View {
             .task { load() }
             .sheet(isPresented: $etiketKilidi) { PremiumEkrani(neden: "tags") }
             .task(id: desc) { oneriler = duzenle == nil && ornek == nil ? (model.motor?.merchants(desc, limit: 4) ?? []) : [] }
-            .task(id: "\(desc)|\(amount)|\(count)|\(taksitli)|\(tekrar)|\(bnpl)|\(bonus)|\(saglayici)|\(Bicim.key(date))|\(card)|\(person)") { dryRun() }
+            .task(id: "\(desc)|\(amount)|\(count)|\(taksitli)|\(tekrar)|\(bnpl)|\(bonus)|\(saglayici)|\(Bicim.key(date))|\(card)|\(person)|\(kapsam)|\(Bicim.key(kapsamTarihi))") { dryRun() }
         }
     }
 
@@ -1109,7 +1112,8 @@ struct HarcamaFormu: View {
         guard (Bicim.parse(amount) ?? 0) > 0 else { preview = nil; sim = nil; return }
         var a = args
         a["id"] = nil
-        if a["from_date"] != nil { a["from_date"] = nil; a["date"] = Bicim.key(date) }   // önizleme add_purchase ile
+        // Bu tarihten itibaren: önizleme değişen kısmın (seçilen günden başlayan yeni kaydın) planı; add_purchase ile
+        if let f = a["from_date"] { a["from_date"] = nil; a["date"] = f }
         if a["description"] as? String == "" { a["description"] = "Harcama" }
         if duzenle == nil {
             a["repeat"] = nil      // önizleme ilk ödemenin etkisini gösterir

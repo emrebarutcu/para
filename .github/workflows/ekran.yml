@@ -25,7 +25,7 @@ on:
         type: boolean
         default: false
       adimlar:
-        description: "Yalnızca şu adımlar (virgülle, ör. galeri10,sekme2); Türkçe ve İngilizce, açık tema"
+        description: "Yalnızca şu adımlar (virgülle, ör. galeri10,sekme2); Türkçe ve İngilizce, açık tema (koyu seçiliyse Türkçe koyu da, diller ile başka diller)"
         type: string
         default: ""
       ek:
@@ -80,6 +80,8 @@ jobs:
           istenen = os.environ.get("CIHAZ", "").strip()
           # Virgülle seçenekler: ilk bulunan (ör. "SE,mini,16e": en küçük ekranlı hangisi kuruluysa)
           ids = [x["udid"] for ad in istenen.split(",") if ad.strip() for x in tel if ad.strip() in x["name"]]
+          if istenen and not ids:
+              print("::warning::İstenen simülatör yok (" + istenen + "); görüntüler en yeni Pro Max üzerinde", file=sys.stderr)
           ids = ids or [x["udid"] for x in tel if x["name"].endswith("Pro Max")]
           print(ids[0])')
           xcrun simctl boot "$UDID"

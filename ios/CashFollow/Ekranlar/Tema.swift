@@ -469,6 +469,7 @@ struct Akan: Layout {
 struct AltKaydet: View {
     let eksik: String?
     var baslik = L("Kaydet")
+    var mesgul = false        // kaydediliyor: ikinci dokunuş ikinci kaydı yazmasın
     let eylem: () -> Void
 
     var body: some View {
@@ -481,7 +482,7 @@ struct AltKaydet: View {
                 .background(eksik == nil ? Tema.metin : Tema.yuzey3, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
-        .disabled(eksik != nil)
+        .disabled(eksik != nil || mesgul)
         .animation(.snappy(duration: 0.2), value: eksik)
     }
 }
@@ -532,6 +533,7 @@ struct TutarGirisi: View {
     var simge: String                 // ₺, $, gr…
     var sonda = false                 // birim sonda (gr, adet)
     var isaret: String? = nil         // "+" ya da "−"
+    var erisim: String? = nil         // VoiceOver'ın okuyacağı ad (yoksa "Tutar (₺)")
     var renk: Color = Tema.metin
     var odak: FocusState<Bool>.Binding
 
@@ -544,7 +546,7 @@ struct TutarGirisi: View {
                 .foregroundStyle(metin.isEmpty ? Tema.metin : renk)
                 .keyboardType(.decimalPad)
                 .focused(odak)
-                .accessibilityLabel(simge.isEmpty ? L("Tutar") : L("Tutar") + " (" + simge + ")")   // yer tutucu yalnızca "0"
+                .accessibilityLabel(erisim ?? (simge.isEmpty ? L("Tutar") : L("Tutar ({0})", simge)))   // yer tutucu yalnızca "0"
                 .fixedSize(horizontal: sonda && !metin.isEmpty, vertical: false)   // birim rakamların hemen ardında
             if sonda {
                 Text(simge).font(.system(size: 22, weight: .semibold)).foregroundStyle(Tema.metin3)
