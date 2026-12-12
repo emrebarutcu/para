@@ -111,6 +111,37 @@ enum OzDenetim {
             try check(try m.cash(start: "1", shift: 0).any, "nakit tanımı")
             m.setCashDef(nil)
 
+            // Tekrarlar (1.6.0): Düzenli listesi, bu seferlik atla / geri al, her tekrar kendi gününde, bu tarihten itibaren
+            // (HareketFormu ve HarcamaFormu'nun gönderdiği alanlarla, date olmadan) ve önizlemesi
+            m.box.json = m.defaultState
+            try m.runJSON("add_entry", ["asset": "TRY", "direction": "in", "amount": 50000, "description": "Maaş", "date": "2026-01-15", "repeat": 0])
+            try m.runJSON("add_purchase", ["description": "Kira", "amount": 20000, "card": "nakit", "date": "2026-01-05", "repeat": 0])
+            let kisiId = (try m.run("list_people") as KisiListesi).people.first?.id ?? ""
+            let duz: DuzenliListesi = try m.run("list_recurring")
+            try check(duz.count == 2 && duz.incomeTry == 50000 && duz.spendingTry == 20000 && duz.netTry == 30000, "Düzenli: \(duz)")
+            guard let maasK = duz.items.first(where: { $0.direction == "in" }), let kiraK = duz.items.first(where: { $0.kind == "purchase" }) else {
+                throw AracHatasi(message: "Düzenli kalemleri: \(duz.items)", user: false)
+            }
+            try m.runJSON("skip_repeat", ["id": maasK.id])   // sıradaki
+            let atlandi = (try m.run("list_recurring") as DuzenliListesi).items.first { $0.id == maasK.id }
+            try check(atlandi?.repeat?.skipped == [maasK.nextDate] && (atlandi?.nextDate ?? "") > maasK.nextDate, "bu seferlik atla: \(String(describing: atlandi))")
+            try m.runJSON("skip_repeat", ["id": maasK.id, "date": maasK.nextDate, "undo": true])
+            let geri = (try m.run("list_recurring") as DuzenliListesi).items.first { $0.id == maasK.id }
+            try check(geri?.nextDate == maasK.nextDate && (geri?.repeat?.skipped ?? []).isEmpty, "atlananı geri al: \(String(describing: geri))")
+            let olanlar: HareketListesi = try m.run("list_entries", ["occurrences": true])
+            try check(olanlar.entries.first?.occurrence != nil && olanlar.entries.first?.firstDate == "2026-01-15", "her tekrar kendi gününde")
+            try m.runJSON("update_entry", ["id": maasK.id, "asset": "TRY", "direction": "in", "amount": 60000, "description": "Maaş",
+                                           "person": kisiId, "from_date": maasK.nextDate])
+            let zamli = (try m.run("list_recurring") as DuzenliListesi).items.filter { $0.direction == "in" }
+            try check(zamli.count == 1 && zamli.first?.amount == 60000 && zamli.first?.nextDate == maasK.nextDate, "bu tarihten itibaren (gelir): \(zamli)")
+            let kiraZam: HarcamaSonucu = try m.run("update_purchase", ["id": kiraK.id, "description": "Kira", "amount": 22000, "installments": 1,
+                                                                       "card": "nakit", "person": kisiId, "from_date": kiraK.nextDate])
+            try check(kiraZam.purchase.total == 22000 && kiraZam.purchase.date == kiraK.nextDate && kiraZam.purchase.repeat?.nextDate == kiraK.nextDate,
+                      "bu tarihten itibaren (harcama): \(kiraZam.purchase)")
+            let onizleme: HarcamaSonucu = try m.run("add_purchase", ["description": "Kira", "amount": 22000, "installments": 1, "card": "nakit",
+                                                                     "person": kisiId, "date": kiraK.nextDate, "dry_run": true])
+            try check(!onizleme.saved && onizleme.purchase.date == kiraK.nextDate, "bu tarihten itibaren önizlemesi")
+
             // Ülke: euro hesabında tutarlar ve kurlar euroya göre, fon / hisse yok (para.js)
             m.box.json = m.defaultState
             m.setHome(m.homeOf(country: "DE"))
