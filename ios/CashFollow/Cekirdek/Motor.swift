@@ -6,7 +6,21 @@ import Security
 struct AracHatasi: LocalizedError {
     let message: String
     let user: Bool
-    var errorDescription: String? { message }
+    var errorDescription: String? { user ? AracHatasi.cevir(message) : message }
+
+    // Araçların (mcp/tools.js) İngilizce doğrulama hatalarından tekrar işlemlerinde formların karşılaşabildikleri,
+    // uygulamanın dilinde (web'deki metinleri); diğerleri olduğu gibi
+    static func cevir(_ m: String) -> String {
+        func sayi(_ r: Regex<(Substring, Substring)>) -> String? { m.firstMatch(of: r).map { String($0.1) } }
+        if let n = sayi(#/^It happened more than (\d+) times before/#) {
+            return L("Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.", n)
+        }
+        if let n = sayi(#/^At most (\d+) skipped times/#) { return L("En fazla {0} tekrar atlanabilir.", n) }
+        if let n = sayi(#/^That is more than (\d+) times; pick an earlier end/#) { return L("Tekrar 2–{0} kez arası olmalı.", n) }
+        if m.hasPrefix("Nothing is left on or before") { return L("Bu aya kadar hiç tekrar yok; istemiyorsan sil.") }
+        if m.hasPrefix("It doesn't repeat on or after") { return L("Bu tarihten sonra tekrar yok.") }
+        return m
+    }
 }
 
 // Kayıtlı verinin (web'deki localStorage cashflow.v1 biçimi) bellekteki kopyası; JavaScript native.load / save ile okur

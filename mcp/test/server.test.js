@@ -780,6 +780,19 @@ test("tekrar QA: ayın 31'i kısa aya bölününce atlanan geri gelmez; 600'den 
   assert.equal(Number(kayit.amount), -10);
 });
 
+test("iPhone hata metinleri: Motor.swift AracHatasi.cevir'in tanıdığı başlangıçlar değişmedi", async () => {
+  const sb = fakeSupabase();
+  const c = client(sb);
+  const kahve = await c.call("add_entry", { asset: "TRY", direction: "out", amount: 10, description: "Kahve", date: "2024-10-01", repeat: 0, repeat_unit: "day" });
+  assert.match((await c.call("update_entry", { id: kahve.entry.id, amount: 12, from_date: "2026-10-01" })).error, /^It happened more than 600 times before/);
+  assert.match((await c.call("update_entry", { id: kahve.entry.id, repeat_until: "2026-10-01" })).error, /^That is more than 600 times; pick an earlier end/);
+  const kira = await c.call("add_entry", { asset: "TRY", direction: "out", amount: 10, description: "Kira", date: "2026-12-05", repeat: 3 });
+  assert.match((await c.call("update_entry", { id: kira.entry.id, repeat_until: "2026-11" })).error, /^Nothing is left on or before/);
+  assert.match((await c.call("update_entry", { id: kira.entry.id, amount: 5, from_date: "2027-03-01" })).error, /^It doesn't repeat on or after/);
+  for (let i = 0; i < 120; i++) await c.call("skip_repeat", { id: kahve.entry.id, date: new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10) });
+  assert.match((await c.call("skip_repeat", { id: kahve.entry.id, date: "2025-06-01" })).error, /^At most 120 skipped times/);
+});
+
 test("iPhone düzenleme formu: bütün alanlarla bu tarihten itibaren (date gönderilmez)", async () => {
   const sb = fakeSupabase();
   const c = client(sb);

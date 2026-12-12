@@ -133,6 +133,7 @@ struct HareketListesiBolumu: View {
     @State private var duzenle: Hareket?
     @State private var bitir: Hareket?
     @State private var degistir: TekrarHedefi?
+    @State private var hata: String?
     @State private var limit = 30
 
     var body: some View {
@@ -162,9 +163,10 @@ struct HareketListesiBolumu: View {
         .sheet(item: $degistir) { TekrarDegistirFormu(hedef: $0) }
         .confirmationDialog(silinecek.map { $0.repeat != nil ? L("{0} ve bütün tekrarları silinsin mi?", ad($0)) : L("{0} silinsin mi?", ad($0)) } ?? "",
                             isPresented: Binding(get: { silinecek != nil }, set: { if !$0 { silinecek = nil } }), titleVisibility: .visible) {
-            if let e = silinecek, e.repeat?.nextDate != nil {
+            // Başlamış ve süren tekrarda (başlamamışın bugüne kadar tekrarı yok: silinir)
+            if let e = silinecek, e.repeat?.nextDate != nil, (e.repeat?.processed ?? 0) > 0 {
                 Button(L("Bundan sonra tekrarlamasın")) {
-                    try? model.write("update_entry", ["id": e.id, "repeat_until": Bicim.key(Date())])
+                    yaz("update_entry", ["id": e.id, "repeat_until": Bicim.key(Date())])
                     silinecek = nil
                 }
             }
@@ -173,6 +175,15 @@ struct HareketListesiBolumu: View {
                 silinecek = nil
             }
         }
+        .alert(L("Kaydedilemedi"), isPresented: Binding(get: { hata != nil }, set: { if !$0 { hata = nil } })) {
+            Button(L("Tamam"), role: .cancel) {}
+        } message: { Text(hata ?? "") }
+    }
+
+    // Aracın hatası kullanıcıya (sessizce kaybolmasın); başarılıysa true
+    @discardableResult
+    private func yaz(_ tool: String, _ args: [String: Any]) -> Bool {
+        do { try model.write(tool, args); return true } catch { hata = error.localizedDescription; return false }
     }
 
     private func ad(_ e: Hareket) -> String { e.description.isEmpty ? e.asset : e.description }
@@ -215,10 +226,10 @@ struct HareketListesiBolumu: View {
         .contextMenu {
             Button(L("Düzenle"), systemImage: "pencil") { duzenle = e }
             if e.repeat != nil {
-                if e.occurrence != nil {
+                // Atlama sınırında (tekrar.js MAX_SKIP) gösterilmez
+                if e.occurrence != nil, (e.repeat?.skipped?.count ?? 0) < 120 {
                     Button(L("Bu tekrarı atla"), systemImage: "arrow.uturn.right") {
-                        try? model.write("skip_repeat", ["id": e.id, "date": e.date])
-                        Analitik.olay("repeat_skipped", ["kind": "entry"])
+                        if yaz("skip_repeat", ["id": e.id, "date": e.date]) { Analitik.olay("repeat_skipped", ["kind": "entry"]) }
                     }
                 }
                 Button(L("Bu tarihten itibaren değiştir"), systemImage: "calendar.badge.clock") {
