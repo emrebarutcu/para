@@ -32,6 +32,10 @@ on:
         description: "\"adimlar\" turuna verilecek ek uygulama argümanları (ör. -mesaj)"
         type: string
         default: ""
+      cihaz:
+        description: "Başka bir simülatör: adında geçen, virgülle seçenekler (ör. SE,mini,16e; ilk bulunan; yoksa en yeni Pro Max)"
+        type: string
+        default: ""
       diller:
         description: "\"adimlar\" turunu ayrıca bu dillerde de çek (boşlukla, ör. de ja; Türkiye örnek verisiyle)"
         type: string
@@ -64,12 +68,19 @@ jobs:
           OZEL: ${{ inputs.adimlar }}
           EK: ${{ inputs.ek }}
           DILLER: ${{ inputs.diller }}
+          CIHAZ: ${{ inputs.cihaz }}
         run: |
           APP=build/Build/Products/Debug-iphonesimulator/CashFollow.app
           UDID=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           d = json.load(sys.stdin)["devices"]
-          ids = [x["udid"] for rt, xs in sorted(d.items(), reverse=True) if "iOS" in rt for x in xs if x["name"].startswith("iPhone") and x["name"].endswith("Pro Max")]
+          import os
+          tel = [x for rt, xs in sorted(d.items(), reverse=True) if "iOS" in rt for x in xs if x["name"].startswith("iPhone")]
+          print("simülatörler: " + ", ".join(sorted({x["name"] for x in tel})), file=sys.stderr)
+          istenen = os.environ.get("CIHAZ", "").strip()
+          # Virgülle seçenekler: ilk bulunan (ör. "SE,mini,16e": en küçük ekranlı hangisi kuruluysa)
+          ids = [x["udid"] for ad in istenen.split(",") if ad.strip() for x in tel if ad.strip() in x["name"]]
+          ids = ids or [x["udid"] for x in tel if x["name"].endswith("Pro Max")]
           print(ids[0])')
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b

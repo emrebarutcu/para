@@ -588,6 +588,7 @@ struct HarcamaFormu: View {
     var yine: Harcama? = nil    // "Yine": bu harcamanın adı, tutarı, kartı, taksidi ve kategorisiyle; tarih bugün
     var isyeri: Isyeri? = nil   // + düğmesindeki son işyeri: adı, kartı, taksidi ve kategorisi dolu; tutar yazılır
     var kisayol: KisayolHarcamasi? = nil   // "Harcama ekle" kısayolu (Kisayollar.swift): verilen tutar, ad ve taksit dolu
+    var ornekKapsam = false     // yalnızca ekran görüntüleri (-galeri 28): tekrarlayanda "Bu tarihten itibaren" açık
     @AppStorage("harcama.sonKart") private var sonKart = ""
     @AppStorage("harcama.sonBnpl") private var sonBnpl = "klarna"
     @State private var bnpl = false            // şimdi al sonra öde: sağlayıcının planı (Pay in 4 ya da 3 aylık; para.js features)
@@ -1034,6 +1035,7 @@ struct HarcamaFormu: View {
             taksitli = count > 1
             if let b = p.bonus { bonus = b.payments }
             kapsamTarihi = Bicim.date(p.repeat?.nextDate ?? "") ?? Date()
+            if ornekKapsam { kapsam = "from"; amount = (p.total * 1.1).formatted(.number.locale(Bicim.locale).grouping(.never).precision(.fractionLength(0...2))) }
         } else if !yuklendi, card == "nakit" {
             saglayici = sonBnpl
             // Son kullanılan kart; yoksa ilk kart
