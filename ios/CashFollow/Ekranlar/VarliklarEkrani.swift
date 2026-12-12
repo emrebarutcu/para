@@ -496,18 +496,17 @@ struct HareketFormu: View {
     @ViewBuilder private var tekrarBolumu: some View {
         if let t = duzenle?.repeat {
                 Kart {
-                    HStack(spacing: 12) {
-                        Image(systemName: "repeat").font(.subheadline.weight(.semibold)).foregroundStyle(Tema.ustMetin)
-                            .frame(width: 34, height: 34)
-                            .background(direction == "in" ? Tema.iyi : Tema.tehlike, in: Circle())
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(t.label ?? L("Tekrar")).font(.subheadline.weight(.semibold))
-                            Text([t.lastDate.map { L("son {0}", Bicim.day($0)) } ?? L("süresiz"), t.nextDate.map { L("sonraki {0}", Bicim.day($0)) }]
-                                .compactMap { $0 }.joined(separator: " · "))
-                                .font(.footnote).foregroundStyle(Tema.metin3)
+                    // Her şey tek satıra sığarsa yan yana; sığmazsa (büyük yazı, uzun diller) düğme altta. Düğme bölünmez.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) {
+                            tekrarOzeti(t).fixedSize()
+                            Spacer(minLength: 8)
+                            bitirDugmesi
                         }
-                        Spacer()
-                        KucukDugme(ad: L("Tekrarı bitir"), simge: "stop.circle") { bitirAcik = true }
+                        VStack(alignment: .leading, spacing: 10) {
+                            tekrarOzeti(t)
+                            bitirDugmesi
+                        }
                     }
                     if let e = duzenle, (t.processed ?? 0) > 0, t.nextDate != nil {
                         Ayirici()
@@ -521,6 +520,24 @@ struct HareketFormu: View {
                                   baslik: tekrarEtiketi, aciklama: tekrarAlti, acik: $monthly)
                 }
         }
+    }
+
+    private func tekrarOzeti(_ t: TekrarGorunumu) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "repeat").font(.subheadline.weight(.semibold)).foregroundStyle(Tema.ustMetin)
+                .frame(width: 34, height: 34)
+                .background(direction == "in" ? Tema.iyi : Tema.tehlike, in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(t.label ?? L("Tekrar")).font(.subheadline.weight(.semibold))
+                Text([t.lastDate.map { L("son {0}", Bicim.day($0)) } ?? L("süresiz"), t.nextDate.map { L("sonraki {0}", Bicim.day($0)) }]
+                    .compactMap { $0 }.joined(separator: " · "))
+                    .font(.footnote).foregroundStyle(Tema.metin3)
+            }
+        }
+    }
+
+    private var bitirDugmesi: some View {
+        KucukDugme(ad: L("Tekrarı bitir"), simge: "stop.circle") { bitirAcik = true }.fixedSize()
     }
 
     // Döviz / altın: parası ana para biriminden mi ödendi (aktarım) ve kuru

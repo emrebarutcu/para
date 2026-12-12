@@ -509,7 +509,10 @@ struct SegmentSecici: View {
                             }
                             Text(p.ad).font(.subheadline.weight(.semibold)).lineLimit(1)
                         }
-                        Text(p.ad).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(p.ad).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.85)
+                        // En büyük yazı boyutlarında iki satır (kesilmesin)
+                        Text(p.ad).font(.subheadline.weight(.semibold)).lineLimit(2).multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.7)
                     }
                     .padding(.horizontal, 6)
                     .foregroundStyle(secili ? Tema.ustMetin : Tema.metin2)
