@@ -4291,10 +4291,19 @@ function skipRepeat(box, id, date, undo = false) {
   render();
   toast(undo ? L("{0} geri alındı", fmtDay(date)) : L("{0} atlandı", fmtDay(date)));
   window.Analitik?.event(undo ? "repeat_unskipped" : "repeat_skipped", { kind: list === "entries" ? "entry" : "purchase" });
-  // Yalnızca atla / geri al ve kapsam araçları yenilenir: formdaki kaydedilmemiş sıklık, kaç kez, son ay kalır
+  // Yalnızca atla / geri al ve kapsam araçları yenilenir: formdaki kaydedilmemiş sıklık, kaç kez, son ay kalır; kapsam
+  // seçimi de ("Bu tarihten itibaren" ve günü; sıfırlansa yeni değerler geçmiş tekrarlara da yazılırdı)
   const eski = box.querySelector(".rep-tools");
+  const kapsam = eski?.querySelector("input[name=scope]:checked")?.value, gun = eski?.querySelector("input[name=fromDate]")?.value;
   const yeni = repeatTools(box, next, null, T.todayKey());
   if (eski) eski.replaceWith(yeni); else box.append(yeni);
+  const secim = kapsam && yeni.querySelector(`input[name=scope][value=${kapsam}]`);
+  if (secim) {
+    secim.checked = true;
+    const tarih = yeni.querySelector("input[name=fromDate]");
+    if (tarih && gun) tarih.value = gun;
+    yeni.querySelector(".rep-from").hidden = kapsam !== "from";
+  }
   syncChecked(box.closest("form"));
   if (box === els.entryRepeat) updateEntryForm(); else updatePurchasePreview();
 }
@@ -4335,8 +4344,9 @@ function applySplit(list, cur, res) {
 
 // Formdaki tekrar → { rep: kayda yazılacak alanlar (tek seferlikte boş), error: hatalı alanın adı ya da null }
 // Bitişte (Bundan sonra yok: bugün; Son ay: o ayın sonu) o güne kadarki tekrar sayısı yazılır; tek tekrar kalırsa tek
-// seferlik olur, hiç kalmazsa hata (silinmeli).
-function readRepeat(f) {
+// seferlik olur, hiç kalmazsa hata (silinmeli). skip: düzenlenen kaydın atlananları (o güne kadarkilerin hepsi
+// atlanmışsa da kalan yoktur: tek seferliğe dönse atlanan geri gelirdi)
+function readRepeat(f, skip = []) {
   const freq = f.freq.value;
   if (!freq) return { rep: {}, error: null };
   const every = freq === "other" ? Math.round(Number(f.every.value)) : 1;
@@ -4344,7 +4354,7 @@ function readRepeat(f) {
   if (!(every >= 1 && every <= R.MAX_EVERY)) return { rep: {}, error: "every" };
   const end = f.times.value === "now" ? T.todayKey() : f.times.value === "until" ? R.endOf(f.untilM.value) : null;
   if (end) {
-    const cut = R.endBy({ date: T.parseDate(f.date.value) ? f.date.value : T.todayKey(), ...R.fields({ repeat: 0, every, unit }) }, end);
+    const cut = R.endBy({ date: T.parseDate(f.date.value) ? f.date.value : T.todayKey(), ...R.fields({ repeat: 0, every, unit }), skip }, end);
     return !cut.n ? { rep: {}, error: "untilM" } : !cut.fields ? { rep: {}, error: "timesN" } : { rep: cut.fields, error: null };
   }
   const times = f.timesN.value !== "" ? Math.round(Number(f.timesN.value)) : Number(f.times.value || 0);
@@ -4793,7 +4803,8 @@ function collectPurchase() {
   // Taksidin öne çıkmadığı ülkede "Peşin" seçiliyse tek ödeme
   const single = FEAT.installments === "secondary" && f.plan.value !== "1";
   const date = T.parseDate(f.date.value) ? f.date.value : "";
-  const { rep, error } = bnpl ? { rep: {}, error: null } : readRepeat(f);
+  const skipFrom = editing ?? (convertingEntryId ? state.entries.find(x => x.id === convertingEntryId) : null);
+  const { rep, error } = bnpl ? { rep: {}, error: null } : readRepeat(f, R.skips(skipFrom));
   // Bonus ödemesi (Japonya, FEAT.bonus): kartlı, tarihli, tekrarlamayan harcamada; 1 tek bonus, 2 iki bonusa bölünmüş
   const bonusOk = bonusAllowed() && !foreign && !bnpl && !!cardById(f.card.value) && rep.repeat == null;
   const bonus = bonusOk && date ? Number(f.bonus.value) || 0 : 0;
@@ -4812,7 +4823,6 @@ function collectPurchase() {
   const p = { desc, cardId: foreign ? null : f.card.value || null, count, total };
   if (foreign) p.asset = asset;
   // Atlananlar kalır: düzenlenen harcamanın ya da harcamaya dönüşen eski çıkışın (yoksa dönüşümde kaybolup geri gelirdi)
-  const skipFrom = editing ?? (convertingEntryId ? state.entries.find(x => x.id === convertingEntryId) : null);
   Object.assign(p, rep.repeat != null && skipFrom ? R.fields({ date, ...rep, skip: R.skips(skipFrom) }) : rep);
   if (bonus) p.bonus = true;
   if (bnpl) {
@@ -5702,7 +5712,8 @@ function collectEntry() {
   const settle = priced && (sell || f.settle.checked);
   const desc = f.desc.value.trim();
   const date = T.parseDate(f.date.value) ? f.date.value : "";
-  const { rep, error } = mk || sell ? { rep: {} } : readRepeat(f);
+  const editing = editingEntryId ? state.entries.find(x => x.id === editingEntryId) : null;
+  const { rep, error } = mk || sell ? { rep: {} } : readRepeat(f, R.skips(editing));
   const out = (mk && f.dir.value === "out") || sell;
   const errors = [];
   if (mk && (!mk.code || quoteState(mk.code) === "missing")) errors.push("ticker");
@@ -5712,7 +5723,6 @@ function collectEntry() {
   if (!date) errors.push("date");
   if (error) errors.push(error);
   if (!personById(f.person.value)) errors.push("person");
-  const editing = editingEntryId ? state.entries.find(x => x.id === editingEntryId) : null;
   // Atlananlar düzenlemede kalır (yeni tarih ya da sıklıkta tekrarın günü olmayanlar düşer)
   const e = { personId: f.person.value, asset, amount: out ? -amount : amount, desc, date,
     ...(rep.repeat != null && editing ? R.fields({ date, ...rep, skip: R.skips(editing) }) : rep) };
