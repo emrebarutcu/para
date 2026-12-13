@@ -8,3 +8,9 @@
 "${applicationName}'a harcama ekle" = "${applicationName}에 구매 추가";
 "${applicationName}'da harcama ekle" = "${applicationName}에 지출 기록";
 "${applicationName}'a harcama yaz" = "${applicationName}에서 지출 추가";
+"${applicationName} ile gelir ekle" = "${applicationName}에 수입 추가";
+"${applicationName} gelir ekle" = "${applicationName} 수입 추가";
+"${applicationName}'a gelir ekle" = "${applicationName}에 수입 기록";
+"${applicationName}'da gelir ekle" = "${applicationName}에 새 수입";
+"${applicationName}'a gelir yaz" = "${applicationName}에 수입 입력";
+"${applicationName}'a maaş ekle" = "${applicationName}에 월급 추가";

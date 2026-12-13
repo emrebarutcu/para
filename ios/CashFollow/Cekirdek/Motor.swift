@@ -247,6 +247,11 @@ final class Motor {
 
     // ── Kayıt kolaylıkları, kutlama, ay kapanışı, kesim günleri (icgoru.js; kopru.js) ──
 
+    // Kullanıcının bu işyerine daha önce verdiği kategori (add_purchase kendiliğinden koyar); yoksa nil
+    func rememberedCategory(_ desc: String) -> String? {
+        (try? JSONDecoder().decode(String?.self, from: call("rememberedCategory", [desc]))) ?? nil
+    }
+
     // Harcama formunun işyeri önerileri: q yazılan metin (boşsa en son kullanılanlar)
     func merchants(_ q: String = "", limit: Int = 6) -> [Isyeri] {
         (try? JSONDecoder().decode([Isyeri].self, from: call("merchants", [q, limit]))) ?? []

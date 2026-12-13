@@ -246,6 +246,12 @@
     return JSON.stringify(P.planItems(country).map(x => presetView(x, today)));
   }
 
+  // Siri'nin harcaması: kullanıcının bu işyerine daha önce verdiği kategori (add_purchase'ın kendiliğinden koyduğu;
+  // yoksa Siri sorar). JSON: kategori kimliği ya da null
+  function rememberedCategory(desc) {
+    return JSON.stringify(K.remembered(String(desc ?? ""), K.learned(loadState().installments || [])) || null);
+  }
+
   function merchants(q, limit) {
     return JSON.stringify(I.merchants(loadState(), q || "", Number(limit) || 6));
   }
@@ -348,7 +354,7 @@
 
   root.Kopru = {
     loadTools, toScript, setRates, setPrices, setHome, setCountry, setCashDef, setInbox, inboxReleased, smsSkip, smsKind, run, marketCodes, constants, colors, sync, cash, assetPlan, asset,
-    merchants, presets, planItems, finishing, monthSummary, cutoffs, parseLine,
+    merchants, rememberedCategory, presets, planItems, finishing, monthSummary, cutoffs, parseLine,
     defaultState: () => JSON.stringify(T.defaultState()),
   };
 })(this);

@@ -1803,5 +1803,11 @@
  "Bu tarihten sonra tekrar yok.": "Aucune fois après cette date.",
  "{0} tarihinden itibaren güncellendi": "Mis à jour à partir du {0}",
  "En fazla {0} tekrar atlanabilir.": "Vous pouvez sauter au plus {0} fois.",
- "Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.": "Il s'est répété plus de {0} fois avant cette date : impossible de le scinder. Modifiez plutôt toutes ses occurrences."
+ "Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.": "Il s'est répété plus de {0} fois avant cette date : impossible de le scinder. Modifiez plutôt toutes ses occurrences.",
+ "Kaç taksit? Peşin için 1.": "Combien de mensualités ? 1 pour un paiement unique.",
+ "Hangi kategori?": "Quelle catégorie ?",
+ "Kimin?": "Pour qui ?",
+ "Ne geldi?": "Qu'est-ce qui est entré ?",
+ "Her ay tekrarlansın mı?": "Répéter chaque mois ?",
+ "Eklendi: {0}.": "Ajouté : {0}."
 }

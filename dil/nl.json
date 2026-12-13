@@ -1803,5 +1803,11 @@
  "Bu tarihten sonra tekrar yok.": "Geen keren na deze datum.",
  "{0} tarihinden itibaren güncellendi": "Bijgewerkt vanaf {0}",
  "En fazla {0} tekrar atlanabilir.": "Je kunt maximaal {0} keer overslaan.",
- "Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.": "Het is vóór deze datum meer dan {0} keer herhaald en kan niet worden gesplitst. Wijzig in plaats daarvan alle herhalingen."
+ "Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.": "Het is vóór deze datum meer dan {0} keer herhaald en kan niet worden gesplitst. Wijzig in plaats daarvan alle herhalingen.",
+ "Kaç taksit? Peşin için 1.": "Hoeveel termijnen? 1 voor in één keer.",
+ "Hangi kategori?": "Welke categorie?",
+ "Kimin?": "Van wie?",
+ "Ne geldi?": "Wat kwam er binnen?",
+ "Her ay tekrarlansın mı?": "Elke maand herhalen?",
+ "Eklendi: {0}.": "Toegevoegd: {0}."
 }

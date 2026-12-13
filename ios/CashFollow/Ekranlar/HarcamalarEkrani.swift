@@ -1053,6 +1053,10 @@ struct HarcamaFormu: View {
                 if let t = k.tutar, t > 0 { amount = t.formatted(.number.locale(Bicim.locale).grouping(.never).precision(.fractionLength(0...2))) }
                 desc = k.ad ?? ""
                 count = min(max(k.taksit ?? 1, 1), 60)
+                if let c = k.kategori { category = c }
+                if let p = k.kisi { person = p }
+                if let d = k.tarih { date = d }
+                if k.herAy { tekrar = true }
                 kaynak = "shortcut"
                 if amount.isEmpty { tutarOdak = true }
             } else {

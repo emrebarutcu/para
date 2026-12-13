@@ -8,3 +8,9 @@
 "${applicationName}'a harcama ekle" = "Neue Ausgabe in ${applicationName}";
 "${applicationName}'da harcama ekle" = "Kauf in ${applicationName} eintragen";
 "${applicationName}'a harcama yaz" = "Ausgabe zu ${applicationName} hinzufügen";
+"${applicationName} ile gelir ekle" = "Einnahme in ${applicationName} hinzufügen";
+"${applicationName} gelir ekle" = "${applicationName} Einnahme hinzufügen";
+"${applicationName}'a gelir ekle" = "Einnahme in ${applicationName} eintragen";
+"${applicationName}'da gelir ekle" = "Neue Einnahme in ${applicationName}";
+"${applicationName}'a gelir yaz" = "Einnahme in ${applicationName} erfassen";
+"${applicationName}'a maaş ekle" = "Gehalt in ${applicationName} hinzufügen";

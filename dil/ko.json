@@ -1803,5 +1803,11 @@
  "Bu tarihten sonra tekrar yok.": "이 날짜 이후 회차가 없습니다.",
  "{0} tarihinden itibaren güncellendi": "{0}부터 업데이트됨",
  "En fazla {0} tekrar atlanabilir.": "최대 {0}회까지 건너뛸 수 있습니다.",
- "Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.": "이 날짜 전에 {0}회 넘게 반복되어 나눌 수 없습니다. 대신 모든 반복을 변경하세요."
+ "Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.": "이 날짜 전에 {0}회 넘게 반복되어 나눌 수 없습니다. 대신 모든 반복을 변경하세요.",
+ "Kaç taksit? Peşin için 1.": "몇 개월 할부? 일시불은 1.",
+ "Hangi kategori?": "어떤 카테고리?",
+ "Kimin?": "누구의 것?",
+ "Ne geldi?": "무엇이 들어왔나요?",
+ "Her ay tekrarlansın mı?": "매달 반복할까요?",
+ "Eklendi: {0}.": "추가됨: {0}."
 }

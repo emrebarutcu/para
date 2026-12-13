@@ -399,6 +399,9 @@ test("Özet'in tepesi, işyeri önerileri, biten taksit, ay kapanışı ve kesim
   assert.deepEqual(m.map(x => x.desc), ["Kira", "Telefon"]);
   assert.deepEqual([m[1].count, m[1].category, m[1].total], [3, "elektronik", 12000]);
   assert.deepEqual(JSON.parse(K.merchants("tel")).map(x => x.desc), ["Telefon"]);
+  // Siri: bu işyerine daha önce verilen kategori (varsa sorulmaz; add_purchase kendisi koyar)
+  assert.equal(JSON.parse(K.rememberedCategory("telefon")), "elektronik");
+  assert.equal(JSON.parse(K.rememberedCategory("Yeni dükkân")), null);
   assert.deepEqual(JSON.parse(K.finishing("2026-10-01", "2026-10-31")).map(x => [x.desc, x.date, x.monthly, x.freeFrom]), [["Telefon", "2026-10-20", 4000, "2026-11"]]);
   const s = JSON.parse(K.monthSummary("2026-10"));
   assert.deepEqual([s.month, s.paid, s.previous, s.next.total, s.freed], ["2026-10", 9000, 4000, 0, 4000]);
@@ -632,4 +635,21 @@ test("tekrarı bitirmek ve hareketler ay ay: iPhone'un çağırdığı gibi", as
   assert.equal(dur.ok.entry.repeat.processed, 3);
   const sure = await e.call("update_entry", { id: maas.ok.entry.id, repeat: 0 });
   assert.equal(sure.ok.entry.repeat.lastDate, null);
+});
+
+// Siri kısayollarının araçlara gönderdikleri (Kisayollar.swift: HarcamaEkleKisayolu, GelirEkleKisayolu)
+test("Siri: ayrıntılı harcama ve gelir", async () => {
+  const e = engine();
+  await e.call("add_card", { name: "Bonus", limit: 50000, cutoff_day: 10, due_day: 20 });
+  await e.call("add_person", { name: "Ayşe" });
+  const kisi = (await e.call("list_people")).ok.people.find(p => p.name === "Ayşe").id;
+  const h = await e.call("add_purchase", { description: "Buzdolabı", amount: 36000, card: (await e.call("list_cards")).ok.cards[0].id,
+    installments: 6, date: "2026-10-20", person: kisi, category: "elektronik" }, "2026-10-20");
+  assert.deepEqual([h.ok.purchase.installments, h.ok.purchase.categoryName != null, h.ok.purchase.person, h.ok.purchase.date], [6, true, "Ayşe", "2026-10-20"]);
+  const abonelik = await e.call("add_purchase", { description: "Netflix", amount: 230, card: "nakit", installments: 1, date: "2026-10-20", repeat: 0 }, "2026-10-20");
+  assert.equal(abonelik.ok.purchase.repeat.label != null, true);
+  const g = await e.call("add_entry", { asset: "TRY", direction: "in", amount: 50000, description: "Maaş", date: "2026-10-15", person: kisi, repeat: 0 }, "2026-10-20");
+  assert.deepEqual([g.ok.entry.direction, g.ok.entry.person, g.ok.entry.repeat.label != null, g.ok.entry.repeat.nextDate], ["in", "Ayşe", true, "2026-11-15"]);
+  const d = await e.call("add_entry", { asset: "USD", direction: "in", amount: 500, description: "Freelance", date: "2026-10-20" }, "2026-10-20");
+  assert.deepEqual([d.ok.entry.asset, d.ok.entry.repeat], ["USD", undefined]);
 });

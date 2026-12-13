@@ -361,6 +361,7 @@ struct HareketFormu: View {
     var duzenle: Hareket? = nil
     var maas = false     // Başlarken'in maaş adımı: "Maaş" yazılı, her ay tekrarlar
     var ornek: [String: String]? = nil   // yalnızca ekran görüntüleri (-galeri): dolu form (amount, price, kind, direction, ticker, kapsam)
+    var kisayol: KisayolGeliri? = nil    // "Gelir ekle" kısayolu (Kisayollar.swift; uygulama kilitliyken): verilenler dolu
     @State private var yuklendi = false
     @State private var kind = Bicim.home     // ana para birimi, diğer para birimleri, GAU, FON, BIST
     @State private var ticker = ""
@@ -656,6 +657,14 @@ struct HareketFormu: View {
         }
         if tur != .piyasa, Ornek.galeri == nil, Ornek.tur == nil { tutarOdak = true }   // yeni kayıtta önce tutar
         ornekUygula()
+        if let k = kisayol {
+            if let t = k.tutar, t > 0 { amount = t.formatted(.number.locale(Bicim.locale).grouping(.never).precision(.fractionLength(0...2))) }
+            if let a = k.ad { desc = a }
+            if let h = k.herAy { monthly = h }
+            if let d = k.tarih { date = d }
+            if let p = k.kisi, people.contains(where: { $0.id == p }) { person = p }
+            tutarOdak = amount.isEmpty
+        }
     }
 
     private func ornekUygula() {
