@@ -63,7 +63,8 @@ struct HarcamaEkleKisayolu: AppIntent, ForegroundContinuableIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         // Uygulama kilidi (Face ID) açıksa kartlar ve tutarlar Siri'de görünmez: uygulama açılır, form dolu gelir
         if UserDefaults.standard.bool(forKey: "kilit.acik") {
-            let taslak = KisayolHarcamasi(tutar: tutar, ad: ad, taksit: taksit, tarih: tarih, herAy: herAy ?? false)
+            let soz = ad.map(SiriSorulari.herAySozu)   // "Netflix her ay" → Netflix, her ay
+            let taslak = KisayolHarcamasi(tutar: tutar, ad: soz?.0, taksit: taksit, tarih: tarih, herAy: herAy ?? soz?.1 ?? false)
             Analitik.olay("shortcut_run", ["intent": "add_purchase", "filled": tutar != nil || ad != nil, "mode": "form"])
             throw needsToContinueInForegroundError { Yonlendirici.shared.harcama = taslak }
         }
@@ -73,7 +74,7 @@ struct HarcamaEkleKisayolu: AppIntent, ForegroundContinuableIntent {
         }
         let model = await KartSecenegi.model()
         let (isim, sozdenHerAy) = SiriSorulari.herAySozu(soylenen)
-        let sablon = SiriSorulari.hazirKalem(model, isim, side: "out")
+        let sablon = SiriSorulari.hazirKalem(model.motor?.presets(side: "out") ?? [], isim)
         let tekrar = herAy ?? (sozdenHerAy || sablon != nil)
 
         // Kart
@@ -164,7 +165,8 @@ struct GelirEkleKisayolu: AppIntent, ForegroundContinuableIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         if UserDefaults.standard.bool(forKey: "kilit.acik") {
-            let taslak = KisayolGeliri(tutar: tutar, ad: ad, herAy: herAy, tarih: tarih)
+            let soz = ad.map(SiriSorulari.herAySozu)
+            let taslak = KisayolGeliri(tutar: tutar, ad: soz?.0, herAy: herAy ?? (soz?.1 == true ? true : nil), tarih: tarih)
             Analitik.olay("shortcut_run", ["intent": "add_income", "filled": tutar != nil || ad != nil, "mode": "form"])
             throw needsToContinueInForegroundError { Yonlendirici.shared.gelir = taslak }
         }
@@ -174,7 +176,7 @@ struct GelirEkleKisayolu: AppIntent, ForegroundContinuableIntent {
         }
         let model = await KartSecenegi.model()
         let (isim, sozdenHerAy) = SiriSorulari.herAySozu(soylenen)
-        let sablon = SiriSorulari.hazirKalem(model, isim, side: "in")
+        let sablon = SiriSorulari.hazirKalem(model.motor?.presets(side: "in") ?? [], isim)
         guard let tekrar = herAy ?? (sozdenHerAy || sablon != nil ? true : nil) else {
             throw $herAy.needsValueError(IntentDialog(stringLiteral: L("Her ay tekrarlansın mı?")))
         }
@@ -225,10 +227,9 @@ enum SiriSorulari {
     }
 
     // Ülkenin hazır kalemi (para.js presets): adı ya da parantezdeki yerel adı söylenene eşit ("kira" → Kira (Warmmiete))
-    @MainActor
-    static func hazirKalem(_ model: Model, _ ad: String, side: String) -> Motor.Sablon? {
+    static func hazirKalem(_ kalemler: [Motor.Sablon], _ ad: String) -> Motor.Sablon? {
         let s = KartSecenegi.sade(ad)
-        return (model.motor?.presets(side: side) ?? []).first { p in
+        return kalemler.first { p in
             let parcalar = p.desc.split(whereSeparator: { "()".contains($0) })
                 .map { KartSecenegi.sade($0.trimmingCharacters(in: .whitespaces)) }
             return KartSecenegi.sade(p.desc) == s || parcalar.contains(s)
