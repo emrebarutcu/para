@@ -143,4 +143,5 @@ final class Yonlendirici: ObservableObject {
     @Published var sekme: Int?
     @Published var ayOzeti = false
     @Published var harcama: KisayolHarcamasi?   // "Harcama ekle" kısayolu: form bu taslakla açılır (Kisayollar.swift)
+    @Published var gelir: KisayolGeliri?        // "Gelir ekle" kısayolu: gelir formu bu taslakla açılır
 }

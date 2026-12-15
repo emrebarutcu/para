@@ -145,6 +145,17 @@
         <ul class="pay-list" id="upcomingList"></ul>
       </section>
 
+      <!-- Düzenli: süren tekrarlar (maaş, kira, fatura, abonelik; kartlı da), sıradakiler önce; aylık gelir / gider. Dokununca
+           kaydın formu: bu seferlik atla, bu tarihten itibaren değiştir, bitir (app.js renderRegular) -->
+      <section class="panel regular-panel" id="regularPanel" hidden>
+        <header class="panel-head">
+          <h2>Düzenli</h2>
+          <button type="button" class="link" id="regularMore" hidden></button>
+        </header>
+        <p class="regular-sum" id="regularSum"></p>
+        <ul class="pay-list" id="regularList"></ul>
+      </section>
+
       <section class="panel insight-panel" id="insightPanel" hidden>
         <header class="panel-head">
           <h2>İçgörüler</h2>

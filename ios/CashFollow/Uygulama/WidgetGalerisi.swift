@@ -1,11 +1,11 @@
 import SwiftUI
 import WidgetKit
 
-// Widget'ların ekran görüntüsü (-galeri 20…22; ekran.yml "adimlar"): eklentinin görünümleri (Ortak/WidgetGorunumleri.swift)
+// Widget'ların ekran görüntüsü (-galeri 30…32; ekran.yml "adimlar"): eklentinin görünümleri (Ortak/WidgetGorunumleri.swift)
 // örnek veriyle, gerçek boyutlarında (6,9 inç iPhone) bir ana ekran ve kilit ekranı zemininde.
-//   20 ana ekran: küçük (Bu ay ödenecek, kilitli), orta (Bu ay ödenecek, Sıradaki ödemeler)
-//   21 ana ekran: büyük (Sıradaki ödemeler), koyu temada orta; uygulama açılmadan beş gün geçmiş gibi
-//   22 kilit ekranı: satır içi, yuvarlak, dikdörtgen; uygulama kilitliyken ve veri yokken
+//   30 ana ekran: küçük (Bu ay ödenecek, kilitli), orta (Bu ay ödenecek, Sıradaki ödemeler)
+//   31 ana ekran: büyük (Sıradaki ödemeler), koyu temada orta; uygulama açılmadan beş gün geçmiş gibi
+//   32 kilit ekranı: satır içi, yuvarlak, dikdörtgen; uygulama kilitliyken ve veri yokken
 // Kilit ekranında sistem widget'ı tek renk (beyaz) çizer; burada koyu zeminde beyaz yazıyla benzetilir.
 struct WidgetGalerisi: View {
     let sayfa: Int
@@ -22,7 +22,7 @@ struct WidgetGalerisi: View {
 
     var body: some View {
         switch sayfa {
-        case 22: kilitEkrani
+        case 32: kilitEkrani
         default: anaEkran
         }
     }
@@ -33,7 +33,7 @@ struct WidgetGalerisi: View {
                                     Color(red: 0.98, green: 0.78, blue: 0.70)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
             VStack(spacing: 22) {
-                if sayfa == 21 {
+                if sayfa == 31 {
                     kutu(364, 382) { WSiradakiGorunumu(veri: veri, gun: sonraki, family: .systemLarge) }
                     kutu(364, 170) { WBuAyGorunumu(veri: veri, gun: sonraki, family: .systemMedium) }
                         .environment(\.colorScheme, .dark)

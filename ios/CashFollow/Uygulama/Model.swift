@@ -290,6 +290,14 @@ final class Model: ObservableObject {
         return h
     }
 
+    // "Gelir ekle" kısayolu: harcamadaki gibi önce eşitlenir, eklenen hemen buluta yazılır
+    func kisayolGeliri(_ a: [String: Any]) async throws -> HareketSonucu {
+        if senkron != nil { await run { try await $0.pull() } }
+        let e = try write("add_entry", a, as: HareketSonucu.self)
+        if senkron != nil { await run { try await $0.push() } }
+        return e
+    }
+
     // "Apple Pay: Cüzdan'daki X kartı hangisi?": cevap bu telefonda saklanır (Cuzdan.eslesmeler) ve bu karttan bekleyenler
     // (sonrakiler de) kendiliğinden eklenir. kart: kart kimliği ya da "nakit". Cüzdan kartın adını vermediyse yalnızca bu
     // harcama eklenir.

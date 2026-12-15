@@ -57,20 +57,28 @@
     return out.length ? out : null;
   }
 
-  // Tekrar (tekrar.js): repeat_count 0 (süresiz) ya da 2…600, repeat_every 1…99, repeat_unit day | week | month.
-  // Tek seferlikte üçü de boş; varsayılanlar (her 1, ay) boş yazılır.
+  // Tekrar (tekrar.js): repeat_count 0 (süresiz) ya da 2…600, repeat_every 1…99, repeat_unit day | week | month,
+  // repeat_skip atlanan tekrarların günleri (en çok 120, sıralı). Tek seferlikte hepsi boş; varsayılanlar (her 1, ay) ve
+  // atlanmayan boş yazılır.
   const UNITS = ["day", "week", "month"];
+  const MAX_SKIP = 120;
+  function skipList(list) {
+    const out = [...new Set((Array.isArray(list) ? list : []).map(dateKey).filter(Boolean))].sort().slice(-MAX_SKIP);
+    return out.length ? out : null;
+  }
   function repeatCols(x) {
     const n = x.repeat;
-    if (!(Number.isInteger(n) && (n === 0 || (n >= 2 && n <= 600)))) return { repeat_count: null, repeat_every: null, repeat_unit: null };
+    if (!(Number.isInteger(n) && (n === 0 || (n >= 2 && n <= 600)))) return { repeat_count: null, repeat_every: null, repeat_unit: null, repeat_skip: null };
     const every = Number.isInteger(x.every) && x.every >= 2 && x.every <= 99 ? x.every : null;
-    return { repeat_count: n, repeat_every: every, repeat_unit: UNITS.includes(x.unit) && x.unit !== "month" ? x.unit : null };
+    return { repeat_count: n, repeat_every: every, repeat_unit: UNITS.includes(x.unit) && x.unit !== "month" ? x.unit : null, repeat_skip: skipList(x.skip) };
   }
   function repeatFields(r, item) {
     if (r.repeat_count == null) return;
     item.repeat = r.repeat_count;
     if (r.repeat_every > 1) item.every = r.repeat_every;
     if (UNITS.includes(r.repeat_unit) && r.repeat_unit !== "month") item.unit = r.repeat_unit;
+    const skip = skipList(r.repeat_skip);
+    if (skip) item.skip = skip;
   }
 
   // "YYYY-MM-DD"; ayı aşan gün ayın son gününe çekilir (taksit.js'teki gibi), geçersizse null
@@ -255,12 +263,12 @@
 
   // Satır biçimi (ROW) değişince artırılır. Önceki biçimle kaydedilmiş taban rekey ile çevrilir; yoksa yeni sütun
   // yüzünden her kayıt yerelde değişmiş görünür, eşitleme bütün satırları yeni sütunu boş yazarak ezer.
-  const SCHEMA = 10;   // 2: cards.history, entries.repeat_count; 3: purchases.category, category_by;
+  const SCHEMA = 11;   // 2: cards.history, entries.repeat_count; 3: purchases.category, category_by;
                       // 4: purchases.asset, repeat_count / repeat_every / repeat_unit, entries.repeat_every / repeat_unit;
                       // 5: cards.track_since / track_off (debts yeni tablo); 6: cards.manual_since, debts.card_id;
                       // 7: entries.price / settle (fon, hisse, döviz ve altın); 8: cards.apr, purchases.bnpl;
                       // 9: cards.bonus_months, purchases.bonus (Japonya'da bonus ödemesi); boş bnpl artık null yazılır;
-                      // 10: purchases.tags (etiketler)
+                      // 10: purchases.tags (etiketler); 11: entries / purchases.repeat_skip (atlanan tekrarlar)
 
   // Eski biçimdeki taban → bugünkü biçim (satırda olmayan sütun boş sayılır)
   function rekey(base, home = "TRY") {

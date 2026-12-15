@@ -56,6 +56,7 @@ struct AnaEkran: View {
     @EnvironmentObject private var model: Model
     @State private var sekme = Ornek.sekme
     @State private var kisayol: KisayolHarcamasi?
+    @State private var kisayolGeliri: KisayolGeliri?
 
     var body: some View {
         Group {
@@ -98,6 +99,12 @@ struct AnaEkran: View {
             if !model.showWelcome { kisayol = taslak }
         }
         .sheet(item: $kisayol) { HarcamaFormu(kisayol: $0) }
+        // "Gelir ekle" kısayolu (uygulama kilitliyken): gelir formu verilenlerle açılır
+        .onReceive(Yonlendirici.shared.$gelir.compactMap { $0 }) { taslak in
+            Yonlendirici.shared.gelir = nil
+            if !model.showWelcome { kisayolGeliri = taslak }
+        }
+        .sheet(item: $kisayolGeliri) { HareketFormu(tur: .gelir, kisayol: $0) }
         // İlk açılış: yeni kullanıcıya karşılama akışı (KarsilamaEkrani), daha önce kullanmış olana giriş ekranı
         .fullScreenCover(isPresented: $model.showWelcome) {
             KarsilamaKapisi()

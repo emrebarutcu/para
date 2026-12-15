@@ -4,7 +4,6 @@
 "Tutar" = "Valor";
 "Ne alındı?" = "O que você comprou?";
 "Taksit sayısı" = "Número de parcelas";
-"Tutarı, ne alındığını ve kartı sorar; harcamayı uygulamayı açmadan ekler." = "Pergunta o valor, o que você comprou e o cartão, e adiciona a compra sem abrir o app.";
 "Bu ay ödenecek tutarı, ödeneni ve kalanı söyler." = "Informa o que vence este mês, o que já foi pago e o que falta.";
 
 /* Banka mesajından harcama eylemi (Kisayollar.swift → BankaMesajiEkle) */
@@ -22,3 +21,18 @@
 "Ne kadar?" = "Quanto?";
 "Ne aldın?" = "O que você comprou?";
 "Hangi kartla?" = "Com qual cartão?";
+
+/* Gelir ekle kısayolu ve harcamanın ayrıntılı soruları (Kisayollar.swift) */
+"Gelir ekle" = "Adicionar receita";
+"Ne geldi?" = "O que entrou?";
+"Her ay tekrarlansın" = "Repetir todo mês";
+"Her ay tekrarlansın mı?" = "Repetir todo mês?";
+"Kategori" = "Categoria";
+"Kişi" = "Pessoa";
+"Tarih" = "Data";
+"Para birimi" = "Moeda";
+"Kaç taksit?" = "Quantas parcelas?";
+"Hangi kategori?" = "Qual categoria?";
+"Kimin?" = "De quem?";
+"Tutarı, ne alındığını, kartı, taksidi, kategoriyi ve kişiyi sorar; harcamayı uygulamayı açmadan ekler." = "Pergunta o valor, o que você comprou, o cartão, as parcelas, a categoria e a pessoa, e adiciona a compra sem abrir o app.";
+"Tutarı, neyin geldiğini, her ay tekrarlanıp tekrarlanmadığını ve kişiyi sorar; geliri uygulamayı açmadan ekler." = "Pergunta o valor, o que entrou, se repete todo mês e a pessoa, e adiciona a receita sem abrir o app.";

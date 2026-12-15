@@ -14,6 +14,7 @@ struct HarcamalarEkrani: View {
     @State private var gorunum = "liste"           // liste | kategori | etiket
     @State private var silinecek: Harcama?
     @State private var yine: Harcama?            // "Yine": aynı harcama bugünün tarihiyle, form dolu açılır
+    @State private var tekrar: TekrarHedefi?     // tekrarlayan: atla, bu tarihten itibaren değiştir, bitir (DuzenliEkrani)
     @State private var filtre = false
     @AppStorage("harcama.sirala") private var sirala = "next_payment"
     @AppStorage("harcama.yon") private var yon = "asc"
@@ -94,6 +95,7 @@ struct HarcamalarEkrani: View {
                 HarcamaFiltresi(sirala: $sirala, yon: $yon, kart: $kart, tur: $tur, kategori: $kategori)
             }
             .sheet(item: $yine) { HarcamaFormu(yine: $0) }
+            .tekrarIslemleri($tekrar)
             .navigationDestination(for: String.self) { id in HarcamaDetayi(id: id) }
             .navigationDestination(for: EtiketHedefi.self) { EtiketRaporuEkrani(etiket: $0.ad) }
             .searchable(text: $search, prompt: Text(L("Ara")))
@@ -121,6 +123,11 @@ struct HarcamalarEkrani: View {
                             .buttonStyle(.plain)
                             .contextMenu {
                                 if p.date != nil, p.asset == Bicim.home { Button(L("Yine"), systemImage: "arrow.counterclockwise") { yine = p } }
+                                if p.repeat != nil, let ilk = p.date {
+                                    Button(L("Tekrar: atla, değiştir, bitir"), systemImage: "repeat") {
+                                        tekrar = TekrarHedefi(harcama: true, id: p.id, ad: p.description, ilk: ilk, tutar: p.total, varlik: p.asset, tekrar: p.repeat)
+                                    }
+                                }
                                 Button(L("Sil"), systemImage: "trash", role: .destructive) { silinecek = p }
                             }
                     }
@@ -410,7 +417,8 @@ struct HarcamaSatiri: View {
 
     private var tutar: String {
         if p.bnpl != nil || p.bonus != nil { return Bicim.amount(p.total, asset: p.asset) }   // Pay in 4, bonus: fiyat (ödemeler aylık değil)
-        if p.repeat != nil || p.installments > 1 { return Bicim.amount(p.perInstallment, asset: p.asset) + L("/ay") }
+        if let t = p.repeat { return Bicim.amount(p.perInstallment, asset: p.asset) + t.birim }
+        if p.installments > 1 { return Bicim.amount(p.perInstallment, asset: p.asset) + L("/ay") }
         return Bicim.amount(p.total, asset: p.asset)
     }
 
@@ -433,6 +441,7 @@ struct HarcamaDetayi: View {
     @State private var confirm = false
     @State private var duzenle: Harcama?
     @State private var yine: Harcama?
+    @State private var tekrar: TekrarHedefi?
 
     var body: some View {
         Okunan(tool: "get_purchase", args: ["id": id], key: id) { (p: Harcama) in
@@ -484,7 +493,9 @@ struct HarcamaDetayi: View {
                             .buttonStyle(.plain)
                         }
                         if let cut = p.statementCutoff { Satir(title: L("Ekstre kesimi"), value: Bicim.day(cut)) }
-                        if let r = p.repeat?.label { Satir(title: L("Tekrar"), value: r) }
+                        if let t = p.repeat, let r = t.label {
+                            Satir(title: L("Tekrar"), value: [r, t.lastDate.map { L("son {0}", Bicim.day($0)) }].compactMap { $0 }.joined(separator: " · "))
+                        }
                         if let b = p.bnpl {
                             Satir(title: L("Şimdi al sonra öde"), value: "\(b.name) · Pay in \(b.payments)")
                             if let n = b.nextCharge { Satir(title: L("Sıradaki çekim"), value: "\(Bicim.day(n.date)) · \(Bicim.amount(n.amount, asset: p.asset))") }
@@ -521,6 +532,18 @@ struct HarcamaDetayi: View {
                     }
                     .buttonStyle(.plain)
                 }
+                // Tekrarlayan harcama (kira, abonelik): bu seferlik atla, bu tarihten itibaren değiştir, bitir (Özet → Düzenli'deki
+                // işlemler); geçmiştekiler kalır
+                if p.repeat != nil, let ilk = p.date {
+                    Button {
+                        tekrar = TekrarHedefi(harcama: true, id: p.id, ad: p.description, ilk: ilk, tutar: p.total, varlik: p.asset, tekrar: p.repeat)
+                    } label: {
+                        Label(L("Tekrar: atla, değiştir, bitir"), systemImage: "repeat").font(.body.weight(.semibold)).foregroundStyle(Tema.metin)
+                            .frame(maxWidth: .infinity).padding(.vertical, 14)
+                            .background(Tema.yuzey, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
                 Button(role: .destructive) { confirm = true } label: {
                     Text(L("Harcamayı sil")).font(.body.weight(.semibold)).foregroundStyle(Tema.tehlike)
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
@@ -537,6 +560,7 @@ struct HarcamaDetayi: View {
             }
             .sheet(item: $duzenle) { HarcamaFormu(duzenle: $0) }
             .sheet(item: $yine) { HarcamaFormu(yine: $0) }
+            .tekrarIslemleri($tekrar)
             .confirmationDialog(L("{0} ve bütün taksitleri silinsin mi?", p.description), isPresented: $confirm, titleVisibility: .visible) {
                 Button(L("Sil"), role: .destructive) {
                     try? model.write("delete_purchase", ["id": id])
@@ -564,6 +588,7 @@ struct HarcamaFormu: View {
     var yine: Harcama? = nil    // "Yine": bu harcamanın adı, tutarı, kartı, taksidi ve kategorisiyle; tarih bugün
     var isyeri: Isyeri? = nil   // + düğmesindeki son işyeri: adı, kartı, taksidi ve kategorisi dolu; tutar yazılır
     var kisayol: KisayolHarcamasi? = nil   // "Harcama ekle" kısayolu (Kisayollar.swift): verilen tutar, ad ve taksit dolu
+    var ornekKapsam = false     // yalnızca ekran görüntüleri (-galeri 28): tekrarlayanda "Bu tarihten itibaren" açık
     @AppStorage("harcama.sonKart") private var sonKart = ""
     @AppStorage("harcama.sonBnpl") private var sonBnpl = "klarna"
     @State private var bnpl = false            // şimdi al sonra öde: sağlayıcının planı (Pay in 4 ya da 3 aylık; para.js features)
@@ -593,6 +618,8 @@ struct HarcamaFormu: View {
     @State private var sablon: Motor.Sablon?            // seçilen hazır gider: nakit, tekrarıyla (10 kez, 3 ayda bir…)
     @State private var kaynak = "manual"         // ölçüm: manual | suggestion | repeat | email | sms | wallet | preset
     @FocusState private var tutarOdak: Bool
+    @State private var kapsam = "all"           // tekrarlayanı düzenlerken: all | from (bu tarihten itibaren)
+    @State private var kapsamTarihi = Date()
 
     private let taksitler = [1, 2, 3, 6, 9, 12]
 
@@ -619,6 +646,14 @@ struct HarcamaFormu: View {
                         }
                         if !oneriler.isEmpty { oneriSatiri }
                         if duzenle == nil, !sablonlar.isEmpty, desc.isEmpty || sablon != nil { sablonSatiri }
+                    }
+
+                    // Tekrarlayanı düzenlerken: bütün tekrarlar ya da bu tarihten itibaren (öncekiler eski tutarla kalır)
+                    if let p = duzenle, bolunebilir {
+                        Kart {
+                            KapsamSecici(kapsam: $kapsam, tarih: $kapsamTarihi, eskiTutar: Bicim.amount(p.total, asset: p.asset),
+                                         ilk: p.date.flatMap(Bicim.date) ?? Date(), son: p.repeat?.lastDate.flatMap(Bicim.date))
+                        }
                     }
 
                     Kart {
@@ -709,10 +744,14 @@ struct HarcamaFormu: View {
                     }
                     else if let p = preview { duzenlemeOnizlemesi(p) }
                     Kart {
-                        DatePicker(L("Tarih"), selection: $date, displayedComponents: .date)
-                            .environment(\.locale, Bicim.locale)
+                        // Bu tarihten itibaren: ilk tarih değişmez, tarihi kapsam seçicide (gelir formundaki gibi gizli)
+                        let tarihVar = !(bolunebilir && kapsam == "from")
+                        if tarihVar {
+                            DatePicker(L("Tarih"), selection: $date, displayedComponents: .date)
+                                .environment(\.locale, Bicim.locale)
+                        }
                         if people.count > 1 {
-                            Ayirici()
+                            if tarihVar { Ayirici() }
                             HStack {
                                 Text(L("Kimin"))
                                 Spacer()
@@ -722,7 +761,7 @@ struct HarcamaFormu: View {
                                 .labelsHidden()
                             }
                         }
-                        Ayirici()
+                        if tarihVar || people.count > 1 { Ayirici() }
                         HStack {
                             Text(L("Kategori"))
                             Spacer()
@@ -754,7 +793,7 @@ struct HarcamaFormu: View {
             .task { load() }
             .sheet(isPresented: $etiketKilidi) { PremiumEkrani(neden: "tags") }
             .task(id: desc) { oneriler = duzenle == nil && ornek == nil ? (model.motor?.merchants(desc, limit: 4) ?? []) : [] }
-            .task(id: "\(desc)|\(amount)|\(count)|\(taksitli)|\(tekrar)|\(bnpl)|\(bonus)|\(saglayici)|\(Bicim.key(date))|\(card)|\(person)") { dryRun() }
+            .task(id: "\(desc)|\(amount)|\(count)|\(taksitli)|\(tekrar)|\(bnpl)|\(bonus)|\(saglayici)|\(Bicim.key(date))|\(card)|\(person)|\(kapsam)|\(Bicim.key(kapsamTarihi))") { dryRun() }
         }
     }
 
@@ -998,6 +1037,8 @@ struct HarcamaFormu: View {
             if let b = p.bnpl { bnpl = true; saglayici = b.provider }
             taksitli = count > 1
             if let b = p.bonus { bonus = b.payments }
+            kapsamTarihi = Bicim.date(p.repeat?.nextDate ?? "") ?? Date()
+            if ornekKapsam { kapsam = "from"; amount = (p.total * 1.1).formatted(.number.locale(Bicim.locale).grouping(.never).precision(.fractionLength(0...2))) }
         } else if !yuklendi, card == "nakit" {
             saglayici = sonBnpl
             // Son kullanılan kart; yoksa ilk kart
@@ -1012,6 +1053,10 @@ struct HarcamaFormu: View {
                 if let t = k.tutar, t > 0 { amount = t.formatted(.number.locale(Bicim.locale).grouping(.never).precision(.fractionLength(0...2))) }
                 desc = k.ad ?? ""
                 count = min(max(k.taksit ?? 1, 1), 60)
+                if let c = k.kategori { category = c }
+                if let p = k.kisi { person = p }
+                if let d = k.tarih { date = d }
+                if k.herAy { tekrar = true }
                 kaynak = "shortcut"
                 if amount.isEmpty { tutarOdak = true }
             } else {
@@ -1058,14 +1103,21 @@ struct HarcamaFormu: View {
         if let p = duzenle {
             a["id"] = p.id
             if p.asset != Bicim.home { a["asset"] = p.asset }
+            // Bu tarihten itibaren: kayıt ikiye bölünür; ilk tarih değişmez (araç date ile birlikte almaz)
+            if bolunebilir, kapsam == "from" { a["from_date"] = Bicim.key(kapsamTarihi); a["date"] = nil }
         }
         return a
     }
+
+    // Düzenlenen tekrarlayan harcamanın tekrarı başlamış ve sürüyorsa değişiklik bir tarihten itibaren yapılabilir
+    private var bolunebilir: Bool { (duzenle?.repeat?.processed ?? 0) > 0 && duzenle?.repeat?.nextDate != nil }
 
     private func dryRun() {
         guard (Bicim.parse(amount) ?? 0) > 0 else { preview = nil; sim = nil; return }
         var a = args
         a["id"] = nil
+        // Bu tarihten itibaren: önizleme değişen kısmın (seçilen günden başlayan yeni kaydın) planı; add_purchase ile
+        if let f = a["from_date"] { a["from_date"] = nil; a["date"] = f }
         if a["description"] as? String == "" { a["description"] = "Harcama" }
         if duzenle == nil {
             a["repeat"] = nil      // önizleme ilk ödemenin etkisini gösterir
@@ -1088,6 +1140,7 @@ struct HarcamaFormu: View {
             let onceki = Set((duzenle?.tags ?? []).map(Etiket.anahtar))
             let eklenen = etiketler.filter { !onceki.contains(Etiket.anahtar($0)) }.count
             if eklenen > 0 { Analitik.olay("tag_added", ["count": eklenen, "tags": etiketler.count, "source": "form"]) }
+            if bolunebilir, kapsam == "from" { Analitik.olay("repeat_changed_from", ["kind": "purchase"]) }
             Analitik.olay(duzenle == nil ? "purchase_added" : "purchase_edited",
                           ["installments": bonusEtkin > 0 ? bonusEtkin : taksitSayisi, "repeat": tekrar, "bnpl": bnpl, "bonus": bonusEtkin, "cash": card == "nakit", "afford_shown": sim != nil && abonelik.premium, "source": kaynak])
             dismiss()
