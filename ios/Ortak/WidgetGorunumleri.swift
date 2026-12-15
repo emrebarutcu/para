@@ -385,7 +385,7 @@ struct WSiradakiGorunumu: View {
         case .kilitli:
             WUyari(simge: "lock.fill", baslik: "CashFollow kilitli", metin: "Tutarları görmek için uygulamayı aç", family: family)
         case .ac:
-            WUyari(simge: "calendar", baslik: "Sıradaki ödemeler"", metin: "Ödemelerini görmek için CashFollow'u aç", family: family)
+            WUyari(simge: "calendar", baslik: "Sıradaki ödemeler", metin: "Ödemelerini görmek için CashFollow'u aç", family: family)
         }
     }
 }
