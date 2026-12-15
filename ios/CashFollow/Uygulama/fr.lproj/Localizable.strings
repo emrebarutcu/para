@@ -4,7 +4,6 @@
 "Tutar" = "Montant";
 "Ne alındı?" = "Qu'avez-vous acheté ?";
 "Taksit sayısı" = "Nombre de mensualités";
-"Tutarı, ne alındığını ve kartı sorar; harcamayı uygulamayı açmadan ekler." = "Demande le montant, l'achat et la carte, puis ajoute la dépense sans ouvrir l'app.";
 "Bu ay ödenecek tutarı, ödeneni ve kalanı söyler." = "Indique le montant dû ce mois-ci, ce qui est payé et ce qui reste.";
 
 /* Banka mesajından harcama eylemi (Kisayollar.swift → BankaMesajiEkle) */
@@ -22,3 +21,18 @@
 "Ne kadar?" = "Combien ?";
 "Ne aldın?" = "Qu'as-tu acheté ?";
 "Hangi kartla?" = "Avec quelle carte ?";
+
+/* Gelir ekle kısayolu ve harcamanın ayrıntılı soruları (Kisayollar.swift) */
+"Gelir ekle" = "Ajouter un revenu";
+"Ne geldi?" = "Qu'est-ce qui est entré ?";
+"Her ay tekrarlansın" = "Répéter chaque mois";
+"Her ay tekrarlansın mı?" = "Répéter chaque mois ?";
+"Kategori" = "Catégorie";
+"Kişi" = "Personne";
+"Tarih" = "Date";
+"Para birimi" = "Devise";
+"Kaç taksit?" = "Combien de mensualités ?";
+"Hangi kategori?" = "Quelle catégorie ?";
+"Kimin?" = "Pour qui ?";
+"Tutarı, ne alındığını, kartı, taksidi, kategoriyi ve kişiyi sorar; harcamayı uygulamayı açmadan ekler." = "Demande le montant, l'achat, la carte, les mensualités, la catégorie et la personne, puis ajoute l'achat sans ouvrir l'app.";
+"Tutarı, neyin geldiğini, her ay tekrarlanıp tekrarlanmadığını ve kişiyi sorar; geliri uygulamayı açmadan ekler." = "Demande le montant, l'origine, la répétition mensuelle et la personne, puis ajoute le revenu sans ouvrir l'app.";

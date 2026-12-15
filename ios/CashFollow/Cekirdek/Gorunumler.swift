@@ -281,6 +281,12 @@ struct BonusOdemesi: Decodable, Hashable {
     let schedule: [Odemesi]
 }
 
+// add_entry cevabı (Gelir ekle kısayolu)
+struct HareketSonucu: Decodable {
+    let saved: Bool
+    let entry: Hareket
+}
+
 struct HarcamaSonucu: Decodable {
     struct Onizleme: Decodable { let perInstallment: Double?; let firstPayment: String?; let lastPayment: String?; let statementCutoff: String? }
     let saved: Bool

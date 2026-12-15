@@ -1258,8 +1258,17 @@ model gerekmez. Her ülkede; hesap gerekmez, işlem telefondan çıkmaz.
   "maksimum" → Maximum; söylenmediyse, bulunamadıysa ya da birden çok uyduysa Siri listeden seçtirir
   (`requestDisambiguation`; serbest cevapla yeniden sormak döngüye giriyordu), seçilemezse form açılır. Analitik:
   `siri_card_asked` (`reason`: none / no_match / many, `options`)), harcamayı ekler, hemen buluta yazar ve sonucu
-  söyler. Taksit sorulmaz (peşin). Uygulama kilidi (Face ID) açıksa uygulama açılır, form verilenlerle dolu gelir.
-  Analitik: `shortcut_run` (`intent`: add_purchase, `mode`: voice / form).
+  söyler. Formdaki gibi ayrıntılı: kredi kartında, taksidin öne çıktığı ülkede "Kaç taksit? Peşin için 1." (listeden);
+  işyerine daha önce kategori verilmediyse "Hangi kategori?" (verildiyse o: `rememberedCategory`, araç da aynısını
+  koyar); birden çok kişi varsa "Kimin?". "Her ay" söylenirse ("Netflix her ay", "aylık kira") ya da ülkenin hazır
+  kalemiyse (Kira, Strom…) her ay tekrarlar (hazır kalemin tekrarı ve kategorisiyle; tekrarlayan taksitlenmez).
+  Tarih, kişi, kategori, her ay Kısayollar'da da verilebilir. Uygulama kilidi (Face ID) açıksa uygulama açılır, form
+  verilenlerle dolu gelir. Analitik: `shortcut_run` (`intent`: add_purchase, `mode`: voice / form, `repeat`,
+  `category_asked`).
+- **Gelir ekle:** aynı biçimde, add_entry: Ne kadar? → Ne geldi? → "Her ay tekrarlansın mı?" (söylendiyse ya da hazır
+  gelirse sorulmaz) → Kimin? Para birimi (yoksa ana para birimi; "USD", "dolar", "altın") ve tarih Kısayollar'da.
+  Cümleler: "CashFollow ile / CashFollow'a / CashFollow'da gelir ekle", "CashFollow'a maaş ekle". Kilitliyse gelir formu
+  dolu açılır. Analitik: `shortcut_run` (`intent`: add_income).
 - **Sesli soru:** Siri soruyu yalnızca yazıyorsa iPhone Ayarlar → Siri → Siri Yanıtları → "Sesli yanıtları tercih et".
   Soruların sabit metni `requestValueDialog` (çevirisi `Localizable.strings`), değişken olanı `needsValueError`'ın.
 - **Eylem metinleri:** başlık, açıklama ve parametre adlarında (her dilde) "Apple" / "Siri" geçemez (ITMS-90626).

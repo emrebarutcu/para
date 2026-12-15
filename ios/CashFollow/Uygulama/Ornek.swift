@@ -7,7 +7,10 @@ import UIKit
 // 2: aylık ödemeler ve Varlığın seyri, 3: harcama formu ve "Alabilir miyim?", 4: kredi formu, 5: döviz formu, 6: Ayarlar,
 // 7: CashFollow Premium ödeme ekranı, 8: yapay zekâ asistanı, 9: Özet'te yeri gelince görünen kartlar — biten taksit,
 // ay kapanışı, 10: banka mesajları, 11: bildirimler, 12: etiketler, 13: etiket raporu, 14: etiketli harcamanın formu,
-// 15: eski harcamaları etiketleme, 16: Apple Pay harcamaları, 17: gelir formu, 18: boş harcama formu, 19: şimdi al sonra öde'li harcama; "-bos" ile verisiz). Örnek veride Premium açıktır, "-ucretsiz" ile ücretsiz sürüm
+// 15: eski harcamaları etiketleme, 16: Apple Pay harcamaları, 17: gelir formu, 18: boş harcama formu, 19: şimdi al sonra öde'li harcama,
+// 20: fon / hisse formu, 21: borç verdim formu, 22: Düzenli listesi, 23: tekrarlayan gelirin düzenleme formu,
+// 24: dolu altın satışı (kurla karşılığı), 25: tekrarlayan gelirde "Bu tarihten itibaren", 26: taksitle geri ödenecek borç,
+// 27: dolu fon alışı, 28: tekrarlayan harcamada (kira) "Bu tarihten itibaren"; "-bos" ile verisiz). Örnek veride Premium açıktır, "-ucretsiz" ile ücretsiz sürüm
 // (kilitler) görünür. Turda "tanitimN" (0…7; 7: "Ayını kendin kur", 6: kendiliğinden ekleme, 5: asistan) ilk açılış akışının N. ekranı (KarsilamaEkrani, cevaplar dolu; "-bos" ile);
 // "tanitimNbos" o adımın cevabı boş (kart adı yazılmamış, kesim günü seçilmemiş); "tanitim4ay" "Planın hazır" kurulmuş bir ayla
 // (örnek maaş ve giderler kaydedilir: turda ondan sonraki ekranlarda da görünür).
@@ -345,6 +348,27 @@ struct GrafikGalerisi: View {
         } else if sayfa == 19 {
             // Şimdi al sonra öde'li harcamanın formu (ABD'de Klarna Pay in 4, Hollanda'da in3)
             Okunan(tool: "get_purchase", args: ["id": "p12"]) { (p: Harcama) in HarcamaFormu(duzenle: p) }
+        } else if sayfa == 20 {
+            HareketFormu(tur: .piyasa)
+        } else if sayfa == 21 {
+            BorcFormu(baslangic: "lent")
+        } else if sayfa == 22 {
+            NavigationStack { DuzenliEkrani() }
+        } else if sayfa == 23 || sayfa == 25 {
+            // Tekrarlayan gelirin (maaş) düzenleme formu: tekrarın etiketi ve "Tekrarı bitir"; 25'te zam, bu tarihten itibaren
+            Okunan(tool: "list_entries", args: ["repeating": true, "limit": 50]) { (l: HareketListesi) in
+                if let e = l.entries.first(where: { $0.direction == "in" && $0.repeat?.nextDate != nil }) {
+                    HareketFormu(duzenle: e, ornek: sayfa == 25 ? ["kapsam": "from", "amount": "95000"] : nil)
+                }
+            }
+        } else if sayfa == 24 {
+            HareketFormu(tur: .doviz, ornek: ["kind": "GAU", "direction": "out", "amount": "12,5", "price": "3450"])
+        } else if sayfa == 26 {
+            BorcFormu(baslangic: "lent", ornek: (tutar: "15000", kim: "Ayşe", taksit: 6))
+        } else if sayfa == 28 {
+            Okunan(tool: "get_purchase", args: ["id": "p10"]) { (p: Harcama) in HarcamaFormu(duzenle: p, ornekKapsam: true) }
+        } else if sayfa == 27 {
+            HareketFormu(tur: .piyasa, ornek: ["ticker": "AFT", "amount": "120", "price": "4,25"])
         } else {
             galeri
         }

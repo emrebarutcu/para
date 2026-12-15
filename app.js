@@ -2416,13 +2416,13 @@ function purchaseRow({ p, pays, plan, left, paid, next }, today) {
   for (const t of Tb.tags(p.tags) || []) meta.append(tagLink(t));
   main.append(meta);
   if (rule?.n) {
-    const done = R.countUntil(p, today);
+    const done = R.countUntil(p, today), total = R.times(p);   // atlananlar ikisinde de yok: bitince dolu
     const prog = el("div", "progress");
     const bar = el("div", "bar");
     const fill = el("span");
-    fill.style.width = `${(done / rule.n) * 100}%`;
+    fill.style.width = `${total ? (done / total) * 100 : 100}%`;
     bar.append(fill);
-    prog.append(bar, el("span", "", L("{0}/{1} tekrar", done, rule.n)));
+    prog.append(bar, el("span", "", L("{0}/{1} tekrar", done, total)));
     main.append(prog);
   } else if (plan > 1 && !rule) {
     const prog = el("div", "progress");
@@ -3178,7 +3178,8 @@ function renderAssets() {
   const items = [...mine.map(e => ({ e })), ...mineSpends.map(p => ({ p }))];
   const moves = items.flatMap(x => {
     const rec = x.e ?? x.p;
-    if (!repeats(x)) return [{ ...x, at: T.parseDate(rec.date) ? rec.date : "" }];
+    // Henüz başlamamış tekrar bir kez, ilk gününde (yoksa eklendiği listede görünmezdi)
+    if (!repeats(x) || rec.date > today) return [{ ...x, at: T.parseDate(rec.date) ? rec.date : "" }];
     return R.between(rec, rec.date, today).map(o => ({ ...x, at: o.date, k: o.k }));
   }).sort((a, b) => b.at.localeCompare(a.at) || order.get((b.e ?? b.p).id) - order.get((a.e ?? a.p).id) || (b.k ?? 0) - (a.k ?? 0));
 
@@ -3520,13 +3521,13 @@ function entryRow(e, r, today, at = null) {
   if (n != null) meta.append(el("span", "", repeatMeta(e, at)));
   main.append(meta);
   if (n && !at) {
-    const done = V.processedCount(e, today);
+    const done = V.processedCount(e, today), total = R.times(e) ?? n;   // atlananlar ikisinde de yok
     const prog = el("div", "progress");
     const bar = el("div", "bar");
     const fill = el("span");
-    fill.style.width = `${(done / n) * 100}%`;
+    fill.style.width = `${total ? (done / total) * 100 : 100}%`;
     bar.append(fill);
-    prog.append(bar, el("span", "", L("{0}/{1} işlendi", done, n)));
+    prog.append(bar, el("span", "", L("{0}/{1} işlendi", done, total)));
     main.append(prog);
   }
 
@@ -4282,6 +4283,7 @@ function skipRepeat(box, id, date, undo = false) {
   const cur = state[list].find(x => x.id === id);
   const skip = cur && R.withSkip(cur, date, undo);
   if (!skip) return;
+  if (!undo && skip.length > R.MAX_SKIP) return toast(L("En fazla {0} tekrar atlanabilir.", R.MAX_SKIP));
   const { skip: _, ...rest } = cur;
   const next = skip.length ? { ...rest, skip } : rest;
   state[list] = state[list].map(x => (x.id === id ? next : x));
@@ -4289,7 +4291,19 @@ function skipRepeat(box, id, date, undo = false) {
   render();
   toast(undo ? L("{0} geri alındı", fmtDay(date)) : L("{0} atlandı", fmtDay(date)));
   window.Analitik?.event(undo ? "repeat_unskipped" : "repeat_skipped", { kind: list === "entries" ? "entry" : "purchase" });
-  renderRepeat(box, next);
+  // Yalnızca atla / geri al ve kapsam araçları yenilenir: formdaki kaydedilmemiş sıklık, kaç kez, son ay kalır; kapsam
+  // seçimi de ("Bu tarihten itibaren" ve günü; sıfırlansa yeni değerler geçmiş tekrarlara da yazılırdı)
+  const eski = box.querySelector(".rep-tools");
+  const kapsam = eski?.querySelector("input[name=scope]:checked")?.value, gun = eski?.querySelector("input[name=fromDate]")?.value;
+  const yeni = repeatTools(box, next, null, T.todayKey());
+  if (eski) eski.replaceWith(yeni); else box.append(yeni);
+  const secim = kapsam && yeni.querySelector(`input[name=scope][value=${kapsam}]`);
+  if (secim) {
+    secim.checked = true;
+    const tarih = yeni.querySelector("input[name=fromDate]");
+    if (tarih && gun) tarih.value = gun;
+    yeni.querySelector(".rep-from").hidden = kapsam !== "from";
+  }
   syncChecked(box.closest("form"));
   if (box === els.entryRepeat) updateEntryForm(); else updatePurchasePreview();
 }
@@ -4304,6 +4318,7 @@ function repeatFrom(f) {
 // son tekrarın günüdür. → { old (null: from'dan önce tekrar yok), next (null: rec tek seferlik ya da kalan yok) } ya da null
 function splitRecord(cur, rec, from) {
   const sp = R.split(cur, from);
+  if (sp.fazla) return { fazla: true };   // öncesinde MAX_REPEAT'ten çok tekrar: bölünemez
   if (!sp.after) return null;
   const strip = ({ repeat, every, unit, skip, ...rest }) => rest;
   const r = R.rule(rec);
@@ -4329,8 +4344,9 @@ function applySplit(list, cur, res) {
 
 // Formdaki tekrar → { rep: kayda yazılacak alanlar (tek seferlikte boş), error: hatalı alanın adı ya da null }
 // Bitişte (Bundan sonra yok: bugün; Son ay: o ayın sonu) o güne kadarki tekrar sayısı yazılır; tek tekrar kalırsa tek
-// seferlik olur, hiç kalmazsa hata (silinmeli).
-function readRepeat(f) {
+// seferlik olur, hiç kalmazsa hata (silinmeli). skip: düzenlenen kaydın atlananları (o güne kadarkilerin hepsi
+// atlanmışsa da kalan yoktur: tek seferliğe dönse atlanan geri gelirdi)
+function readRepeat(f, skip = []) {
   const freq = f.freq.value;
   if (!freq) return { rep: {}, error: null };
   const every = freq === "other" ? Math.round(Number(f.every.value)) : 1;
@@ -4338,7 +4354,7 @@ function readRepeat(f) {
   if (!(every >= 1 && every <= R.MAX_EVERY)) return { rep: {}, error: "every" };
   const end = f.times.value === "now" ? T.todayKey() : f.times.value === "until" ? R.endOf(f.untilM.value) : null;
   if (end) {
-    const cut = R.endBy({ date: T.parseDate(f.date.value) ? f.date.value : T.todayKey(), ...R.fields({ repeat: 0, every, unit }) }, end);
+    const cut = R.endBy({ date: T.parseDate(f.date.value) ? f.date.value : T.todayKey(), ...R.fields({ repeat: 0, every, unit }), skip }, end);
     return !cut.n ? { rep: {}, error: "untilM" } : !cut.fields ? { rep: {}, error: "timesN" } : { rep: cut.fields, error: null };
   }
   const times = f.timesN.value !== "" ? Math.round(Number(f.timesN.value)) : Number(f.times.value || 0);
@@ -4557,7 +4573,7 @@ function renderPurchaseStatus(p) {
   if (!p) return;
   const today = T.todayKey();
   if (T.repeats(p)) {
-    const n = R.rule(p).n, done = R.countUntil(p, today), next = R.nextDate(p, today);
+    const n = R.times(p), done = R.countUntil(p, today), next = R.nextDate(p, today);   // atlananlar hariç
     els.purchaseStatus.textContent = [L("{0} kez işlendi", `${done}${n ? `/${n}` : ""}`), next ? L("sonraki {0}", fmtDay(next)) : L("bitti")].join(" · ");
     return;
   }
@@ -4787,7 +4803,8 @@ function collectPurchase() {
   // Taksidin öne çıkmadığı ülkede "Peşin" seçiliyse tek ödeme
   const single = FEAT.installments === "secondary" && f.plan.value !== "1";
   const date = T.parseDate(f.date.value) ? f.date.value : "";
-  const { rep, error } = bnpl ? { rep: {}, error: null } : readRepeat(f);
+  const skipFrom = editing ?? (convertingEntryId ? state.entries.find(x => x.id === convertingEntryId) : null);
+  const { rep, error } = bnpl ? { rep: {}, error: null } : readRepeat(f, R.skips(skipFrom));
   // Bonus ödemesi (Japonya, FEAT.bonus): kartlı, tarihli, tekrarlamayan harcamada; 1 tek bonus, 2 iki bonusa bölünmüş
   const bonusOk = bonusAllowed() && !foreign && !bnpl && !!cardById(f.card.value) && rep.repeat == null;
   const bonus = bonusOk && date ? Number(f.bonus.value) || 0 : 0;
@@ -4805,7 +4822,8 @@ function collectPurchase() {
   const total = f.per.value === "1" && count > 1 && !bnpl && !bonus ? Math.round(amount * count * 100) / 100 : amount;
   const p = { desc, cardId: foreign ? null : f.card.value || null, count, total };
   if (foreign) p.asset = asset;
-  Object.assign(p, rep.repeat != null && editing ? R.fields({ date, ...rep, skip: R.skips(editing) }) : rep);
+  // Atlananlar kalır: düzenlenen harcamanın ya da harcamaya dönüşen eski çıkışın (yoksa dönüşümde kaybolup geri gelirdi)
+  Object.assign(p, rep.repeat != null && skipFrom ? R.fields({ date, ...rep, skip: R.skips(skipFrom) }) : rep);
   if (bonus) p.bonus = true;
   if (bnpl) {
     p.bnpl = bnpl;
@@ -5069,6 +5087,7 @@ els.purchaseForm.addEventListener("submit", e => {
   const from = cur && T.repeats(cur) ? repeatFrom(els.purchaseForm.elements) : null;
   const split = from ? splitRecord(cur, { personId, ...p }, from) : null;
   if (from && !split) { els.purchasePreview.replaceChildren(el("div", "warn", L("Bu tarihten sonra tekrar yok."))); return; }
+  if (split?.fazla) { els.purchasePreview.replaceChildren(el("div", "warn", L("Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.", R.MAX_REPEAT))); return; }
   if (split) {
     // Bu tarihten itibaren: öncekiler eski haliyle kalır
     state.installments = applySplit(state.installments, cur, split);
@@ -5693,7 +5712,8 @@ function collectEntry() {
   const settle = priced && (sell || f.settle.checked);
   const desc = f.desc.value.trim();
   const date = T.parseDate(f.date.value) ? f.date.value : "";
-  const { rep, error } = mk || sell ? { rep: {} } : readRepeat(f);
+  const editing = editingEntryId ? state.entries.find(x => x.id === editingEntryId) : null;
+  const { rep, error } = mk || sell ? { rep: {} } : readRepeat(f, R.skips(editing));
   const out = (mk && f.dir.value === "out") || sell;
   const errors = [];
   if (mk && (!mk.code || quoteState(mk.code) === "missing")) errors.push("ticker");
@@ -5703,7 +5723,6 @@ function collectEntry() {
   if (!date) errors.push("date");
   if (error) errors.push(error);
   if (!personById(f.person.value)) errors.push("person");
-  const editing = editingEntryId ? state.entries.find(x => x.id === editingEntryId) : null;
   // Atlananlar düzenlemede kalır (yeni tarih ya da sıklıkta tekrarın günü olmayanlar düşer)
   const e = { personId: f.person.value, asset, amount: out ? -amount : amount, desc, date,
     ...(rep.repeat != null && editing ? R.fields({ date, ...rep, skip: R.skips(editing) }) : rep) };
@@ -5927,6 +5946,7 @@ els.entryForm.addEventListener("submit", ev => {
     // Bu tarihten itibaren: öncekiler eski haliyle kalır
     const res = splitRecord(cur, e, from);
     if (!res) { els.entryPreview.replaceChildren(el("div", "warn", L("Bu tarihten sonra tekrar yok."))); return; }
+    if (res.fazla) { els.entryPreview.replaceChildren(el("div", "warn", L("Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.", R.MAX_REPEAT))); return; }
     state.entries = applySplit(state.entries, cur, res);
   } else if (editingEntryId) {
     state.entries = state.entries.map(x => (x.id === editingEntryId ? { id: x.id, ...e } : x));

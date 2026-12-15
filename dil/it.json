@@ -318,11 +318,8 @@
  "Ne geliri? (ör. Maaş)": "Entrata da? (es. Stipendio)",
  "Ne için? (ör. Kira)": "Per cosa? (es. Affitto)",
  "Hangisi": "Quale",
- "İşlem": "Tipo",
  "Aldım": "Comprato",
  "Sattım": "Venduto",
- "Kaç gram": "Grammi",
- "Ne kadar ({0})": "Quanto ({0})",
  "Açıklama (isteğe bağlı)": "Descrizione (facoltativa)",
  "Fon (TEFAS)": "Fondo (TEFAS)",
  "Hisse (BIST)": "Azione (BIST)",
@@ -1804,5 +1801,13 @@
  "Değişiklik": "Modifica",
  "{0} geri alındı": "{0} ripristinata",
  "Bu tarihten sonra tekrar yok.": "Nessuna volta dopo questa data.",
- "{0} tarihinden itibaren güncellendi": "Aggiornato dal {0}"
+ "{0} tarihinden itibaren güncellendi": "Aggiornato dal {0}",
+ "En fazla {0} tekrar atlanabilir.": "Puoi saltare al massimo {0} volte.",
+ "Bu tarihten önce {0} kezden çok tekrarlamış; bölünemez. Bütün tekrarlarını değiştirin.": "Si è ripetuto più di {0} volte prima di questa data, quindi non si può dividere. Modifica invece tutte le ripetizioni.",
+ "Kaç taksit? Peşin için 1.": "Quante rate? 1 per un pagamento unico.",
+ "Hangi kategori?": "Quale categoria?",
+ "Kimin?": "Di chi?",
+ "Ne geldi?": "Cosa è entrato?",
+ "Her ay tekrarlansın mı?": "Ripetere ogni mese?",
+ "Eklendi: {0}.": "Aggiunto: {0}."
 }

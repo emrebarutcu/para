@@ -140,6 +140,7 @@ struct AyarlarEkrani: View {
                         } label: { Label(L("\"Harcama ekle\" kısayolunu ekle"), systemImage: "mic.fill") }
                     }
                     SiriTipView(intent: HarcamaEkleKisayolu())
+                    SiriTipView(intent: GelirEkleKisayolu())
                     SiriTipView(intent: BuAyKisayolu())
                     ShortcutsLink()
                 } header: { Text(verbatim: "Siri") } footer: {

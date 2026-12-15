@@ -74,6 +74,22 @@ enum OzDenetim {
             let isyerleri = m.merchants()
             try check(isyerleri.map(\.desc) == ["Telefon"] && isyerleri.first?.count == 3 && isyerleri.first?.category == "elektronik"
                       && m.merchants("tel").count == 1 && m.merchants("yok").isEmpty, "işyeri önerileri: \(isyerleri)")
+            // Siri (Kisayollar.swift): öğrenilmiş kategori varsa sorulmaz; sözden "her ay"; kategori / para birimi eşleme
+            try check(m.rememberedCategory("telefon") == "elektronik" && m.rememberedCategory("Yeni dükkân") == nil, "Siri: öğrenilmiş kategori")
+            let soz1 = SiriSorulari.herAySozu("Netflix her ay"), soz2 = SiriSorulari.herAySozu("aylık kira"),
+                soz3 = SiriSorulari.herAySozu("Ayakkabı"), soz4 = SiriSorulari.herAySozu("her ay")
+            try check(soz1 == ("Netflix", true) && soz2 == ("kira", true) && soz3 == ("Ayakkabı", false) && soz4 == ("her ay", true)
+                      && SiriSorulari.herAySozu("Maaş, every month") == ("Maaş", true), "Siri: her ay sözü \(soz1) \(soz2) \(soz3) \(soz4)")
+            let katListe = (m.constants()?.categories ?? []).map { (id: $0.id, ad: $0.name) }
+            let marketAdi = katListe.first { $0.id == "market" }?.ad ?? ""
+            try check(SiriSorulari.esle("market", katListe) == "market" && SiriSorulari.esle(marketAdi.uppercased(), katListe) == "market"
+                      && SiriSorulari.esle("zzz", katListe) == nil && SiriSorulari.esle("", katListe) == nil, "Siri: kategori eşleme")
+            let paralar = [(id: "USD", ad: "dolar"), (id: "EUR", ad: "euro"), (id: "GAU", ad: "altın")]
+            try check(SiriSorulari.esle("Altın", paralar) == "GAU" && SiriSorulari.esle("dolarla", paralar) == "USD"
+                      && SiriSorulari.esle("usd", paralar) == "USD", "Siri: para birimi eşleme")
+            try check(AracHatasi(message: "At most 120 skipped times.", user: true).errorDescription == L("En fazla {0} tekrar atlanabilir.", "120")
+                      && AracHatasi(message: "At most 120 skipped times.", user: false).errorDescription == "At most 120 skipped times.",
+                      "araç hatası çevirisi")
             let biten = m.finishing(from: "2026-12-01", to: "2026-12-31")
             try check(biten.map(\.desc) == ["Telefon"] && biten.first?.monthly == 4000 && biten.first?.freeFrom == "2027-01", "biten taksit: \(biten)")
             let kasim = m.monthSummary("2026-11")
@@ -111,6 +127,37 @@ enum OzDenetim {
             try check(try m.cash(start: "1", shift: 0).any, "nakit tanımı")
             m.setCashDef(nil)
 
+            // Tekrarlar (1.6.0): Düzenli listesi, bu seferlik atla / geri al, her tekrar kendi gününde, bu tarihten itibaren
+            // (HareketFormu ve HarcamaFormu'nun gönderdiği alanlarla, date olmadan) ve önizlemesi
+            m.box.json = m.defaultState
+            try m.runJSON("add_entry", ["asset": "TRY", "direction": "in", "amount": 50000, "description": "Maaş", "date": "2026-01-15", "repeat": 0])
+            try m.runJSON("add_purchase", ["description": "Kira", "amount": 20000, "card": "nakit", "date": "2026-01-05", "repeat": 0])
+            let kisiId = (try m.run("list_people") as KisiListesi).people.first?.id ?? ""
+            let tekrarlar: DuzenliListesi = try m.run("list_recurring")
+            try check(tekrarlar.count == 2 && tekrarlar.incomeTry == 50000 && tekrarlar.spendingTry == 20000 && tekrarlar.netTry == 30000, "Düzenli: \(tekrarlar)")
+            guard let maasK = tekrarlar.items.first(where: { $0.direction == "in" }), let kiraK = tekrarlar.items.first(where: { $0.kind == "purchase" }) else {
+                throw AracHatasi(message: "Düzenli kalemleri: \(tekrarlar.items)", user: false)
+            }
+            try m.runJSON("skip_repeat", ["id": maasK.id])   // sıradaki
+            let atlandi = (try m.run("list_recurring") as DuzenliListesi).items.first { $0.id == maasK.id }
+            try check(atlandi?.`repeat`?.skipped == [maasK.nextDate] && (atlandi?.nextDate ?? "") > maasK.nextDate, "bu seferlik atla: \(String(describing: atlandi))")
+            try m.runJSON("skip_repeat", ["id": maasK.id, "date": maasK.nextDate, "undo": true])
+            let geri = (try m.run("list_recurring") as DuzenliListesi).items.first { $0.id == maasK.id }
+            try check(geri?.nextDate == maasK.nextDate && (geri?.`repeat`?.skipped ?? []).isEmpty, "atlananı geri al: \(String(describing: geri))")
+            let olanlar: HareketListesi = try m.run("list_entries", ["occurrences": true])
+            try check(olanlar.entries.first?.occurrence != nil && olanlar.entries.first?.firstDate == "2026-01-15", "her tekrar kendi gününde")
+            try m.runJSON("update_entry", ["id": maasK.id, "asset": "TRY", "direction": "in", "amount": 60000, "description": "Maaş",
+                                           "person": kisiId, "from_date": maasK.nextDate])
+            let zamli = (try m.run("list_recurring") as DuzenliListesi).items.filter { $0.direction == "in" }
+            try check(zamli.count == 1 && zamli.first?.amount == 60000 && zamli.first?.nextDate == maasK.nextDate, "bu tarihten itibaren (gelir): \(zamli)")
+            let kiraZam: HarcamaSonucu = try m.run("update_purchase", ["id": kiraK.id, "description": "Kira", "amount": 22000, "installments": 1,
+                                                                       "card": "nakit", "person": kisiId, "from_date": kiraK.nextDate])
+            try check(kiraZam.purchase.total == 22000 && kiraZam.purchase.date == kiraK.nextDate && kiraZam.purchase.`repeat`?.nextDate == kiraK.nextDate,
+                      "bu tarihten itibaren (harcama): \(kiraZam.purchase)")
+            let onizleme: HarcamaSonucu = try m.run("add_purchase", ["description": "Kira", "amount": 22000, "installments": 1, "card": "nakit",
+                                                                     "person": kisiId, "date": kiraK.nextDate, "dry_run": true])
+            try check(!onizleme.saved && onizleme.purchase.date == kiraK.nextDate, "bu tarihten itibaren önizlemesi")
+
             // Ülke: euro hesabında tutarlar ve kurlar euroya göre, fon / hisse yok (para.js)
             m.box.json = m.defaultState
             m.setHome(m.homeOf(country: "DE"))
@@ -125,6 +172,12 @@ enum OzDenetim {
             // taksit öne çıkar ve Pay in 4 yok
             m.box.json = m.defaultState
             try check(m.setCountry("GB") == "GBP", "ülke → para birimi (setCountry)")
+            // Siri: ülkenin hazır kalemi parantezdeki yerel adıyla da bulunur (Almanya: Kira (Warmmiete))
+            _ = m.setCountry("DE")
+            let deGider = m.presets(side: "out")
+            try check(SiriSorulari.hazirKalem(deGider, "warmmiete")?.id == "miete" && SiriSorulari.hazirKalem(deGider, "Deutschlandticket")?.category == "ulasim"
+                      && SiriSorulari.hazirKalem(deGider, "Migros") == nil, "Siri: hazır kalem")
+            _ = m.setCountry("GB")
             let gb = m.constants()
             try check(gb?.installments == "secondary" && gb?.bnplProviders?.map(\.id) == ["klarna", "clearpay", "paypal", "other"]
                       && gb?.apr == true && gb?.bankEmails == false, "Birleşik Krallık formları")

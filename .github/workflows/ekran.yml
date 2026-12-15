@@ -6,7 +6,7 @@
 # App Store sayfası görüntüleri ekran-goruntuleri dalından yükler (magaza.yml): bir özelliği denemek için elle
 # çalıştırırken "dal"a başka bir ad verilir (ör. ekran-karsilama), mağazanınkiler değişmez. "karsilama" yalnızca ilk
 # açılış akışını çeker (Türkçe ve İngilizce; koyu seçiliyse koyu tema da). "adimlar" yalnızca verilen adımları çeker
-# (Türkiye örnek verisiyle, Türkçe ve İngilizce): yeni bir ekranı bütün turları beklemeden görmek için.
+# (Türkiye örnek verisiyle, Türkçe ve İngilizce; koyu seçiliyse Türkçe koyu da): yeni bir ekranı bütün turları beklemeden görmek için.
 name: Ekran görüntüleri
 
 on:
@@ -25,11 +25,19 @@ on:
         type: boolean
         default: false
       adimlar:
-        description: "Yalnızca şu adımlar (virgülle, ör. galeri10,sekme2); Türkçe ve İngilizce, açık tema"
+        description: "Yalnızca şu adımlar (virgülle, ör. galeri10,sekme2); Türkçe ve İngilizce, açık tema (koyu seçiliyse Türkçe koyu da, diller ile başka diller)"
         type: string
         default: ""
       ek:
         description: "\"adimlar\" turuna verilecek ek uygulama argümanları (ör. -mesaj)"
+        type: string
+        default: ""
+      cihaz:
+        description: "Başka bir simülatör: adında geçen, virgülle seçenekler (ör. SE,mini,16e; ilk bulunan; yoksa en yeni Pro Max)"
+        type: string
+        default: ""
+      diller:
+        description: "\"adimlar\" turunu ayrıca bu dillerde de çek (boşlukla, ör. de ja; Türkiye örnek verisiyle)"
         type: string
         default: ""
   push:
@@ -59,12 +67,22 @@ jobs:
           # Elle girilen metinler betiğe doğrudan yazılmaz, ortam değişkeninden okunur
           OZEL: ${{ inputs.adimlar }}
           EK: ${{ inputs.ek }}
+          DILLER: ${{ inputs.diller }}
+          CIHAZ: ${{ inputs.cihaz }}
         run: |
           APP=build/Build/Products/Debug-iphonesimulator/CashFollow.app
           UDID=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           d = json.load(sys.stdin)["devices"]
-          ids = [x["udid"] for rt, xs in sorted(d.items(), reverse=True) if "iOS" in rt for x in xs if x["name"].startswith("iPhone") and x["name"].endswith("Pro Max")]
+          import os
+          tel = [x for rt, xs in sorted(d.items(), reverse=True) if "iOS" in rt for x in xs if x["name"].startswith("iPhone")]
+          print("simülatörler: " + ", ".join(sorted({x["name"] for x in tel})), file=sys.stderr)
+          istenen = os.environ.get("CIHAZ", "").strip()
+          # Virgülle seçenekler: ilk bulunan (ör. "SE,mini,16e": en küçük ekranlı hangisi kuruluysa)
+          ids = [x["udid"] for ad in istenen.split(",") if ad.strip() for x in tel if ad.strip() in x["name"]]
+          if istenen and not ids:
+              print("::warning::İstenen simülatör yok (" + istenen + "); görüntüler en yeni Pro Max üzerinde", file=sys.stderr)
+          ids = ids or [x["udid"] for x in tel if x["name"].endswith("Pro Max")]
           print(ids[0])')
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
@@ -96,6 +114,13 @@ jobs:
           if [ -n "$OZEL" ]; then
             tur "" light "$OZEL" $EK $TR
             tur en- light "$OZEL" $EK -AppleLanguages "(en)" -AppleLocale en_TR
+            if [ "${{ inputs.koyu }}" = "true" ]; then tur "" dark "$OZEL" $EK $TR; fi
+            set -f   # elle girilen dillerde * gibi karakterler dosya adına açılmasın
+            for d in $DILLER; do
+              case "$d" in *[!a-z]*) echo "geçersiz dil: $d"; continue ;; esac
+              tur "$d-" light "$OZEL" $EK -AppleLanguages "($d)" -AppleLocale "${d}_TR"
+            done
+            set +f
             ls out
             # Telefondaki modelin örnek banka mesajlarını okuması (bilgi için; MesajZekasi.swift "-zeka-dene")
             xcrun simctl terminate "$UDID" app.cashfollow.ios 2>/dev/null || true

@@ -718,6 +718,113 @@ test("yalnızca bu ay atla, bu tarihten itibaren değiştir, Düzenli listesi", 
   assert.equal(d.netTry, 50000 - 22120);
 });
 
+test("tekrar QA: atlanan geri gelmez, atlama sınırı, takip dışı kart, aynı adlı başka kişi, ay doğrulaması, başlamamış tekrar", async () => {
+  const sb = fakeSupabase();
+  const c = client(sb);
+  // Bugün 2026-10-18. Ağustos maaşı gelmedi (atlandı); Eylül'den itibaren zam: tek kalan eski tekrar atlanmış, eski kayıt kalmaz
+  const maas = await c.call("add_entry", { asset: "TRY", direction: "in", amount: 50000, description: "Maaş", date: "2026-08-15", repeat: 0 });
+  await c.call("skip_repeat", { id: maas.entry.id, date: "2026-08-15" });
+  const zam = await c.call("update_entry", { id: maas.entry.id, amount: 60000, from_date: "2026-09-01" });
+  assert.equal(zam.error, undefined);
+  assert.equal(zam.previous, undefined);
+  assert.equal(zam.entry.date, "2026-09-15");
+  assert.deepEqual((await c.call("list_entries", { occurrences: true })).entries.map(e => [e.date, e.amount]), [["2026-10-15", 60000], ["2026-09-15", 60000]]);
+  // Bitiş: o aya kadarki tek tekrar atlanmışsa kalan yok (tek seferliğe dönüp geri gelmez)
+  const kira = await c.call("add_purchase", { description: "Kira", amount: 20000, card: "nakit", date: "2026-08-01", repeat: 0 });
+  await c.call("skip_repeat", { id: kira.purchase.id, date: "2026-08-01" });
+  assert.match((await c.call("update_purchase", { id: kira.purchase.id, repeat_until: "2026-08" })).error, /Nothing is left/);
+  // Ay doğrulaması
+  assert.match((await c.call("update_purchase", { id: kira.purchase.id, repeat_until: "2027-13" })).error, /must be a date/);
+  // Atlama sınırı: 121. atlanan reddedilir, en eskisi sessizce geri gelmez
+  const gunluk = await c.call("add_entry", { asset: "TRY", direction: "out", amount: 10, description: "Kahve", date: "2026-01-01", repeat: 0, repeat_unit: "day" });
+  for (let i = 0; i < 120; i++) await c.call("skip_repeat", { id: gunluk.entry.id, date: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10) });
+  const fazla = await c.call("skip_repeat", { id: gunluk.entry.id, date: "2026-06-01" });
+  assert.match(fazla.error, /At most 120/);
+  assert.equal(sb.db.entries.find(r => r.id === gunluk.entry.id).repeat_skip[0], "2026-01-01");
+  await c.call("delete_entry", { id: gunluk.entry.id });
+  // Takip dışı kartın aboneliği Düzenli toplamına girmez; başka kişinin aynı adlı maaşı "sonra başlıyor" sayılmaz
+  await c.call("add_card", { name: "Eski", cutoff_day: 10, due_day: 20 });
+  await c.call("update_card", { card: "Eski", track_statements: false });
+  await c.call("add_purchase", { description: "Dergi", amount: 500, card: "Eski", date: "2026-09-03", repeat: 0 });
+  await c.call("add_person", { name: "Ayşe" });
+  await c.call("add_entry", { asset: "TRY", direction: "in", amount: 40000, description: "Maaş", date: "2026-11-10", repeat: 0, person: "Ayşe" });
+  const d = await c.call("list_recurring");
+  assert.equal(d.items.some(x => x.description === "Dergi"), false);
+  assert.equal(d.items.find(x => x.person === "Ayşe").startsLater, undefined);
+  assert.equal(d.incomeTry, 100000);
+  assert.equal(d.spendingTry, 20000);
+  // Başlamamış tekrar Hareketler'de bir kez, ilk gününde
+  const olan = await c.call("list_entries", { occurrences: true, person: "Ayşe" });
+  assert.deepEqual(olan.entries.map(e => [e.date, e.occurrence ?? null]), [["2026-11-10", null]]);
+});
+
+test("tekrar QA: ayın 31'i kısa aya bölününce atlanan geri gelmez; 600'den çok tekrar bölünmez", async () => {
+  const sb = fakeSupabase();
+  const c = client(sb);
+  // Ayın 31'inde maaş; 31 Ocak atlandı; Kasım'dan itibaren zam (yeni kayıt 30 Kasım'dan başlar): Ocak yine gelmez
+  const maas = await c.call("add_entry", { asset: "TRY", direction: "in", amount: 50000, description: "Maaş", date: "2026-08-31", repeat: 12 });
+  await c.call("skip_repeat", { id: maas.entry.id, date: "2027-01-31" });
+  const zam = await c.call("update_entry", { id: maas.entry.id, amount: 60000, from_date: "2026-11-01" });
+  assert.equal(zam.error, undefined);
+  assert.equal(zam.entry.date, "2026-11-30");
+  const aylar = (await c.call("list_entries", { occurrences: true, to: "2027-02-28" })).entries.map(e => e.date.slice(0, 7));
+  assert.equal(aylar.includes("2027-01"), false);
+  assert.equal(zam.entry.repeat.times, 9);
+  assert.deepEqual(zam.entry.repeat.skipped.map(d => d.slice(0, 7)), ["2027-01"]);
+  // 2 yıldır günlük: öncesi 600'den çok tekrar, tek kayıtta tutulamaz; geçmişi silmeden reddedilir
+  const kahve = await c.call("add_entry", { asset: "TRY", direction: "out", amount: 10, description: "Kahve", date: "2024-10-01", repeat: 0, repeat_unit: "day" });
+  const bol = await c.call("update_entry", { id: kahve.entry.id, amount: 12, from_date: "2026-10-01" });
+  assert.match(bol.error, /more than 600 times/);
+  const kayit = sb.db.entries.find(r => r.id === kahve.entry.id);
+  assert.equal(kayit.repeat_count, 0);
+  assert.equal(Number(kayit.amount), -10);
+});
+
+test("iPhone hata metinleri: Motor.swift AracHatasi.cevir'in tanıdığı başlangıçlar değişmedi", async () => {
+  const sb = fakeSupabase();
+  const c = client(sb);
+  const kahve = await c.call("add_entry", { asset: "TRY", direction: "out", amount: 10, description: "Kahve", date: "2024-10-01", repeat: 0, repeat_unit: "day" });
+  assert.match((await c.call("update_entry", { id: kahve.entry.id, amount: 12, from_date: "2026-10-01" })).error, /^It happened more than 600 times before/);
+  assert.match((await c.call("update_entry", { id: kahve.entry.id, repeat_until: "2026-10-01" })).error, /^That is more than 600 times; pick an earlier end/);
+  const kira = await c.call("add_entry", { asset: "TRY", direction: "out", amount: 10, description: "Kira", date: "2026-12-05", repeat: 3 });
+  assert.match((await c.call("update_entry", { id: kira.entry.id, repeat_until: "2026-11" })).error, /^Nothing is left on or before/);
+  assert.match((await c.call("update_entry", { id: kira.entry.id, amount: 5, from_date: "2027-03-01" })).error, /^It doesn't repeat on or after/);
+  for (let i = 0; i < 120; i++) await c.call("skip_repeat", { id: kahve.entry.id, date: new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10) });
+  assert.match((await c.call("skip_repeat", { id: kahve.entry.id, date: "2025-06-01" })).error, /^At most 120 skipped times/);
+});
+
+test("iPhone düzenleme formu: bütün alanlarla bu tarihten itibaren (date gönderilmez)", async () => {
+  const sb = fakeSupabase();
+  const c = client(sb);
+  // Bugün 2026-10-18
+  await c.call("add_card", { name: "Bonus", cutoff_day: 10, due_day: 20 });
+  const kisi = (await c.call("list_people")).people[0].id;
+  const kart = (await c.call("list_cards")).cards[0].id;
+  const maas = await c.call("add_entry", { asset: "TRY", direction: "in", amount: 50000, description: "Maaş", date: "2026-07-15", repeat: 0 });
+  // HareketFormu.save: asset, direction, amount, description, person, from_date
+  const zam = await c.call("update_entry", { id: maas.entry.id, asset: "TRY", direction: "in", amount: 60000, description: "Maaş",
+    person: kisi, from_date: "2026-11-01" });
+  assert.equal(zam.error, undefined);
+  assert.equal(zam.previous.repeat.lastDate, "2026-10-15");
+  assert.equal(zam.entry.date, "2026-11-15");
+  assert.equal(zam.entry.amount, 60000);
+  // HarcamaFormu.args: description, amount, installments, card, person, category, tags (boş: null), from_date
+  const abone = await c.call("add_purchase", { description: "Müzik", amount: 100, card: kart, date: "2026-08-05", repeat: 0, category: "eglence" });
+  const yeni = await c.call("update_purchase", { id: abone.purchase.id, description: "Müzik", amount: 130, installments: 1, card: kart,
+    person: kisi, category: "eglence", tags: null, from_date: "2026-11-01" });
+  assert.equal(yeni.error, undefined);
+  assert.equal(yeni.previous.repeat.lastDate, "2026-10-05");
+  assert.equal(yeni.purchase.date, "2026-11-05");
+  assert.equal(yeni.purchase.total, 130);
+  assert.equal(yeni.purchase.card, "Bonus");
+  assert.equal(yeni.purchase.category, "eglence");
+  // Önizleme (dryRun): add_purchase from_date'siz, date ile
+  const on = await c.call("add_purchase", { description: "Müzik", amount: 130, installments: 1, card: kart, person: kisi,
+    category: "eglence", date: "2026-08-05", dry_run: true });
+  assert.equal(on.error, undefined);
+  assert.equal(on.saved, false);
+});
+
 test("harcama varlıktan: döviz / altın harcaması ve nakit harcama bakiyeden düşer; her N hafta / ayda bir tekrar", async () => {
   const sb = fakeSupabase();
   const c = client(sb);

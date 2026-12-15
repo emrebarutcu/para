@@ -8,3 +8,9 @@
 "${applicationName}'a harcama ekle" = "Add an expense in ${applicationName}";
 "${applicationName}'da harcama ekle" = "Log a purchase in ${applicationName}";
 "${applicationName}'a harcama yaz" = "New purchase in ${applicationName}";
+"${applicationName} ile gelir ekle" = "Add income in ${applicationName}";
+"${applicationName} gelir ekle" = "${applicationName} add income";
+"${applicationName}'a gelir ekle" = "Log income in ${applicationName}";
+"${applicationName}'da gelir ekle" = "New income in ${applicationName}";
+"${applicationName}'a gelir yaz" = "Record income in ${applicationName}";
+"${applicationName}'a maaş ekle" = "Add salary in ${applicationName}";

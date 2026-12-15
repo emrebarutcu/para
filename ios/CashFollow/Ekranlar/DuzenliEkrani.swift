@@ -169,6 +169,7 @@ struct TekrarIslemleri: ViewModifier {
 
     // Atlanacak gün: satırın tekrarı (atlanmamışsa) ya da sıradaki
     private func atlanacak(_ h: TekrarHedefi) -> String? {
+        if (h.tekrar?.skipped?.count ?? 0) >= 120 { return nil }   // atlama sınırı (tekrar.js MAX_SKIP)
         if let g = h.gun, !(h.tekrar?.skipped ?? []).contains(g) { return g }
         return h.tekrar?.nextDate
     }
