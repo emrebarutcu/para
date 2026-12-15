@@ -257,7 +257,8 @@ etkileri önce / sonra kohortlarıyla okunur.
 
 ### Daha sonra (3+ ay ya da altyapı / hukuk gerekir)
 
-11. **"Bu ay ödenecek" widget'ı** (WidgetKit): ikinci paket kimliği, App Group ve imza işi gerekir.
+11. **"Bu ay ödenecek" widget'ı** (WidgetKit): ✓ (1.6.0) "Bu ay ödenecek" (küçük, orta, kilit ekranı) ve "Sıradaki
+    ödemeler" (orta, büyük); App Group yerine paylaşılan Anahtar Zinciri (SETUP.md → iOS → Widget'lar).
 12. **Kesim günü mutabakatı ve seri:** "Bankandaki tutar 8.420 ₺ mi?" sorusu ve "4 ekstre üst üste zamanında" rozeti.
     (Biten taksidin kutlaması 1.1.0'da geldi; mutabakat ve seri açık.)
 13. **Hedefe göre Başlarken** ("Neyi takip etmek istersin?") bir deneme kolu olarak.

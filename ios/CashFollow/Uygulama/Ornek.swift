@@ -10,7 +10,8 @@ import UIKit
 // 15: eski harcamaları etiketleme, 16: Apple Pay harcamaları, 17: gelir formu, 18: boş harcama formu, 19: şimdi al sonra öde'li harcama,
 // 20: fon / hisse formu, 21: borç verdim formu, 22: Düzenli listesi, 23: tekrarlayan gelirin düzenleme formu,
 // 24: dolu altın satışı (kurla karşılığı), 25: tekrarlayan gelirde "Bu tarihten itibaren", 26: taksitle geri ödenecek borç,
-// 27: dolu fon alışı, 28: tekrarlayan harcamada (kira) "Bu tarihten itibaren"; "-bos" ile verisiz). Örnek veride Premium açıktır, "-ucretsiz" ile ücretsiz sürüm
+// 27: dolu fon alışı, 28: tekrarlayan harcamada (kira) "Bu tarihten itibaren",
+// 30–32: widget'lar (WidgetGalerisi); "-bos" ile verisiz). Örnek veride Premium açıktır, "-ucretsiz" ile ücretsiz sürüm
 // (kilitler) görünür. Turda "tanitimN" (0…7; 7: "Ayını kendin kur", 6: kendiliğinden ekleme, 5: asistan) ilk açılış akışının N. ekranı (KarsilamaEkrani, cevaplar dolu; "-bos" ile);
 // "tanitimNbos" o adımın cevabı boş (kart adı yazılmamış, kesim günü seçilmemiş); "tanitim4ay" "Planın hazır" kurulmuş bir ayla
 // (örnek maaş ve giderler kaydedilir: turda ondan sonraki ekranlarda da görünür).
@@ -337,6 +338,8 @@ struct GrafikGalerisi: View {
         } else if sayfa == 14 {
             // Etiketli harcamanın formu (Uçak bileti)
             Okunan(tool: "get_purchase", args: ["id": "p4"]) { (p: Harcama) in HarcamaFormu(duzenle: p) }
+        } else if (30...32).contains(sayfa) {
+            WidgetGalerisi(sayfa: sayfa)   // widget'lar (Ortak/WidgetGorunumleri.swift)
         } else if sayfa == 16 {
             NavigationStack { CuzdanAyarlari() }
         } else if sayfa == 15 {

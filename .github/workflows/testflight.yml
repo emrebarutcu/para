@@ -2,6 +2,7 @@
 # bir dağıtım sertifikası ve App Store profili oluşturulur, arşiv imzasız alınıp codesign ile elle imzalanır. Sertifika
 # yüklemeden sonra silinmez (iptal edilirse incelemeye gönderilen build ITMS-90035 ile reddedilir); eskileri sonraki
 # çalışmanın başında ayıklanır (ios/scripts/asc_imza.py; Xcode'un imzası neden kullanılmıyor da orada). Kurulum: SETUP.md → TestFlight.
+# Paket iki parçalı: uygulama (app.cashfollow.ios) ve widget eklentisi (app.cashfollow.ios.widget); ikisine de profil üretilir.
 # Elle (Actions → TestFlight → Run workflow; dosya main'de olmalı) ya da testflight-* etiketiyle (her dalda) çalışır.
 # GitHub'ın Xcode 27 makinesinde (xcode-27: macOS 27, Apple Silicon) en yeni Xcode ile. Nisan 2027'den sonra App Store
 # Connect iOS 27 SDK'sından eski SDK ile yapılmış build'i kabul etmez (ITMS-90725); macos-26 makinesinde Xcode 27 yok. Build numarası iş akışının çalışma sayısıdır, sürüm version.js'teki APP_VERSION (MARKETING_VERSION; yayından sonra artar, SETUP.md → Sürüm).
@@ -92,31 +93,49 @@ jobs:
           cp -R "$RUNNER_TEMP/CashFollow.xcarchive/Products/Applications/CashFollow.app" "$W/Payload/"
           APP="$W/Payload/CashFollow.app"
           test -f "$APP/js/tools.js"
+          # Önce widget eklentisi (PlugIns/CashFollowWidget.appex, BUNDLE_ID.widget), sonra onu içine alan uygulama.
+          # İkisi de widget verisini paylaşılan Anahtar Zinciri grubundan okur / yazar (TEAMID.app.cashfollow.ortak;
+          # ios/Ortak/WidgetVerisi.swift); uygulamanın kendi grubu önde: oturum ona yazılır, eklenti göremez.
+          EXT="$APP/PlugIns/CashFollowWidget.appex"
+          test -f "$EXT/CashFollowWidget"
+          cp "$RUNNER_TEMP/imza/profil-widget.mobileprovision" "$EXT/embedded.mobileprovision"
           cp "$RUNNER_TEMP/imza/profil.mobileprovision" "$APP/embedded.mobileprovision"
           # App Store yetkileri (Xcode'un App Store dışa aktarmasındakiyle aynı); Apple ile giriş, App ID'de açıksa (asc_imza.py → SIWA)
           SIWA_YETKI=""
           if [ "${SIWA:-0}" = "1" ]; then SIWA_YETKI="<key>com.apple.developer.applesignin</key><array><string>Default</string></array>"; fi
-          cat > "$RUNNER_TEMP/yetkiler.plist" <<PLIST
+          yetkiler() {   # $1 paket kimliği, $2 ek yetkiler
+            cat <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
           <dict>
-            <key>application-identifier</key><string>$TEAM_ID.$BUNDLE_ID</string>
+            <key>application-identifier</key><string>$TEAM_ID.$1</string>
             <key>com.apple.developer.team-identifier</key><string>$TEAM_ID</string>
             <key>beta-reports-active</key><true/>
             <key>get-task-allow</key><false/>
-            $SIWA_YETKI
+            $2
           </dict>
           </plist>
           PLIST
+          }
+          yetkiler "$BUNDLE_ID" "$SIWA_YETKI<key>keychain-access-groups</key><array><string>$TEAM_ID.$BUNDLE_ID</string><string>$TEAM_ID.app.cashfollow.ortak</string></array>" > "$RUNNER_TEMP/yetkiler.plist"
+          yetkiler "$BUNDLE_ID.widget" "<key>keychain-access-groups</key><array><string>$TEAM_ID.app.cashfollow.ortak</string></array>" > "$RUNNER_TEMP/yetkiler-widget.plist"
           # Gereksinim addan değil takım kimliğinden: addaki "ç" imzayı geçersiz kılıyordu (ITMS-90035)
-          printf 'designated => anchor apple generic and identifier "%s" and certificate leaf[subject.OU] = "%s" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */\n' \
-            "$BUNDLE_ID" "$TEAM_ID" > "$RUNNER_TEMP/gereksinim.txt"
+          gereksinim() {
+            printf 'designated => anchor apple generic and identifier "%s" and certificate leaf[subject.OU] = "%s" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */\n' \
+              "$1" "$TEAM_ID"
+          }
+          gereksinim "$BUNDLE_ID" > "$RUNNER_TEMP/gereksinim.txt"
+          gereksinim "$BUNDLE_ID.widget" > "$RUNNER_TEMP/gereksinim-widget.txt"
+          codesign --force --sign "$CERT_SHA1" --keychain "$KEYCHAIN" --entitlements "$RUNNER_TEMP/yetkiler-widget.plist" \
+            --requirements "$RUNNER_TEMP/gereksinim-widget.txt" --generate-entitlement-der --timestamp=none "$EXT"
           codesign --force --sign "$CERT_SHA1" --keychain "$KEYCHAIN" --entitlements "$RUNNER_TEMP/yetkiler.plist" \
             --requirements "$RUNNER_TEMP/gereksinim.txt" --generate-entitlement-der --timestamp=none "$APP"
-          codesign -dvv "$APP" 2>&1 | grep -E "Authority|TeamIdentifier|Identifier=|Sealed" || true
-          codesign -d -r- "$APP" 2>&1 | grep designated || true
-          codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -p - || true
+          for B in "$EXT" "$APP"; do
+            codesign -dvv "$B" 2>&1 | grep -E "Authority|TeamIdentifier|Identifier=|Sealed" || true
+            codesign -d -r- "$B" 2>&1 | grep designated || true
+            codesign -d --entitlements - --xml "$B" 2>/dev/null | plutil -p - || true
+          done
           codesign --verify --deep --strict --verbose=2 "$APP"
           cd "$W" && zip -qry "$RUNNER_TEMP/CashFollow.ipa" Payload
           ls -la "$RUNNER_TEMP/CashFollow.ipa"

@@ -7,7 +7,9 @@ import LocalAuthentication
 final class Kilit: ObservableObject {
     @Published private(set) var kilitli: Bool { didSet { perde() } }
     @Published private(set) var dogruluyor = false
-    @Published private(set) var acik: Bool { didSet { UserDefaults.standard.set(acik, forKey: "kilit.acik"); perde() } }
+    @Published private(set) var acik: Bool {
+        didSet { UserDefaults.standard.set(acik, forKey: "kilit.acik"); perde(); WidgetGuncelle.yaz(Model.etkin) }   // kilitliyken widget tutar göstermez
+    }
     var faz: ScenePhase = .active { didSet { perde() } }
     private var pencere: UIWindow?
     // Kendiliğinden yalnızca açılışta ve arka plandan dönünce sorulur: Face ID penceresi uygulamayı bir an .inactive

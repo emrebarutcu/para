@@ -497,6 +497,7 @@ final class Model: ObservableObject {
         session = nil
         syncError = nil
         lastSync = nil
+        WidgetGuncelle.sil()   // widget'ta hesabın tutarları kalmasın (az sonra girişsiz verisi yazılır)
         open(nil)
         applyCountry()
     }
@@ -524,6 +525,7 @@ final class Model: ObservableObject {
         session = nil
         syncError = nil
         lastSync = nil
+        WidgetGuncelle.sil()   // widget'ta hesabın tutarları kalmasın (az sonra girişsiz verisi yazılır)
         open(nil)
         applyCountry()
     }

@@ -42,6 +42,7 @@ enum EpostaBildirim {
     static func calis(_ model: Model) async {
         planla(model)
         guard acik, let k = await model.epostaArkaPlan() else { return }
+        WidgetGuncelle.yaz(model)
         await bildir(eklenen: k.eklenen, bekleyen: model.epostalar)
     }
 
