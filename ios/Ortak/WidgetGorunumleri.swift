@@ -48,6 +48,8 @@ struct WBicim {
     func ayAdi(_ ay: String) -> String { bicimle(String(ay.prefix(7)) + "-01", "LLLL") }   // "Aralık"
     func gunNo(_ tarih: String) -> String { bicimle(tarih, "d") }
     func kisaAy(_ tarih: String) -> String { bicimle(tarih, "LLL") }                         // "Ara"
+    func kisaTarih(_ tarih: String) -> String { bicimle(tarih, "dMMM") }                     // "20 Ara"
+    func uzunTarih(_ tarih: String) -> String { bicimle(tarih, "dMMMM") }                    // "20 Aralık"
 }
 
 // Verinin o gün için durumu: gösterilecek ay ve ödemeler ya da neden gösterilemediği
@@ -334,6 +336,11 @@ struct WSiradakiGorunumu: View {
         case .hazir(let ay, let odemeler, let v):
             let b = WBicim(v)
             let buyuk = family == .systemLarge
+            if family == .systemSmall {
+                WSiradakiKucuk(ay: ay, odemeler: odemeler, gun: gun, b: b)
+            } else if family == .accessoryRectangular {
+                WSiradakiKilit(ay: ay, odemeler: odemeler, gun: gun, b: b)
+            } else {
             VStack(alignment: .leading, spacing: buyuk ? 8 : 5) {
                 HStack(alignment: .center) {
                     WMetin.t("Sıradaki ödemeler").font(.subheadline.weight(.semibold)).lineLimit(1).widgetAccentable()
@@ -374,11 +381,82 @@ struct WSiradakiGorunumu: View {
                 }
                 Spacer(minLength: 0)
             }
+            }
         case .kilitli:
             WUyari(simge: "lock.fill", baslik: "CashFollow kilitli", metin: "Tutarları görmek için uygulamayı aç", family: family)
         case .ac:
-            WUyari(simge: "calendar", baslik: "Sıradaki ödemeler", metin: "Ödemelerini görmek için CashFollow'u aç", family: family)
+            WUyari(simge: "calendar", baslik: "Sıradaki ödemeler"", metin: "Ödemelerini görmek için CashFollow'u aç", family: family)
         }
+    }
+}
+
+// Küçük (kare): yalnızca tarih ve tutar. İlki büyük (tutar, gün ve ne zaman), altında sonraki ikisi tek satır
+struct WSiradakiKucuk: View {
+    let ay: WidgetVerisi.Gunluk
+    let odemeler: [WidgetVerisi.Odeme]
+    let gun: String
+    let b: WBicim
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            WMetin.t("Sıradaki").font(.caption.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1).widgetAccentable()
+            if let s = odemeler.first {
+                Spacer(minLength: 2)
+                Text(b.tutar(s.tutar)).font(.title2.weight(.bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.45)
+                    .widgetAccentable().privacySensitive()
+                Text("\(b.uzunTarih(s.tarih)) · \(WGun.goreli(s, bugun: gun))").font(.caption2.weight(.semibold))
+                    .foregroundStyle(s.gec ? Color.red : Color.secondary).lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 4)
+                VStack(spacing: 4) {
+                    ForEach(Array(odemeler.dropFirst().prefix(2).enumerated()), id: \.offset) { _, o in
+                        HStack(spacing: 4) {
+                            Text(b.kisaTarih(o.tarih)).foregroundStyle(o.gec ? Color.red : Color.secondary)
+                            Spacer(minLength: 4)
+                            Text(b.tutar(o.tutar)).fontWeight(.semibold).monospacedDigit().privacySensitive()
+                        }
+                        .font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                }
+            } else {
+                Spacer(minLength: 2)
+                Group {
+                    if !ay.bos && !ay.bitti {
+                        WMetin.t("Ödemelerini görmek için CashFollow'u aç")
+                    } else {
+                        WMetin.t("Ödenecek taksit yok")
+                    }
+                }
+                .font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+// Kilit ekranı (dikdörtgen): başlık ve sıradaki iki ödemenin tarihi ve tutarı
+struct WSiradakiKilit: View {
+    let ay: WidgetVerisi.Gunluk
+    let odemeler: [WidgetVerisi.Odeme]
+    let gun: String
+    let b: WBicim
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            WMetin.t("Sıradaki ödemeler").font(.caption).widgetAccentable().lineLimit(1)
+            if odemeler.isEmpty {
+                WMetin.t("Ödenecek taksit yok").font(.caption).lineLimit(2)
+            }
+            ForEach(Array(odemeler.prefix(2).enumerated()), id: \.offset) { i, o in
+                HStack(spacing: 4) {
+                    Text(i == 0 ? WGun.goreli(o, bugun: gun) : b.kisaTarih(o.tarih))
+                    Spacer(minLength: 4)
+                    Text(b.tutar(o.tutar)).monospacedDigit().privacySensitive()
+                }
+                .font(i == 0 ? Font.headline : .caption).lineLimit(1).minimumScaleFactor(0.7)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
