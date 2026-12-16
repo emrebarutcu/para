@@ -10,8 +10,15 @@ enum WidgetGuncelle {
     private static var son: WidgetVerisi?
 
     static func yaz(_ model: Model?) {
-        guard Ornek.tur == nil, Ornek.galeri == nil, let model, var v = olustur(model) else { return }
-        v.kilitli = UserDefaults.standard.bool(forKey: "kilit.acik")
+        guard Ornek.tur == nil, Ornek.galeri == nil else { return }
+        let kilitli = UserDefaults.standard.bool(forKey: "kilit.acik")
+        guard let model, var v = olustur(model) else {
+            // Veri okunamadı: kilit açıldıysa eski tutarlar widget'ta kalmasın
+            if kilitli && !kilitliSilindi { sil(); kilitliSilindi = true }
+            return
+        }
+        kilitliSilindi = false
+        v.kilitli = kilitli
         if let s = son {
             v.olusturma = s.olusturma   // yalnızca içerik karşılaştırılsın
             if s == v { return }
@@ -22,6 +29,7 @@ enum WidgetGuncelle {
             WidgetCenter.shared.reloadAllTimelines()
         }
     }
+    private static var kilitliSilindi = false
 
     static func sil() {
         WidgetVerisi.sil()
@@ -30,34 +38,38 @@ enum WidgetGuncelle {
     }
 
     static func olustur(_ model: Model) -> WidgetVerisi? {
-        guard let o = try? model.read("get_overview") as Ozet else { return nil }
-        return olustur(o, akis: try? model.read("get_cashflow", ["months": 3, "include_items": false]) as Akis)
+        (try? model.read("get_overview", ["upcoming": liste]) as Ozet).map(olustur)
     }
 
-    // Özet'in tepesiyle aynı ay (BuAyKarti: toplam, progress.left) ve ödemeler: Özet'in sıradakileri (elle ödenen kartın
-    // ödenmemiş / gecikmiş ekstreleri doğru tutarıyla). Özet en fazla 5 gösterir; dolduysa Akış'tan üç ayın geri kalanı
-    // eklenir (Özet'in son gününden sonrası; elle ödenen kartta o günden sonrası, önceden ödenmiş ekstre de görünebilir).
-    // Özet dolmadıysa eksiksizdir (iki yıl): Akış'tan eklenmez, elle ödenip kapanmış ekstre geri gelmez.
-    static func olustur(_ o: Ozet, akis: Akis?) -> WidgetVerisi {
-        let elle = Set(o.cards.filter { $0.autoPay == false }.map(\.name))
-        let odeme = { (tarih: String, kart: String, tutar: Double, gec: Bool) in
-            WidgetVerisi.Odeme(tarih: tarih, ad: Bicim.kartAdi(kart), nakit: kart == "Nakit", tutar: tutar, gec: gec,
-                               elle: elle.contains(kart))
+    static let liste = 100   // get_overview'dan istenen sıradaki ödeme sayısı (üç aya yeter)
+
+    // Özet'in tepesiyle aynı ay (BuAyKarti: toplam, progress.left) ve sıradaki ödemeleri (Özet'teki listenin uzunu): elle
+    // ödenen kartın ekstresi kapanmamış kısmıyla ve manual işaretiyle, önceden ödenmiş ekstre yok, gecikmişler önce.
+    // Üç ay tutulur (bu ay ve gelecek ay tamamı, sonrası 60'a kadar). Gelecek ayın kalanı listedeki açık tutarların toplamı:
+    // elle ödenen kartta önceden ödenen kısım düşer (liste kesildiyse toplamı).
+    static func olustur(_ o: Ozet) -> WidgetVerisi {
+        let gelecek = o.nextMonth.month
+        let sinir = ayEkle(o.month, 3)
+        let hepsi = o.upcomingPayments.filter { $0.late == true || $0.date.prefix(7) < sinir }.map {
+            WidgetVerisi.Odeme(tarih: $0.date, ad: Bicim.kartAdi($0.card), nakit: $0.cash == true, tutar: $0.total,
+                               gec: $0.late == true, elle: $0.manual == true)
         }
-        var liste = o.upcomingPayments.map { odeme($0.date, $0.card, $0.total, $0.late == true) }
-        if o.upcomingPayments.count >= 5 {
-            let ozettekiler = Set(o.upcomingPayments.map { $0.date + "|" + $0.card })
-            let sinir = o.upcomingPayments.filter { $0.late != true }.map(\.date).max() ?? o.today
-            for p in akis?.months.flatMap(\.payments) ?? [] where p.notCounted != true && p.total > 0.004 && p.date >= sinir {
-                if ozettekiler.contains(p.date + "|" + p.card) || (elle.contains(p.card) && p.date == sinir) { continue }
-                liste.append(odeme(p.date, p.card, p.total, false))
-            }
-        }
-        liste.sort { ($0.gec ? 0 : 1, $0.tarih) < ($1.gec ? 0 : 1, $1.tarih) }
+        let yakin = hepsi.filter { $0.gec || $0.tarih.prefix(7) <= gelecek }
+        let uzak = hepsi.filter { !($0.gec || $0.tarih.prefix(7) <= gelecek) }
         let n = o.nextMonth.total
+        let tam = o.upcomingPayments.count < liste || (o.upcomingPayments.last?.date.prefix(7) ?? "") > gelecek
+        let gelecekAcik = yakin.filter { !$0.gec && $0.tarih.hasPrefix(gelecek) }.reduce(0) { $0 + $1.tutar }
         return WidgetVerisi(olusturma: Date(), bugun: o.today, kilitli: false, para: Bicim.home, yerel: Bicim.locale.identifier,
                             buAy: .init(ay: o.month, toplam: o.dueThisMonth, kalan: o.progress?.left ?? o.dueThisMonth),
-                            gelecekAy: .init(ay: o.nextMonth.month, toplam: n, kalan: n),
-                            odemeler: Array(liste.prefix(60)))
+                            gelecekAy: .init(ay: gelecek, toplam: n, kalan: tam ? min(n, gelecekAcik) : n),
+                            odemeler: yakin + uzak.prefix(max(0, 60 - yakin.count)))
+    }
+
+    // "2026-12" + 3 → "2027-03"
+    static func ayEkle(_ ay: String, _ n: Int) -> String {
+        let p = ay.prefix(7).split(separator: "-").compactMap { Int($0) }
+        guard p.count == 2 else { return ay }
+        let i = p[0] * 12 + (p[1] - 1) + n
+        return String(format: "%04d-%02d", i / 12, i % 12 + 1)
     }
 }

@@ -415,7 +415,8 @@ dosyaları pakete kopyalar). Bu yüzden ayrı depo değil: şema, araçlar ve iO
   kilit ekranında dikdörtgen); iOS 18'de "Harcama ekle" denetimi (Denetim Merkezi, kilit ekranı, Eylem düğmesi →
   harcama formu; `ios/Ortak/HarcamaFormunuAc.swift`). Eklenti hesap yapmaz: uygulama
   veri değişince (2 sn içindeki değişiklikler bir kez), arka plana geçerken, banka e-postası / SMS'i eklenince ve kilit
-  açılıp kapanınca `get_overview` (ay, kalan, sıradakiler) ve gerekirse `get_cashflow` (üç ay) ile bir anlık görüntü yazar
+  açılıp kapanınca `get_overview` (ay, kalan; `upcoming: 100` ile üç ayın sıradaki ödemeleri, elle ödenen kartın ekstresi `manual`)
+  ile bir anlık görüntü yazar
   (`Uygulama/WidgetGuncelle.swift`), widget onu okur (`ios/Ortak/WidgetVerisi.swift`, iki hedefte de derlenir). Uygulama
   açılmadan günler geçerse widget Özet'in kuralını yürütür: otomatik ödenen kartın ve nakdin günü geçen ödemesi ödenmiş
   sayılır (kalan azalır, listeden düşer), elle ödenen kartınki gecikmiş görünür; ay dönünce gelecek ay görünür, ondan

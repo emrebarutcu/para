@@ -2,7 +2,8 @@ import Foundation
 import Security
 
 // Ana ekran ve kilit ekranı widget'larının verisi. Widget hesap yapmaz: uygulama veri her değiştiğinde bu ayın ve gelecek
-// ayın toplamını, yazdığı gün itibarıyla kalanı (icgoru.js progress) ve önümüzdeki üç ayın ödemelerini buraya yazar
+// ayın toplamını, yazdığı gün itibarıyla kalanı (icgoru.js progress) ve önümüzdeki üç ayın ödemelerini (get_overview
+// upcomingPayments; elle ödenen kartın ekstresi manual) buraya yazar
 // (Uygulama/WidgetGuncelle.swift), widget okur ve gösterir. Bu dosya iki hedefte de derlenir (uygulama ve CashFollowWidget).
 //
 // Uygulama açılmadan günler geçerse widget Özet'in kuralını kendisi yürütür: otomatik ödenen kartta ve nakitte günü geçen
@@ -22,7 +23,7 @@ struct WidgetVerisi: Codable, Equatable {
         var kalan: Double
     }
 
-    // Ödeme günü: kart ya da nakit (get_overview upcomingPayments, sonrası get_cashflow)
+    // Ödeme günü: kart ya da nakit (get_overview upcomingPayments)
     struct Odeme: Codable, Equatable, Hashable {
         var tarih: String         // "2026-12-20"
         var ad: String            // kartın adı ya da "Nakit" (uygulamanın dilinde)
@@ -40,6 +41,7 @@ struct WidgetVerisi: Codable, Equatable {
         let kalan: Double
         let gelecekAy: String?
         let gelecekToplam: Double?
+        let gecikmis: Bool        // gecikmiş ekstre var (bu aydan ya da önceki aylardan)
     }
 
     static let surumNo = 2
@@ -66,7 +68,8 @@ struct WidgetVerisi: Codable, Equatable {
         let kalan = max(0, min(a.toplam, a.kalan - gecen))
         let buAyda = ym == buAy.ay
         return Gunluk(ay: ym, toplam: a.toplam, odenen: max(0, a.toplam - kalan), kalan: kalan,
-                      gelecekAy: buAyda ? gelecekAy.ay : nil, gelecekToplam: buAyda ? gelecekAy.toplam : nil)
+                      gelecekAy: buAyda ? gelecekAy.ay : nil, gelecekToplam: buAyda ? gelecekAy.toplam : nil,
+                      gecikmis: odemeler.contains { $0.gec || ($0.elle && $0.tarih < gun) })
     }
 
     // O günden sonraki ödemeler; elle ödenen kartın günü geçen ekstresi gecikmiş olarak kalır

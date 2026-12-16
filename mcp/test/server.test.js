@@ -245,6 +245,11 @@ test("kart ve taksitli harcama: ödeme tarihleri kesim / son ödeme gününe gö
   assert.equal(overview.remainingTotal, 5250);
   assert.equal(overview.lastPaymentMonth, "2027-01");
   assert.deepEqual(overview.upcomingPayments.map(e => e.date), ["2026-10-20", "2026-10-22", "2026-11-22", "2026-12-22", "2027-01-22"]);
+  // upcoming: kaç ödeme listelensin (widget daha çoğunu ister); nakit ödemede cash
+  const fewer = await c.call("get_overview", { upcoming: 2 });
+  assert.deepEqual(fewer.upcomingPayments.map(e => e.date), ["2026-10-20", "2026-10-22"]);
+  assert.deepEqual(overview.upcomingPayments.map(e => [e.card, e.cash ?? false, e.manual ?? false]).slice(0, 2),
+    [["Nakit", true, false], ["Bonus", false, false]]);
 
   const flow = await c.call("get_cashflow", { months: 2 });
   assert.equal(flow.months[1].month, "2026-11");
@@ -1284,8 +1289,8 @@ test("elle ödenen kart: son ödeme günü geçince TL değişmez ve gecikir; Ö
   assert.deepEqual(ov.cards[0], { name: "Bonus", used: 2000, available: 48000, nextPayment: { date: "2026-11-20", amount: 1000 }, autoPay: false, unpaid: 1000, overdue: 1000 });
   // Sıradaki ödemeler: ödenmemiş geçmiş ekstre gecikmiş olarak en üstte
   assert.deepEqual(ov.upcomingPayments, [
-    { date: "2026-10-20", card: "Bonus", total: 1000, byPerson: { Ben: 1000 }, late: true },
-    { date: "2026-11-20", card: "Bonus", total: 1000, byPerson: { Ben: 1000 } },
+    { date: "2026-10-20", card: "Bonus", total: 1000, byPerson: { Ben: 1000 }, late: true, manual: true },
+    { date: "2026-11-20", card: "Bonus", total: 1000, byPerson: { Ben: 1000 }, manual: true },
   ]);
   assert.deepEqual((await d21.call("get_insights")).insights.find(x => x.id === "borc-vade").data,
     [{ cardId: "bonus", party: "Bonus", amount: 1000, asset: "TRY", date: "2026-10-20", overdue: true }]);
@@ -1403,14 +1408,14 @@ test("elle ödenen kart: sıradaki ödemeler ekstrelerden (süresiz tekrarın il
   });
   const on = day => client(sb, "good", { now: () => new Date(`${day}T09:00:00Z`) });
   const d5 = on("2026-11-05");
-  const bonus = (x = {}) => ({ card: "Bonus", byPerson: { Ben: x.total }, ...x });
+  const bonus = (x = {}) => ({ card: "Bonus", byPerson: { Ben: x.total }, manual: true, ...x });
 
   // Gecikmiş 22 Eki en üstte; 22 Kas ekstresine 10 Kas'taki Netflix tekrarı da girer
   const ov = await d5.call("get_overview");
   assert.deepEqual(ov.upcomingPayments, [
     bonus({ date: "2026-10-22", total: 500, late: true }),
     bonus({ date: "2026-11-22", total: 1500 }),
-    { date: "2026-11-22", card: "Axess", total: 3000, byPerson: { Ben: 3000 } },
+    { date: "2026-11-22", card: "Axess", total: 3000, byPerson: { Ben: 3000 }, manual: true },
     bonus({ date: "2026-12-22", total: 500 }),
     bonus({ date: "2027-01-22", total: 500 }),
   ]);
@@ -1421,7 +1426,7 @@ test("elle ödenen kart: sıradaki ödemeler ekstrelerden (süresiz tekrarın il
   const paid = await d5.call("get_overview");
   assert.deepEqual(paid.upcomingPayments.slice(0, 3), [
     { ...bonus({ date: "2026-11-22", total: 1000 }), covered: 500 },
-    { date: "2026-11-22", card: "Axess", total: 3000, byPerson: { Ben: 3000 } },
+    { date: "2026-11-22", card: "Axess", total: 3000, byPerson: { Ben: 3000 }, manual: true },
     bonus({ date: "2026-12-22", total: 500 }),
   ]);
   assert.deepEqual((await d5.call("list_cards")).cards[0].nextPayment, { date: "2026-11-22", amount: 1000 });

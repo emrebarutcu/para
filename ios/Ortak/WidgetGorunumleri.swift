@@ -117,10 +117,11 @@ struct WBuAyGorunumu: View {
     // Ödeme başladıysa ödenen oranı halkada; başlamadıysa sıradaki ödemenin günü
     @ViewBuilder
     private func yuvarlak(_ ay: WidgetVerisi.Gunluk, _ s: WidgetVerisi.Odeme?, _ b: WBicim) -> some View {
-        if let s, !ay.baslamis {
+        if let s, !ay.baslamis || s.gec {
             ZStack {
                 AccessoryWidgetBackground()
                 VStack(spacing: -2) {
+                    if s.gec { Image(systemName: "exclamationmark.triangle.fill").font(.caption2) }
                     Text(b.gunNo(s.tarih)).font(.title2.weight(.bold)).monospacedDigit().widgetAccentable()
                     Text(b.kisaAy(s.tarih)).font(.caption2.weight(.semibold)).textCase(.uppercase)
                 }
@@ -281,6 +282,9 @@ struct WAyDurumu: View {
     var body: some View {
         if ay.bos {
             WMetin.t("Bu ay ödemen yok").font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+        } else if ay.bitti && ay.gecikmis {
+            Label { WMetin.t("gecikti") } icon: { Image(systemName: "exclamationmark.circle.fill") }
+                .font(.caption2.weight(.semibold)).foregroundStyle(.red).lineLimit(1)
         } else if ay.bitti {
             Label { WMetin.t("Hepsi ödendi") } icon: { Image(systemName: "checkmark.circle.fill") }
                 .font(.caption2.weight(.semibold)).foregroundStyle(.green).lineLimit(1)
@@ -294,7 +298,8 @@ struct WAyDurumu: View {
     }
 }
 
-// Ayın ödeme günleri: soldan sağa ayın günleri, her ödeme bir nokta (geçmiş yeşil, gecikmiş kırmızı), bugün dikey çizgi
+// Ayın ödeme günleri: soldan sağa ayın günleri, her ödeme bir nokta, bugün dikey çizgi. Günü geçen otomatik ödeme yeşil
+// (uygulamanın son yazdığı günden beri geçenler; öncekiler veride yok), elle ödenen kartınki kırmızı (gecikti)
 struct WAyCizelgesi: View {
     let ay: String
     let gun: String
@@ -312,7 +317,7 @@ struct WAyCizelgesi: View {
                     .widgetAccentable()
                 ForEach(Array(odemeler.enumerated()), id: \.offset) { _, o in
                     Circle()
-                        .fill(o.gec ? Color.red : (o.tarih < gun ? Color.green : Color.primary))
+                        .fill(o.gec || (o.elle && o.tarih < gun) ? Color.red : (o.tarih < gun ? Color.green : Color.primary))
                         .frame(width: 7, height: 7)
                         .position(x: x(Int(o.tarih.suffix(2)) ?? 1), y: h / 2)
                 }
