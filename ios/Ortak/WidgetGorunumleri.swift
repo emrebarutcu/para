@@ -126,6 +126,11 @@ struct WBuAyGorunumu: View {
                     Text(b.kisaAy(s.tarih)).font(.caption2.weight(.semibold)).textCase(.uppercase)
                 }
             }
+        } else if ay.bos {
+            ZStack {   // bu ay ödeme yok: "%100" değil
+                AccessoryWidgetBackground()
+                Image(systemName: "checkmark").font(.title2.weight(.semibold)).widgetAccentable()
+            }
         } else {
             Gauge(value: ay.oran) {
                 Image(systemName: "creditcard")
@@ -224,7 +229,7 @@ struct WBuAyOrta: View {
                 Spacer(minLength: 4)
             }
             sonraki(b)
-            if let gAy = ay.gelecekAy, let gToplam = ay.gelecekToplam {
+            if let gAy = ay.gelecekAy, let gToplam = ay.gelecekToplam, !(ay.bos && gToplam < 0.004) {
                 Spacer(minLength: 3)
                 gelecek(gAy, gToplam, b)
             }
@@ -360,7 +365,9 @@ struct WSiradakiGorunumu: View {
                         Text(b.tutar(ay.toplam)).font(.subheadline.weight(.bold)).monospacedDigit().privacySensitive()
                     }
                     .font(.caption).lineLimit(1)
-                    if ay.baslamis && !ay.bitti {
+                    if ay.bitti {
+                        WAyDurumu(ay: ay, b: b, cubuk: false).frame(maxWidth: .infinity, alignment: .trailing)
+                    } else if ay.baslamis {
                         WCubuk(oran: ay.oran)
                         WMetin.t("kalan \(b.tutar(ay.kalan))").font(.caption2).foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .trailing).privacySensitive()
