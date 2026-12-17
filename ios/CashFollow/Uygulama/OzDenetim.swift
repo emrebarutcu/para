@@ -24,14 +24,15 @@ enum OzDenetim {
             let ozet: Ozet = try m.run("get_overview")
             // Widget verisi (WidgetGuncelle → Ortak/WidgetVerisi.swift): JSON'a gidip aynı döner; bu ay, kalan ve sıradakiler
             // Özet'le aynı; ödeme günü geçince kalan o kadar azalır, ödeme listeden düşer
-            let wAkis: Akis = try m.run("get_cashflow", ["months": 3, "include_items": false])
-            let w = WidgetGuncelle.olustur(ozet, akis: wAkis)
+            let ozetUzun: Ozet = try m.run("get_overview", ["upcoming": WidgetGuncelle.liste])
+            let w = WidgetGuncelle.olustur(ozetUzun)
             let w2 = try JSONDecoder().decode(WidgetVerisi.self, from: JSONEncoder().encode(w))
             let wBugun = w.ay(ozet.today)
             try check(w2 == w && w.buAy.ay == ozet.month && wBugun?.toplam == ozet.dueThisMonth
                       && wBugun?.kalan == min(ozet.dueThisMonth, ozet.progress?.left ?? ozet.dueThisMonth)
                       && Array(w.siradakiler(ozet.today).prefix(ozet.upcomingPayments.count).map(\.tarih))
-                         == ozet.upcomingPayments.map(\.date), "widget: \(w)")
+                         == ozet.upcomingPayments.map(\.date)
+                      && w.gelecekAy.kalan <= w.gelecekAy.toplam && WidgetGuncelle.ayEkle("2026-11", 3) == "2027-02", "widget: \(w)")
             if let ilk = w.siradakiler(ozet.today).first(where: { !$0.elle && !$0.gec && $0.tarih.hasPrefix(ozet.month) }),
                let ertesi = WGun.tarih(ilk.tarih).flatMap({ WGun.takvim.date(byAdding: .day, value: 1, to: $0) }).map(WGun.anahtar),
                ertesi.hasPrefix(ozet.month), let a = w.ay(ertesi), let b = wBugun {

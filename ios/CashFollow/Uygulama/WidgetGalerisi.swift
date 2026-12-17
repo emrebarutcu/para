@@ -3,9 +3,11 @@ import WidgetKit
 
 // Widget'ların ekran görüntüsü (-galeri 30…32; ekran.yml "adimlar"): eklentinin görünümleri (Ortak/WidgetGorunumleri.swift)
 // örnek veriyle, gerçek boyutlarında (6,9 inç iPhone) bir ana ekran ve kilit ekranı zemininde.
-//   30 ana ekran: küçük (Bu ay ödenecek, kilitli), orta (Bu ay ödenecek, Sıradaki ödemeler)
-//   31 ana ekran: büyük (Sıradaki ödemeler), koyu temada orta; uygulama açılmadan beş gün geçmiş gibi
-//   32 kilit ekranı: satır içi, yuvarlak, dikdörtgen; uygulama kilitliyken ve veri yokken
+//   30 ana ekran: küçükler (Bu ay ödenecek, Sıradaki), ortalar (Bu ay ödenecek, Sıradaki ödemeler)
+//   31 ana ekran: büyük (Sıradaki ödemeler), koyu temada orta ve küçük, uygulama kilitliyken küçük; uygulama açılmadan
+//      beş gün geçmiş gibi
+//   32 kilit ekranı: satır içi, yuvarlak, dikdörtgen (Bu ay ödenecek, Sıradaki ödemeler), "Harcama ekle" denetimi
+//      (benzetilmiş: sistem çizer); uygulama kilitliyken ve veri yokken
 // Kilit ekranında sistem widget'ı tek renk (beyaz) çizer; burada koyu zeminde beyaz yazıyla benzetilir.
 struct WidgetGalerisi: View {
     let sayfa: Int
@@ -37,10 +39,15 @@ struct WidgetGalerisi: View {
                     kutu(364, 382) { WSiradakiGorunumu(veri: veri, gun: sonraki, family: .systemLarge) }
                     kutu(364, 170) { WBuAyGorunumu(veri: veri, gun: sonraki, family: .systemMedium) }
                         .environment(\.colorScheme, .dark)
+                    HStack(spacing: 24) {
+                        kutu(170, 170) { WSiradakiGorunumu(veri: veri, gun: sonraki, family: .systemSmall) }
+                            .environment(\.colorScheme, .dark)
+                        kutu(170, 170) { WBuAyGorunumu(veri: kilitli, gun: gun, family: .systemSmall) }
+                    }
                 } else {
                     HStack(spacing: 24) {
                         kutu(170, 170) { WBuAyGorunumu(veri: veri, gun: gun, family: .systemSmall) }
-                        kutu(170, 170) { WBuAyGorunumu(veri: kilitli, gun: gun, family: .systemSmall) }
+                        kutu(170, 170) { WSiradakiGorunumu(veri: veri, gun: gun, family: .systemSmall) }
                     }
                     kutu(364, 170) { WBuAyGorunumu(veri: veri, gun: gun, family: .systemMedium) }
                     kutu(364, 170) { WSiradakiGorunumu(veri: veri, gun: gun, family: .systemMedium) }
@@ -65,7 +72,7 @@ struct WidgetGalerisi: View {
             LinearGradient(colors: [Color(red: 0.08, green: 0.12, blue: 0.30), Color(red: 0.30, green: 0.16, blue: 0.42)],
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
-            VStack(spacing: 18) {
+            VStack(spacing: 16) {
                 WBuAyGorunumu(veri: veri, gun: gun, family: .accessoryInline)
                     .font(.headline).lineLimit(1).frame(width: 300)
                 Text(verbatim: "9:41")
@@ -73,6 +80,14 @@ struct WidgetGalerisi: View {
                 HStack(spacing: 14) {
                     WBuAyGorunumu(veri: veri, gun: gun, family: .accessoryCircular).frame(width: 76, height: 76)
                     WBuAyGorunumu(veri: veri, gun: gun, family: .accessoryRectangular).frame(width: 172, height: 76)
+                }
+                HStack(spacing: 14) {
+                    ZStack {   // "Harcama ekle" denetimi
+                        Circle().fill(.white.opacity(0.2))
+                        Image(systemName: "plus").font(.title2.weight(.semibold))
+                    }
+                    .frame(width: 76, height: 76)
+                    WSiradakiGorunumu(veri: veri, gun: gun, family: .accessoryRectangular).frame(width: 172, height: 76)
                 }
                 HStack(spacing: 14) {
                     WBuAyGorunumu(veri: kilitli, gun: gun, family: .accessoryCircular).frame(width: 76, height: 76)

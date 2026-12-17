@@ -20,3 +20,4 @@
 "Gelecek ay (%@)" = "Mes siguiente (%@)";
 "%@ hafifliyor" = "%@ menos";
 "%@ artıyor" = "%@ más";
+"Harcama formunu Denetim Merkezi'nden, kilit ekranından ya da Eylem düğmesinden aç." = "Abre el formulario de compra desde el centro de control, la pantalla bloqueada o el botón de acción.";

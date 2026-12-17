@@ -1395,13 +1395,17 @@ export const TOOLS = [
   {
     name: "get_overview",
     title: "Overview (Özet)",
-    description: "Dashboard summary like the app's Özet tab: amount due in the month, next month's total, remaining total, the next upcoming payments, per-person and per-card figures (card and cash purchases; in the month totals card statements count on their due day whatever the payment mode; cards not counted — track_statements false — are left out). upcomingPayments: on a card paid by hand (auto_pay false) only what is not paid yet of each statement (covered = the part already paid; statements paid or paid ahead are left out), and its unpaid statements past their due day come first with late: true; a card's nextPayment likewise. Debt and loan installments the user pays are separate, under debts (in TRY; upcoming in their own asset); debts.unpaidCardStatements lists cards paid by hand with statements past or at their due day not yet marked paid (pay_debt card=…). progress (current month only): paid and left of dueThisMonth and the next day something is due; lastInstallmentMonth: the month the last installment is paid, repeating purchases without an end (rent, subscriptions) left out.",
-    inputSchema: obj({ month: S.month("Month to summarize, YYYY-MM. Default: current month.") }),
+    description: "Dashboard summary like the app's Özet tab: amount due in the month, next month's total, remaining total, the next upcoming payments, per-person and per-card figures (card and cash purchases; in the month totals card statements count on their due day whatever the payment mode; cards not counted — track_statements false — are left out). upcomingPayments (the first 5, or upcoming): on a card paid by hand (auto_pay false) only what is not paid yet of each statement (covered = the part already paid; statements paid or paid ahead are left out; manual: true), and its unpaid statements past their due day come first with late: true; cash payments have cash: true; a card's nextPayment likewise. Debt and loan installments the user pays are separate, under debts (in TRY; upcoming in their own asset); debts.unpaidCardStatements lists cards paid by hand with statements past or at their due day not yet marked paid (pay_debt card=…). progress (current month only): paid and left of dueThisMonth and the next day something is due; lastInstallmentMonth: the month the last installment is paid, repeating purchases without an end (rent, subscriptions) left out.",
+    inputSchema: obj({
+      month: S.month("Month to summarize, YYYY-MM. Default: current month."),
+      upcoming: { type: "integer", minimum: 1, maximum: 100, description: `How many upcoming payments to list (default ${UPCOMING}).` },
+    }),
     annotations: READ,
     async run(args, ctx) {
       const state = await ctx.load();
       const today = ctx.today;
       const start = monthArg(args.month, "month", today);
+      const limit = Number.isInteger(args.upcoming) ? Math.min(Math.max(args.upcoming, 1), 100) : UPCOMING;
       const last = lastPaymentIndex(state, today);
       const end = Math.min(last, start + MAX_MONTHS - 1);
       const months = end >= start ? cashflow(state, start, end, today) : [];
@@ -1418,9 +1422,10 @@ export const TOOLS = [
       const manual = new Map(state.cards.map(c => [c.id, manualStatements(state, c, today, until)]).filter(([, m]) => m));
       const upcoming = [
         ...events.filter(e => e.date >= today && !(manual.has(e.cardId) && e.date >= manual.get(e.cardId).manualFrom))
-          .map(ev => ({ date: ev.date, view: eventView(state, ev, { items: false }) })),
-        ...[...manual].flatMap(([id, m]) => m.due.map(x => ({ date: x.key, late: x.state === "late", view: cardDueView(state, cardById(state, id), x) }))),
-      ].sort((a, b) => (b.late ? 1 : 0) - (a.late ? 1 : 0) || a.date.localeCompare(b.date)).slice(0, UPCOMING);
+          .map(ev => ({ date: ev.date, view: { ...eventView(state, ev, { items: false }), ...(!ev.cardId && { cash: true }) } })),
+        // manual: elle ödenen kartın ekstresi (günü geçince ödenmiş sayılmaz, gecikir)
+        ...[...manual].flatMap(([id, m]) => m.due.map(x => ({ date: x.key, late: x.state === "late", view: { ...cardDueView(state, cardById(state, id), x), manual: true } }))),
+      ].sort((a, b) => (b.late ? 1 : 0) - (a.late ? 1 : 0) || a.date.localeCompare(b.date)).slice(0, limit);
       return {
         today,
         month: T.monthKey(start),

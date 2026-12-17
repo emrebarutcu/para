@@ -411,9 +411,12 @@ dosyaları pakete kopyalar). Bu yüzden ayrı depo değil: şema, araçlar ve iO
   kapalı başlatır (kimseye yeni bildirim kendiliğinden açılmaz). Banka bildirimleri tek ayardı (`eposta.bildirim`);
   "onay bekleyen olunca" ilk okunuşta onun değerini alır.
 - **Widget'lar** (WidgetKit, hedef `CashFollowWidget`, klasör `ios/CashFollowWidget/`): "Bu ay ödenecek" (küçük, orta;
-  kilit ekranında dikdörtgen, yuvarlak, satır içi) ve "Sıradaki ödemeler" (orta, büyük). Eklenti hesap yapmaz: uygulama
+  kilit ekranında dikdörtgen, yuvarlak, satır içi) ve "Sıradaki ödemeler" (küçük: yalnızca tarih ve tutar; orta, büyük;
+  kilit ekranında dikdörtgen); iOS 18'de "Harcama ekle" denetimi (Denetim Merkezi, kilit ekranı, Eylem düğmesi →
+  harcama formu; `ios/Ortak/HarcamaFormunuAc.swift`). Eklenti hesap yapmaz: uygulama
   veri değişince (2 sn içindeki değişiklikler bir kez), arka plana geçerken, banka e-postası / SMS'i eklenince ve kilit
-  açılıp kapanınca `get_overview` (ay, kalan, sıradakiler) ve gerekirse `get_cashflow` (üç ay) ile bir anlık görüntü yazar
+  açılıp kapanınca `get_overview` (ay, kalan; `upcoming: 100` ile üç ayın sıradaki ödemeleri, elle ödenen kartın ekstresi `manual`)
+  ile bir anlık görüntü yazar
   (`Uygulama/WidgetGuncelle.swift`), widget onu okur (`ios/Ortak/WidgetVerisi.swift`, iki hedefte de derlenir). Uygulama
   açılmadan günler geçerse widget Özet'in kuralını yürütür: otomatik ödenen kartın ve nakdin günü geçen ödemesi ödenmiş
   sayılır (kalan azalır, listeden düşer), elle ödenen kartınki gecikmiş görünür; ay dönünce gelecek ay görünür, ondan

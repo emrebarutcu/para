@@ -4,7 +4,8 @@ import WidgetKit
 // CashFollow widget'ları (WidgetKit eklentisi, hedef CashFollowWidget). Hesap yapmaz: uygulamanın yazdığı son durumu
 // (Ortak/WidgetVerisi.swift, Uygulama/WidgetGuncelle.swift) gösterir.
 //   Bu ay ödenecek     küçük, orta; kilit ekranı: dikdörtgen, yuvarlak, satır içi
-//   Sıradaki ödemeler  orta, büyük
+//   Sıradaki ödemeler  küçük (yalnızca tarih ve tutar), orta, büyük; kilit ekranı: dikdörtgen
+//   Harcama ekle       denetim (iOS 18): Denetim Merkezi, kilit ekranı, Eylem düğmesi → harcama formu
 // Günler geçtikçe widget kendisi ilerler (her gece yeni giriş): otomatik ödenen kartın ve nakdin günü geçen ödemesi
 // ödenmiş sayılır, elle ödenen kartınki gecikmiş görünür (WidgetVerisi.ay / siradakiler); ay dönünce gelecek ay gösterilir,
 // sonrası için uygulamanın açılması gerekir. Uygulama kilidi (Face ID) açıksa tutar görünmez; tutarlar privacySensitive:
@@ -18,6 +19,7 @@ struct CashFollowWidgetlari: WidgetBundle {
     var body: some Widget {
         BuAyWidget()
         SiradakiWidget()
+        if #available(iOS 18.0, *) { HarcamaKontrolu() }
     }
 }
 
@@ -100,7 +102,22 @@ struct SiradakiWidget: Widget {
         }
         .configurationDisplayName(WMetin.t("Sıradaki ödemeler"))
         .description(WMetin.t("Önümüzdeki ödeme günleri: hangi kart, ne kadar, ne zaman."))
-        .supportedFamilies([.systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
+    }
+}
+
+// Denetim: dokununca uygulama harcama formuyla açılır (Ortak/HarcamaFormunuAc.swift)
+@available(iOS 18.0, *)
+struct HarcamaKontrolu: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "HarcamaEkle") {
+            ControlWidgetButton(action: HarcamaFormunuAc()) {
+                Label { Text("Harcama ekle", tableName: "Widget") } icon: { Image(systemName: "plus.circle.fill") }
+            }
+        }
+        .displayName(LocalizedStringResource("Harcama ekle", table: "Widget"))
+        .description(LocalizedStringResource("Harcama formunu Denetim Merkezi'nden, kilit ekranından ya da Eylem düğmesinden aç.",
+                                             table: "Widget"))
     }
 }
 

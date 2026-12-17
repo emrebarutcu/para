@@ -13,6 +13,8 @@ struct Ozet: Decodable {
         let byPerson: [String: Double]?
         let covered: Double?
         let late: Bool?
+        let manual: Bool?   // elle ödenen kartın ekstresi: günü geçince ödenmiş sayılmaz
+        let cash: Bool?
     }
     struct Kisi: Decodable, Hashable { let name: String; let dueThisMonth: Double; let remaining: Double }
     struct Kart: Decodable, Hashable {
