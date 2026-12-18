@@ -16,6 +16,12 @@ struct CashFollowApp: App {
         Ornek.hazirlaIfRequested()
         Cokme.baslat()
         UNUserNotificationCenter.current().delegate = BildirimTemsilcisi.shared   // bildirime dokununca ilgili sekme
+        // "Harcama ekle" denetimi (Ortak/HarcamaFormunuAc.swift): widget'ın + düğmesi gibi Özet'te harcama formu
+        HarcamaFormuKapisi.ac = {
+            Yonlendirici.shared.sekme = 0
+            Yonlendirici.shared.harcama = KisayolHarcamasi()
+            Analitik.olay("widget_opened", ["target": "harcama"])
+        }
     }
 
     var body: some Scene {
