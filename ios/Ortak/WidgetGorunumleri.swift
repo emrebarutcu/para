@@ -561,14 +561,26 @@ struct WCubuk: View {
 }
 
 struct WEkleDugmesi: View {
+    @Environment(\.widgetRenderingMode) private var mod
+
     var body: some View {
         Link(destination: WBaglanti.harcama) {
-            Image(systemName: "plus")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 28, height: 28)
-                .background(Color.green, in: Circle())
-                .widgetAccentable()
+            Group {
+                if mod == .fullColor {
+                    Image(systemName: "plus")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 28, height: 28)
+                        .background(Color.green, in: Circle())
+                } else {
+                    // Renklendirilmiş / saydam ana ekranda renkler düşer: beyaz artı ile yeşil daire aynı renge boyanıp
+                    // artı kayboluyordu. Dolu daire simgesinde artı oyuk olduğundan her modda okunur.
+                    Image(systemName: "plus.circle.fill")
+                        .font(.system(size: 28))
+                        .frame(width: 28, height: 28)
+                }
+            }
+            .widgetAccentable()
         }
         .accessibilityLabel(WMetin.t("Harcama ekle"))
     }
