@@ -83,6 +83,8 @@
     if (own) D.setLang(code, own, en);
     else if (en) D.setLang("en", en);
   }
+  // Ayarlar'daki "Hakkında" bağlantısı: tanıtım sayfası Türkçe (tr/) ve İngilizce (en/)
+  for (const a of document.querySelectorAll("a[data-hakkinda]")) a.href = D.lang === "tr" ? "/tr/" : "/en/";
   document.documentElement.lang = D.lang;
   document.documentElement.dir = D.dir();
   if (D.lang !== "tr") {
@@ -90,6 +92,9 @@
       const t = D.t(k);
       if (t !== k) apply(t);
     });
+    // Sekme başlığı (<title>; arama sonuçlarında da görünür)
+    const title = D.t(document.title);
+    if (title !== document.title) document.title = title;
     // Tutar alanlarının örneği yerel yazımla: "0,00" → "0.00"
     const zero = (0).toLocaleString(D.locale(), { minimumFractionDigits: 2 });
     for (const i of document.querySelectorAll('input[placeholder="0,00"]')) i.placeholder = zero;

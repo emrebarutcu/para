@@ -1,0 +1,10 @@
+# cashfollow.app — arama motorları ve yapay zekâ arama botları (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User,
+# PerplexityBot, Claude-SearchBot…) sitenin tamamını okuyabilir; yalnızca MCP, API ve OAuth adresleri dışarıda.
+# Not: Cloudflare'in "Managed robots.txt" / "Block AI bots" ayarı açıksa bu dosyanın önüne kendi kurallarını ekler (SETUP.md → Arama).
+User-agent: *
+Allow: /
+Disallow: /mcp
+Disallow: /api/
+Disallow: /oauth/
+
+Sitemap: https://cashfollow.app/sitemap.xml

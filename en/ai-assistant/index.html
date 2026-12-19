@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track Credit Card Payments with ChatGPT, Claude and Gemini (MCP) — CashFollow</title>
+  <meta name="description" content="Connect CashFollow to ChatGPT, Claude or Gemini over MCP: add purchases and installments by chat, import a statement PDF, and ask what you owe next month. Step-by-step setup.">
+  <link rel="canonical" href="https://cashfollow.app/en/ai-assistant/">
+  <link rel="alternate" hreflang="en" href="https://cashfollow.app/en/ai-assistant/">
+  <link rel="alternate" hreflang="tr" href="https://cashfollow.app/tr/yapay-zeka-asistani/">
+  <link rel="alternate" hreflang="x-default" href="https://cashfollow.app/en/ai-assistant/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CashFollow">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Track credit card payments with ChatGPT, Claude and Gemini">
+  <meta property="og:description" content="Ask your assistant: Add the TV in 4 payments on my Visa. How much do I pay next month?">
+  <meta property="og:url" content="https://cashfollow.app/en/ai-assistant/">
+  <meta property="og:image" content="https://cashfollow.app/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/site.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "HowTo",
+        "name": "Connect CashFollow to ChatGPT, Claude or Gemini",
+        "description": "Add the CashFollow MCP server to an AI assistant and manage credit card payments by chat.",
+        "inLanguage": "en",
+        "url": "https://cashfollow.app/en/ai-assistant/",
+        "image": "https://cashfollow.app/og.png",
+        "dateModified": "2026-12-19",
+        "tool": [{ "@type": "HowToTool", "name": "A CashFollow account" }, { "@type": "HowToTool", "name": "ChatGPT, Claude or Gemini" }],
+        "step": [
+          { "@type": "HowToStep", "position": 1, "name": "Sign in to CashFollow", "text": "Sign in at cashfollow.app or in the iPhone app. The assistant connection works with a cloud account." },
+          { "@type": "HowToStep", "position": 2, "name": "Add the server to your assistant", "text": "In your assistant's connector or app settings, add a custom MCP server with the address https://cashfollow.app/mcp." },
+          { "@type": "HowToStep", "position": 3, "name": "Allow access", "text": "On the CashFollow page that opens, sign in and tap Allow." },
+          { "@type": "HowToStep", "position": 4, "name": "Ask", "text": "Ask your assistant \"How much do I pay next month?\" or \"Add the TV in 4 payments on my Visa\"." }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "CashFollow", "item": "https://cashfollow.app/en/" },
+          { "@type": "ListItem", "position": 2, "name": "AI assistant", "item": "https://cashfollow.app/en/ai-assistant/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "Can ChatGPT track my credit card payments?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Not on its own: ChatGPT doesn't keep a reliable record of your cards and plans or know their statement dates. Connect CashFollow to ChatGPT over MCP and your purchases are stored in your CashFollow account; ChatGPT can read them, add new ones and answer questions like \"How much do I pay next month?\", with dates worked out from each card's closing and due date." } },
+          { "@type": "Question", "name": "What is the CashFollow MCP server address?",
+            "acceptedAnswer": { "@type": "Answer", "text": "https://cashfollow.app/mcp. Add it to any assistant that supports MCP as a custom connector or server, then sign in on the CashFollow page that opens and tap Allow." } },
+          { "@type": "Question", "name": "Is it safe to connect my finances to an AI assistant?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The assistant can only read and change the CashFollow account you allow; you grant access on CashFollow's own page with OAuth and your password never goes to the assistant. CashFollow itself never connects to your bank, so the assistant has no access to your bank either. Connected apps are listed in CashFollow's settings." } },
+          { "@type": "Question", "name": "Does the assistant connection cost anything?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Without Premium the assistant can read your summary: what's due this month and the next payments. Adding records and the other tools need CashFollow Premium, which you can get in the iPhone app." } }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/en/"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M64.8 33.9A24 24 0 0 0 38.8 27.4M26.0 38.4A24 24 0 0 0 28.3 65.1" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M36.9 71.8A24 24 0 0 0 64.3 66.7" fill="none" stroke="#1baf7a" stroke-width="12"/><path d="M71.8 74.0L72.9 57.7L56.7 59.4Z" fill="#1baf7a" stroke="#1baf7a" stroke-width="2.5" stroke-linejoin="round"/></svg>CashFollow</a>
+  <nav aria-label="Pages">
+    <a class="hide-s" href="/en/statement-closing-date/">Statement dates</a>
+    <a class="hide-s" href="/en/pay-in-4-tracker/">Pay in 4</a>
+    <a class="hide-s" href="/en/ai-assistant/" aria-current="page">AI assistant</a>
+    <a href="/tr/yapay-zeka-asistani/" hreflang="tr" lang="tr">Türkçe</a>
+  </nav>
+</header>
+<main>
+  <p class="crumbs"><a href="/en/">CashFollow</a> › Guides</p>
+  <h1>Track credit card payments with ChatGPT, Claude and Gemini</h1>
+  <p class="meta">Updated December 19, 2026</p>
+  <div class="answer">
+    <p><strong>Short answer:</strong> ChatGPT, Claude and Gemini don't keep a reliable record of your cards and payment
+    plans, and they don't know your statement dates. Connect <a href="/en/">CashFollow</a> to your assistant over MCP
+    (<code>https://cashfollow.app/mcp</code>) and your records live in your CashFollow account: the assistant reads them,
+    adds purchases, installments and Pay in 4 plans, and answers "How much do I pay next month?" with dates worked out
+    from each card's closing and due date.</p>
+  </div>
+
+  <h2>What you can ask</h2>
+  <ul>
+    <li><span class="prompt">Add the TV in 4 payments on my Visa, $800</span></li>
+    <li><span class="prompt">How much do I pay next month?</span></li>
+    <li><span class="prompt">Can I afford a $1,500 laptop in 6 payments? Which card should I use?</span></li>
+    <li><span class="prompt">Which payment plans end this year?</span></li>
+    <li><span class="prompt">What did I spend the most on this month?</span></li>
+    <li><span class="prompt">How much did the Lisbon trip cost in total?</span></li>
+  </ul>
+  <p>The assistant can read and change purchases, cards, people, debts, savings and recurring payments, review a month,
+  show insights and run "Can I afford it?". It asks you before anything that can't be undone, like deleting.</p>
+
+  <h2>Import a statement</h2>
+  <p>Give your assistant a statement PDF or screenshot and say:</p>
+  <p><span class="prompt">Add the installment purchases on this statement to CashFollow. Skip the ones already there and show me the list before adding.</span></p>
+  <p>It reads the purchases, shows you the list and adds them once you confirm.</p>
+
+  <h2>Setup</h2>
+  <p>First sign in with a CashFollow account at <a href="/">cashfollow.app</a> or in the iPhone app (the assistant
+  connection works with a cloud account). The easiest way: open <strong>Settings → AI</strong> in CashFollow and tap your
+  assistant's button. To set it up by hand:</p>
+  <h3>Claude</h3>
+  <ol>
+    <li>In Claude, open <strong>Connectors</strong> and choose <strong>Add custom connector</strong>.</li>
+    <li>Name: <code>CashFollow</code>, URL: <code>https://cashfollow.app/mcp</code> → <strong>Add</strong>.</li>
+    <li>On the CashFollow page that opens, sign in and tap <strong>Allow</strong>.</li>
+  </ol>
+  <p>Claude Code: <code>claude mcp add --transport http cashfollow https://cashfollow.app/mcp</code></p>
+  <h3>ChatGPT</h3>
+  <ol>
+    <li>In ChatGPT's apps / connectors page, choose <strong>+ → Add custom MCP server</strong>.</li>
+    <li>Name it <code>CashFollow</code>, paste the URL, choose <strong>OAuth</strong> for authentication and create it.</li>
+    <li>On the CashFollow page that opens, tap <strong>Allow</strong>.</li>
+  </ol>
+  <h3>Gemini</h3>
+  <ol>
+    <li>In Gemini, open <strong>Custom apps → Add a custom app</strong>.</li>
+    <li>Paste the URL, tap <strong>Next</strong>, then tap <strong>Allow</strong> on the CashFollow page.</li>
+  </ol>
+  <p>Gemini custom apps are currently available in the US, with a personal Google account and the English interface.
+  Menu names in assistants change over time; any assistant that supports MCP uses the same URL.</p>
+
+  <h2>Security and privacy</h2>
+  <ul>
+    <li>You grant access on CashFollow's own page with OAuth; your password never goes to the assistant.</li>
+    <li>The assistant sees only the account you allow; its changes show up in the app right away.</li>
+    <li>Connected apps are listed in CashFollow under <strong>Settings → AI → Connected apps</strong>.</li>
+    <li>CashFollow never connects to your bank, so neither does the assistant.</li>
+  </ul>
+  <p>Without Premium the assistant can read your summary: what's due this month and the next payments. Adding records
+  and the other tools need CashFollow Premium, which you can get in the iPhone app.</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="/">Open CashFollow</a>
+    <a class="btn" href="https://apps.apple.com/app/id6829311425">Download on the App Store</a>
+  </div>
+
+  <h2>Frequently asked questions</h2>
+  <details>
+    <summary>Can ChatGPT track my credit card payments?</summary>
+    <p>Not on its own: ChatGPT doesn't keep a reliable record of your cards and plans or know their statement dates.
+    Connect CashFollow to ChatGPT over MCP and your purchases are stored in your CashFollow account; ChatGPT can read
+    them, add new ones and answer questions like "How much do I pay next month?", with dates worked out from each card's
+    closing and due date.</p>
+  </details>
+  <details>
+    <summary>What is the CashFollow MCP server address?</summary>
+    <p><code>https://cashfollow.app/mcp</code>. Add it to any assistant that supports MCP as a custom connector or server,
+    then sign in on the CashFollow page that opens and tap Allow.</p>
+  </details>
+  <details>
+    <summary>Is it safe to connect my finances to an AI assistant?</summary>
+    <p>The assistant can only read and change the CashFollow account you allow; you grant access on CashFollow's own page
+    with OAuth and your password never goes to the assistant. CashFollow itself never connects to your bank, so the
+    assistant has no access to your bank either. Connected apps are listed in CashFollow's settings.</p>
+  </details>
+  <details>
+    <summary>Does the assistant connection cost anything?</summary>
+    <p>Without Premium the assistant can read your summary: what's due this month and the next payments. Adding records
+    and the other tools need CashFollow Premium, which you can get in the iPhone app.</p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="guides">
+    <li><a href="/en/">CashFollow: credit card, installment and Pay in 4 tracker</a></li>
+    <li><a href="/en/statement-closing-date/">Statement closing date vs. due date: which statement does a purchase land on?</a></li>
+    <li><a href="/en/pay-in-4-tracker/">How to track Pay in 4 and buy now, pay later payments</a></li>
+  </ul>
+</main>
+<footer class="foot">
+  <p>ChatGPT, Claude and Gemini are trademarks of their owners; CashFollow is not affiliated with them.</p>
+  <p>© 2026 CashFollow · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/support">Support</a></p>
+</footer>
+</body>
+</html>

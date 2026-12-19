@@ -1,0 +1,33 @@
+# CashFollow
+
+> CashFollow is a credit card installment, Pay in 4 and due date tracker for iPhone and the web (cashfollow.app). It turns card purchases, installment plans and buy now, pay later plans into one month-by-month payment calendar, using each card's statement closing date and due date. It never asks for a bank login. Free, with an optional CashFollow Premium subscription.
+
+Key facts:
+
+- Platforms: iPhone (App Store: https://apps.apple.com/app/id6829311425) and web app at https://cashfollow.app/ (any browser, including Android; no Android app). The same account syncs both.
+- Price: free; CashFollow Premium (weekly, monthly or yearly subscription, bought in the iPhone app) unlocks "Can I afford it?", the payment plan for the months ahead, heads-ups, the AI assistant connection and more.
+- No bank connection: no bank login or card number. Purchases are entered by the user; on iPhone, Apple Pay payments and bank purchase text messages can be added automatically via the Shortcuts app.
+- Works without an account (data stays on the device); with an account data is backed up and synced. Data is never used for ads or sold.
+- 45 countries, each in its own currency; app languages: English, Turkish, German, French, Spanish, Italian, Dutch, Japanese, Korean, Portuguese, Arabic. Main market: Turkey (credit card installments, "taksit").
+- Features: installment tracking; Pay in 4 (Klarna, Afterpay, Affirm, PayPal, Zip, Sezzle) every two weeks; statement closing / due date per card; this month's total, paid and left; available credit; APR interest, minimum payment and payoff time; "Can I afford it?" (which card pushes the first payment furthest out); due-date and statement-closing reminders; paycheck and recurring bills; cash flow; money borrowed or lent; bank loans; cash, foreign currencies, gold, and (Turkey) TEFAS funds and Borsa Istanbul stocks; family members' purchases; spending categories and tags.
+- AI assistants: CashFollow's MCP server at https://cashfollow.app/mcp (OAuth) connects to ChatGPT, Claude, Gemini and other MCP clients to add purchases and answer questions such as "How much do I pay next month?". Without Premium the assistant reads only the summary.
+- Contact: support@cashfollow.app
+
+## English
+
+- [CashFollow overview](https://cashfollow.app/en/): what the app does, platforms, price, privacy, FAQ
+- [Statement closing date vs. due date](https://cashfollow.app/en/statement-closing-date/): which statement a purchase lands on and when it's due, with examples
+- [How to track Pay in 4 / BNPL payments](https://cashfollow.app/en/pay-in-4-tracker/): Pay in 4 schedules and tracking Klarna, Afterpay, Affirm and PayPal in one calendar
+- [Use CashFollow with ChatGPT, Claude and Gemini](https://cashfollow.app/en/ai-assistant/): MCP setup and example requests
+
+## Türkçe
+
+- [CashFollow: kredi kartı taksit ve ekstre takibi](https://cashfollow.app/tr/): uygulamanın özellikleri, fiyat, gizlilik, sık sorulan sorular
+- [Hesap kesim tarihi nedir, harcama hangi ekstreye düşer?](https://cashfollow.app/tr/hesap-kesim-tarihi/): kesim ve son ödeme tarihi, taksitlerin hangi ay ödendiği, örneklerle
+- [ChatGPT, Claude ve Gemini ile kredi kartı taksit takibi](https://cashfollow.app/tr/yapay-zeka-asistani/): MCP kurulumu ve örnek istekler
+
+## Optional
+
+- [Support](https://cashfollow.app/support)
+- [Privacy Policy](https://cashfollow.app/privacy)
+- [Terms of Use](https://cashfollow.app/terms)
