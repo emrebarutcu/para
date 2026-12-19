@@ -14,11 +14,11 @@ Kredi kartı, harcama ve borç
 
 ## Keywords (≤100, virgülle)
 
-gelir,gider,bütçe,ekstre,takip,para,ödeme,nakit,limit,alacak,masraf,altın,hesaplama,sms,kesim,akışı
+gelir,gider,bütçe,ekstre,takip,para,ödeme,nakit,limit,alacak,masraf,hesaplama,fatura,abonelik,widget
 
 ## Promotional text (≤170)
 
-Yeni: Apple Pay ile ödeyince ya da bankanızdan SMS gelince harcama kendiliğinden eklenir. Taksitler, ekstreler ve son ödeme günleri ay ay tek planda.
+Yeni: widget'lar. Bu ay ne ödeyeceğinizi ve sıradaki ödemeleri ana ekranda ve kilit ekranında görün; Denetim Merkezi'nden tek dokunuşla harcama ekleyin.
 
 ## Description (≤4000)
 
@@ -39,13 +39,19 @@ Ne aldığınızı ve kaç taksit yaptığınızı yazın. CashFollow her kartı
 - Taksit bitince haber: her ay ne kadarın boşaldığını görün
 - Her ayın başında geçen ayın özeti
 
+■ Ana ekranda ve kilit ekranında
+- Widget'lar: bu ay ne kadar ödeyeceğiniz, ne kadarının kaldığı ve sıradaki ödemeler; küçük, orta ve büyük boyda
+- Uygulamayı açmadan bir bakışta; Face ID kilidi açıksa tutarlar gizlenir
+- Denetim Merkezi'nden ya da widget'taki + ile tek dokunuşla harcama ekleyin
+
 ■ "Bunu alabilir miyim?"
 Almadan önce fiyatı girin. CashFollow her ayın ödemesinin nasıl değişeceğini, elinizde ne kadar kalacağını ve ilk ödemesi en geç düşen kartı gösterir.
 
 ■ Yazması kolay
 - Önceki işyerleri bir dokunuşla: kart, taksit sayısı ve kategori kendiliğinden dolar
 - "Yine" ile aynı harcamayı bugünün tarihiyle yeniden ekleyin
-- Abonelik ve kira gibi her ay tekrarlayan ödemeler bir kez yazılır
+- Maaş, kira ve abonelikler bir kez yazılır; Özet'teki Düzenli kartında bir ayı atlayın, tekrarı bitirin ya da tutarı bir tarihten itibaren değiştirin
+- Siri'ye "CashFollow'a harcama ekle" ya da "CashFollow'a maaş ekle" deyin; uygulamayı açmadan eklenir
 
 ■ Harcamalar kendiliğinden eklenir
 - Apple Pay ile ödeyince harcama kendiliğinden eklenir: Cüzdan'daki her kartla, bankanız ve ülkeniz fark etmez
@@ -83,8 +89,8 @@ Gizlilik: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Apple Pay harcamaları: Apple Pay ile ödeyince harcama kendiliğinden eklenir. Cüzdan'daki her kartla, her bankada ve her ülkede; iPhone'un Kısayollar uygulamasıyla bir kez kurulur.
-- Banka mesajları artık her ülkede: harcama SMS'inden tutar, işyeri ve kart okunur; şifre ve ekstre mesajları eklenmez.
-- Kartın hangisi olduğu ilk harcamada bir kez sorulur, sonrakiler doğru karta kendiliğinden eklenir.
-- Siri ile harcama ekle: "CashFollow'a harcama ekle" de; Siri tutarı, ne aldığını ve kartı sorar, uygulamayı açmadan ekler.
-- Ayını kendin kur: ilk açılışta maaşını ve kira, fatura gibi düzenli giderlerini parça parça ekle; ay sonunda ne kaldığını hemen gör.
+- Widget'lar: "Bu ay ödenecek" ve "Sıradaki ödemeler" ana ekranda (küçük, orta, büyük) ve kilit ekranında. Uygulamayı açmadan bu ay ne kadar kaldığını ve sıradaki ödemeyi gör; + ile hemen harcama ekle. Face ID kilidi açıksa tutarlar gizlenir.
+- Denetim Merkezi'nde "Harcama ekle": tek dokunuşla harcama formu açılır.
+- Düzenli ödemeler Özet'te: maaş, kira, abonelik gibi tekrarlayanlar bir arada, aylık gelir, gider ve net. Bir ayı bu seferlik atla, tekrarı bitir ya da tutarı bir tarihten itibaren değiştir; geçmiş aylar olduğu gibi kalır.
+- Siri ile gelir de ekle: "CashFollow'a maaş ekle" de. Harcamada Siri taksit sayısını, kategoriyi ve her ay tekrarlanıp tekrarlanmayacağını da sorar.
+- Yenilenen formlar: gelir, döviz ve altın, fon ve hisse, borç formları harcama formunun sade tasarımında; büyük tutar, hazır seçenekler tek dokunuşta.
