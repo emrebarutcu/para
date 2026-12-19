@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ChatGPT, Claude ve Gemini ile Kredi Kartı Taksit Takibi — CashFollow</title>
-  <meta name="description" content="CashFollow'u ChatGPT, Claude ya da Gemini'ye MCP ile bağlayın: taksitli harcama ekleyin, ekstre PDF'inden taksitleri aktarın, gelecek ay ne ödeyeceğinizi sorun. Adım adım kurulum.">
+  <title>ChatGPT, Claude, Gemini ile Taksit Takibi — CashFollow</title>
+  <meta name="description" content="CashFollow'u ChatGPT, Claude ya da Gemini'ye MCP ile bağlayın: sohbetle taksit ekleyin, ekstre PDF'ini aktarın, gelecek ay ne ödeyeceğinizi sorun. Adım adım kurulum.">
   <link rel="canonical" href="https://cashfollow.app/tr/yapay-zeka-asistani/">
   <link rel="alternate" hreflang="tr" href="https://cashfollow.app/tr/yapay-zeka-asistani/">
   <link rel="alternate" hreflang="en" href="https://cashfollow.app/en/ai-assistant/">
@@ -55,7 +55,7 @@
           { "@type": "Question", "name": "CashFollow MCP adresi nedir?",
             "acceptedAnswer": { "@type": "Answer", "text": "https://cashfollow.app/mcp. MCP destekleyen bir asistana bu adresi özel bağlayıcı ya da sunucu olarak ekleyin, açılan CashFollow sayfasında giriş yapıp İzin ver'e dokunun." } },
           { "@type": "Question", "name": "Asistan verilerimi nasıl görüyor, güvenli mi?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Asistan yalnızca sizin izin verdiğiniz CashFollow hesabının verisini okuyup değiştirebilir; izin CashFollow'un kendi sayfasında OAuth ile verilir, şifreniz asistana gitmez. Bağlı uygulamaları CashFollow ayarlarında görürsünüz." } },
+            "acceptedAnswer": { "@type": "Answer", "text": "Asistan yalnızca sizin izin verdiğiniz CashFollow hesabının verisini okuyup değiştirebilir; izin CashFollow'un kendi sayfasında OAuth ile verilir, şifreniz asistana gitmez. Bağlı uygulamaları cashfollow.app'te Ayarlar → Yapay zekâ'da görür ve kaldırabilirsiniz." } },
           { "@type": "Question", "name": "Asistan bağlantısı ücretli mi?",
             "acceptedAnswer": { "@type": "Answer", "text": "Premium olmadan asistan özetinizi okur: bu ay ödenecek ve sıradaki ödemeler. Kayıt eklemek ve diğer araçlar için CashFollow Premium gerekir; Premium iPhone uygulamasından alınır." } }
         ]
@@ -104,8 +104,8 @@
 
   <h2>Kurulum</h2>
   <p>Önce <a href="/">cashfollow.app</a>'te ya da iPhone uygulamasında bir CashFollow hesabıyla giriş yapın (asistan
-  bağlantısı bulut hesabıyla çalışır). En kolayı: CashFollow'da <strong>Ayarlar → Yapay zekâ</strong>'yı açıp asistanın
-  düğmesine dokunmak. Elle kurmak için:</p>
+  bağlantısı bulut hesabıyla çalışır). En kolayı: cashfollow.app'te <strong>Ayarlar → Yapay zekâ</strong>'yı, iPhone'da
+  <strong>Ayarlar → Yapay zekâ asistanı</strong>'nı açıp asistanın düğmesine dokunmak. Elle kurmak için:</p>
   <h3>Claude</h3>
   <ol>
     <li>Claude'da <strong>Connectors</strong> (Bağlayıcılar) sayfasında <strong>Add custom connector</strong>'ı seçin.</li>
@@ -115,8 +115,8 @@
   <p>Claude Code: <code>claude mcp add --transport http cashfollow https://cashfollow.app/mcp</code></p>
   <h3>ChatGPT</h3>
   <ol>
-    <li>ChatGPT'de uygulama / bağlayıcı sayfasında <strong>+ → Add custom MCP server</strong>'ı seçin.</li>
-    <li>Ad olarak <code>CashFollow</code> yazın, adresi yapıştırın, kimlik doğrulamada <strong>OAuth</strong>'u seçin ve oluşturun.</li>
+    <li>ChatGPT'nin eklentiler (<strong>plugins</strong>) sayfasında <strong>+ → Add custom MCP server</strong>'ı seçin.</li>
+    <li>Ad olarak <code>CashFollow</code> yazın, adresi yapıştırın, kimlik doğrulamada <strong>OAuth</strong>'u seçin ve <strong>Create as a plugin</strong>'e dokunun.</li>
     <li>Açılan CashFollow sayfasında <strong>İzin ver</strong>'e dokunun.</li>
   </ol>
   <h3>Gemini</h3>
@@ -131,7 +131,7 @@
   <ul>
     <li>İzin, CashFollow'un kendi sayfasında OAuth ile verilir; şifreniz asistana gitmez.</li>
     <li>Asistan yalnızca izin verdiğiniz hesabın verisini görür; yaptığı değişiklikler uygulamada anında görünür.</li>
-    <li>Bağlı uygulamaları CashFollow'da <strong>Ayarlar → Yapay zekâ → Bağlı uygulamalar</strong>'da görürsünüz.</li>
+    <li>Bağlı uygulamaları cashfollow.app'te <strong>Ayarlar → Yapay zekâ → Bağlı uygulamalar</strong>'da görür ve kaldırabilirsiniz.</li>
     <li>CashFollow banka hesaplarınıza bağlanmaz; asistan da bankanıza erişmez.</li>
   </ul>
   <p>Premium olmadan asistan özetinizi okur: bu ay ödenecek ve sıradaki ödemeler. Kayıt eklemek ve diğer araçlar için
@@ -156,7 +156,7 @@
   <details>
     <summary>Asistan verilerimi nasıl görüyor, güvenli mi?</summary>
     <p>Asistan yalnızca sizin izin verdiğiniz CashFollow hesabının verisini okuyup değiştirebilir; izin CashFollow'un kendi
-    sayfasında OAuth ile verilir, şifreniz asistana gitmez. Bağlı uygulamaları CashFollow ayarlarında görürsünüz.</p>
+    sayfasında OAuth ile verilir, şifreniz asistana gitmez. Bağlı uygulamaları cashfollow.app'te Ayarlar → Yapay zekâ'da görür ve kaldırabilirsiniz.</p>
   </details>
   <details>
     <summary>Asistan bağlantısı ücretli mi?</summary>

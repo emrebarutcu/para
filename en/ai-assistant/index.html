@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Track Credit Card Payments with ChatGPT, Claude and Gemini (MCP) — CashFollow</title>
-  <meta name="description" content="Connect CashFollow to ChatGPT, Claude or Gemini over MCP: add purchases and installments by chat, import a statement PDF, and ask what you owe next month. Step-by-step setup.">
+  <title>Track Credit Card Payments with ChatGPT &amp; Claude — CashFollow</title>
+  <meta name="description" content="Connect CashFollow to ChatGPT, Claude or Gemini over MCP: add purchases and installments by chat, import a statement PDF, ask what you owe next month. Setup steps.">
   <link rel="canonical" href="https://cashfollow.app/en/ai-assistant/">
   <link rel="alternate" hreflang="en" href="https://cashfollow.app/en/ai-assistant/">
   <link rel="alternate" hreflang="tr" href="https://cashfollow.app/tr/yapay-zeka-asistani/">
@@ -55,7 +55,7 @@
           { "@type": "Question", "name": "What is the CashFollow MCP server address?",
             "acceptedAnswer": { "@type": "Answer", "text": "https://cashfollow.app/mcp. Add it to any assistant that supports MCP as a custom connector or server, then sign in on the CashFollow page that opens and tap Allow." } },
           { "@type": "Question", "name": "Is it safe to connect my finances to an AI assistant?",
-            "acceptedAnswer": { "@type": "Answer", "text": "The assistant can only read and change the CashFollow account you allow; you grant access on CashFollow's own page with OAuth and your password never goes to the assistant. CashFollow itself never connects to your bank, so the assistant has no access to your bank either. Connected apps are listed in CashFollow's settings." } },
+            "acceptedAnswer": { "@type": "Answer", "text": "The assistant can only read and change the CashFollow account you allow; you grant access on CashFollow's own page with OAuth and your password never goes to the assistant. CashFollow itself never connects to your bank, so the assistant has no access to your bank either. Connected apps are listed, and can be removed, at cashfollow.app under Settings → AI." } },
           { "@type": "Question", "name": "Does the assistant connection cost anything?",
             "acceptedAnswer": { "@type": "Answer", "text": "Without Premium the assistant can read your summary: what's due this month and the next payments. Adding records and the other tools need CashFollow Premium, which you can get in the iPhone app." } }
         ]
@@ -105,25 +105,26 @@
 
   <h2>Setup</h2>
   <p>First sign in with a CashFollow account at <a href="/">cashfollow.app</a> or in the iPhone app (the assistant
-  connection works with a cloud account). The easiest way: open <strong>Settings → AI</strong> in CashFollow and tap your
-  assistant's button. To set it up by hand:</p>
+  connection works with a cloud account). The easiest way: open <strong>Settings → AI</strong> at cashfollow.app, or
+  <strong>Settings → AI assistant</strong> on iPhone, and tap your assistant's button. The CashFollow permission page is
+  in Turkish for now: <strong>Giriş yap</strong> is Sign in, <strong>İzin ver</strong> is Allow. To set it up by hand:</p>
   <h3>Claude</h3>
   <ol>
     <li>In Claude, open <strong>Connectors</strong> and choose <strong>Add custom connector</strong>.</li>
     <li>Name: <code>CashFollow</code>, URL: <code>https://cashfollow.app/mcp</code> → <strong>Add</strong>.</li>
-    <li>On the CashFollow page that opens, sign in and tap <strong>Allow</strong>.</li>
+    <li>On the CashFollow page that opens, sign in and tap <strong>Allow</strong> (İzin ver).</li>
   </ol>
   <p>Claude Code: <code>claude mcp add --transport http cashfollow https://cashfollow.app/mcp</code></p>
   <h3>ChatGPT</h3>
   <ol>
-    <li>In ChatGPT's apps / connectors page, choose <strong>+ → Add custom MCP server</strong>.</li>
-    <li>Name it <code>CashFollow</code>, paste the URL, choose <strong>OAuth</strong> for authentication and create it.</li>
-    <li>On the CashFollow page that opens, tap <strong>Allow</strong>.</li>
+    <li>On ChatGPT's <strong>plugins</strong> page, choose <strong>+ → Add custom MCP server</strong>.</li>
+    <li>Name it <code>CashFollow</code>, paste the URL, choose <strong>OAuth</strong> for authentication and tap <strong>Create as a plugin</strong>.</li>
+    <li>On the CashFollow page that opens, tap <strong>Allow</strong> (İzin ver).</li>
   </ol>
   <h3>Gemini</h3>
   <ol>
     <li>In Gemini, open <strong>Custom apps → Add a custom app</strong>.</li>
-    <li>Paste the URL, tap <strong>Next</strong>, then tap <strong>Allow</strong> on the CashFollow page.</li>
+    <li>Paste the URL, tap <strong>Next</strong>, then tap <strong>Allow</strong> (İzin ver) on the CashFollow page.</li>
   </ol>
   <p>Gemini custom apps are currently available in the US, with a personal Google account and the English interface.
   Menu names in assistants change over time; any assistant that supports MCP uses the same URL.</p>
@@ -132,7 +133,7 @@
   <ul>
     <li>You grant access on CashFollow's own page with OAuth; your password never goes to the assistant.</li>
     <li>The assistant sees only the account you allow; its changes show up in the app right away.</li>
-    <li>Connected apps are listed in CashFollow under <strong>Settings → AI → Connected apps</strong>.</li>
+    <li>Connected apps are listed, and can be removed, at cashfollow.app under <strong>Settings → AI → Connected apps</strong>.</li>
     <li>CashFollow never connects to your bank, so neither does the assistant.</li>
   </ul>
   <p>Without Premium the assistant can read your summary: what's due this month and the next payments. Adding records
@@ -159,7 +160,7 @@
     <summary>Is it safe to connect my finances to an AI assistant?</summary>
     <p>The assistant can only read and change the CashFollow account you allow; you grant access on CashFollow's own page
     with OAuth and your password never goes to the assistant. CashFollow itself never connects to your bank, so the
-    assistant has no access to your bank either. Connected apps are listed in CashFollow's settings.</p>
+    assistant has no access to your bank either. Connected apps are listed, and can be removed, at cashfollow.app under Settings → AI.</p>
   </details>
   <details>
     <summary>Does the assistant connection cost anything?</summary>
