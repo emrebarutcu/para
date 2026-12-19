@@ -17,7 +17,7 @@ gastos,presupuesto,cuotas,control,finanzas,facturas,ahorro,extracto,vencimiento,
 
 ## Promotional text (≤170)
 
-Novedad: paga con Apple Pay o recibe un SMS de compra de tu banco y el gasto se añade solo. Plazos, pago en 4 y vencimientos, mes a mes.
+Novedad: widgets. Mira lo que pagas este mes y tus próximos pagos en la pantalla de inicio y la bloqueada, y añade una compra con un toque desde el centro de control.
 
 ## Description (≤4000)
 
@@ -38,13 +38,19 @@ Apunta lo que has comprado y cómo lo pagas. CashFollow usa la fecha de cierre y
 - Cuando terminas de pagar una compra a plazos: mira cuánto te libera cada mes
 - A principios de mes, el resumen del mes anterior
 
+■ En la pantalla de inicio y la pantalla bloqueada
+- Widgets: lo que pagas este mes, lo que queda y tus próximos pagos, en tamaño pequeño, mediano y grande
+- Todo de un vistazo sin abrir la app; los importes se ocultan si tienes activado el bloqueo con Face ID
+- Añade una compra con un toque desde el centro de control o con el + del widget
+
 ■ «¿Me lo puedo permitir?»
 Antes de comprar, escribe el precio. CashFollow te muestra cómo cambian los pagos de cada mes, cuánto te quedará libre y con qué tarjeta el primer pago llega más tarde.
 
 ■ Rápido de apuntar
 - Los comercios anteriores con un toque: la tarjeta, las cuotas y la categoría se rellenan solas
 - «Otra vez» añade la misma compra con la fecha de hoy
-- Suscripciones y alquiler: se apuntan una vez y se repiten cada mes
+- Nómina, alquiler y suscripciones: se apuntan una vez; en el apartado Recurrentes de Resumen, salta un mes, termina la repetición o cambia el importe desde una fecha
+- Dile a Siri «Nuevo gasto en CashFollow» o «Añadir ingreso en CashFollow» y se añade sin abrir la app
 
 ■ Los gastos se añaden solos
 - Paga con Apple Pay y el gasto se añade automáticamente: con cualquier tarjeta de Cartera, da igual tu banco o tu país
@@ -78,8 +84,8 @@ Privacidad: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Gastos con Apple Pay: paga con Apple Pay y el gasto se añade automáticamente. Con cualquier tarjeta de Cartera, en cualquier banco y país; se configura una vez con la app Atajos.
-- Los SMS del banco ya funcionan en todos los países: se leen el importe, el comercio y la tarjeta del SMS de compra; los códigos y los mensajes de extracto no se añaden.
-- En la primera compra se te pregunta una vez qué tarjeta es; después, las compras van solas a la tarjeta correcta.
-- Añade gastos con Siri: Siri pregunta el importe, la compra y la tarjeta, y añade el gasto sin abrir la app.
-- Arma tu mes: al abrir la app por primera vez, añade tu sueldo y tus gastos fijos (alquiler, facturas) pieza a pieza y ve al momento lo que te queda a fin de mes.
+- Widgets: «A pagar este mes» y «Próximos pagos» en la pantalla de inicio (pequeño, mediano y grande) y en la pantalla bloqueada. Mira lo que te queda por pagar este mes y tu próximo pago sin abrir la app; toca + para añadir una compra. Los importes se ocultan si el bloqueo con Face ID está activado.
+- «Añadir compra» en el centro de control: un toque abre el formulario de compra.
+- Pagos recurrentes en Resumen: nómina, alquiler, suscripciones y todo lo que se repite, en un solo lugar, con ingresos, gastos y saldo neto de cada mes. Salta un mes solo esta vez, termina una repetición o cambia el importe desde una fecha; los meses pasados se quedan como estaban.
+- Añade también ingresos con Siri: di «Añadir ingreso en CashFollow» o «Añadir sueldo en CashFollow». En las compras, Siri ahora también pregunta la categoría y si se repite cada mes.
+- Formularios renovados: ingresos, divisas y oro, y deudas tienen ahora el diseño sencillo del formulario de compra, con un importe grande y opciones a un toque.

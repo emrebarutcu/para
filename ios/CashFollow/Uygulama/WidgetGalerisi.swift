@@ -8,6 +8,8 @@ import WidgetKit
 //      beş gün geçmiş gibi
 //   32 kilit ekranı: satır içi, yuvarlak, dikdörtgen (Bu ay ödenecek, Sıradaki ödemeler), "Harcama ekle" denetimi
 //      (benzetilmiş: sistem çizer); uygulama kilitliyken ve veri yokken
+//   33 mağaza görüntüsü (vitrin "galeri33"): bir kullanıcının ana ekranı gibi orta Bu ay ödenecek, büyük Sıradaki
+//      ödemeler, iki küçük; ekranı doldurur, kilitli / koyu örnekler yok
 // Kilit ekranında sistem widget'ı tek renk (beyaz) çizer; burada koyu zeminde beyaz yazıyla benzetilir.
 struct WidgetGalerisi: View {
     let sayfa: Int
@@ -35,7 +37,14 @@ struct WidgetGalerisi: View {
                                     Color(red: 0.98, green: 0.78, blue: 0.70)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
             VStack(spacing: 22) {
-                if sayfa == 31 {
+                if sayfa == 33 {
+                    kutu(364, 170) { WBuAyGorunumu(veri: veri, gun: gun, family: .systemMedium) }
+                    kutu(364, 382) { WSiradakiGorunumu(veri: veri, gun: gun, family: .systemLarge) }
+                    HStack(spacing: 24) {
+                        kutu(170, 170) { WBuAyGorunumu(veri: veri, gun: gun, family: .systemSmall) }
+                        kutu(170, 170) { WSiradakiGorunumu(veri: veri, gun: gun, family: .systemSmall) }
+                    }
+                } else if sayfa == 31 {
                     kutu(364, 382) { WSiradakiGorunumu(veri: veri, gun: sonraki, family: .systemLarge) }
                     kutu(364, 170) { WBuAyGorunumu(veri: veri, gun: sonraki, family: .systemMedium) }
                         .environment(\.colorScheme, .dark)
@@ -54,7 +63,7 @@ struct WidgetGalerisi: View {
                 }
                 Spacer()
             }
-            .padding(.top, 24)
+            .padding(.top, sayfa == 33 ? 40 : 24)
         }
     }
 

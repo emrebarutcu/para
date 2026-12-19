@@ -17,7 +17,7 @@ huishoudboekje,uitgaven,betalingen,afbetalen,schulden,rekeningen,lasten,sparen,a
 
 ## Promotional text (≤170)
 
-Nieuw: betaal met Apple Pay of krijg een aankoop-sms van je bank en de uitgave voegt zichzelf toe. Termijnen, betalen in 4 en vervaldata per maand.
+Nieuw: widgets. Zie op je beginscherm en toegangsscherm wat je deze maand betaalt en je komende betalingen, en voeg met één tik een aankoop toe via het bedieningspaneel.
 
 ## Description (≤4000)
 
@@ -38,13 +38,19 @@ Vul in wat je hebt gekocht en hoe je betaalt. CashFollow gebruikt de afschriftda
 - Als een termijnaankoop is afbetaald: zie hoeveel dat elke maand vrijmaakt
 - Aan het begin van de maand een terugblik op de vorige maand
 
+■ Op je beginscherm en toegangsscherm
+- Widgets: wat je deze maand betaalt, wat er nog openstaat en je komende betalingen, in klein, middel en groot
+- In één oogopslag zonder de app te openen; met de Face ID-vergrendeling aan blijven bedragen verborgen
+- Voeg met één tik een aankoop toe via het bedieningspaneel of de + op de widget
+
 ■ 'Kan ik het betalen?'
 Vul vóór je koopt de prijs in. CashFollow laat zien hoe de betalingen van elke maand veranderen, hoeveel je overhoudt en met welke kaart de eerste betaling het laatst valt.
 
 ■ Snel ingevuld
 - Eerdere winkels met één tik: kaart, aantal termijnen en categorie worden vanzelf ingevuld
 - 'Opnieuw' voegt dezelfde aankoop toe met de datum van vandaag
-- Abonnementen en huur: één keer invullen, herhaalt elke maand
+- Salaris, huur en abonnementen: één keer invullen; op de kaart 'Terugkerend' in het Overzicht sla je een maand over, beëindig je de herhaling of wijzig je het bedrag vanaf een datum
+- Zeg tegen Siri 'Nieuwe uitgave in CashFollow' of 'Inkomsten toevoegen in CashFollow' en het wordt toegevoegd zonder de app te openen
 
 ■ Uitgaven voegen zichzelf toe
 - Betaal met Apple Pay en de uitgave wordt automatisch toegevoegd: met elke kaart in Wallet, welke bank of welk land ook
@@ -78,9 +84,8 @@ Privacy: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Apple Pay-uitgaven: betaal met Apple Pay en de uitgave wordt automatisch toegevoegd. Met elke kaart in Wallet, bij elke bank en in elk land; één keer ingesteld met de Opdrachten-app.
-- Bank-sms'jes werken nu in elk land: bedrag, winkel en kaart worden uit de aankoop-sms gelezen; codes en afschriftberichten worden niet toegevoegd.
-- Bij de eerste aankoop wordt één keer gevraagd welke kaart het is; daarna gaan aankopen vanzelf naar de juiste kaart.
-- Uitgaven toevoegen met Siri: Siri vraagt naar het bedrag, de aankoop en de kaart, en voegt de uitgave toe zonder de app te openen.
-- Bouw je maand: bij de eerste start voeg je je salaris en vaste lasten stuk voor stuk toe en zie je meteen wat er aan het eind van de maand overblijft.
-- Achteraf betalen met in3, Riverty en Billink, en vaste posten voor Nederland (huur, energie, zorgverzekering, toeslagen, vakantiegeld, dertiende maand).
+- Widgets: 'Te betalen deze maand' en 'Komende betalingen' op je beginscherm (klein, middel, groot) en toegangsscherm. Zie zonder de app te openen wat er deze maand nog openstaat en wat je volgende betaling is; tik op + om een aankoop toe te voegen. Met de Face ID-vergrendeling aan blijven bedragen verborgen.
+- 'Aankoop toevoegen' in het bedieningspaneel: met één tik open je het aankoopformulier.
+- Terugkerende betalingen in het Overzicht: salaris, huur, abonnementen en andere terugkerende posten bij elkaar, met maandelijkse inkomsten, uitgaven en saldo. Sla een maand eenmalig over, beëindig een herhaling of wijzig het bedrag vanaf een datum; eerdere maanden blijven zoals ze waren.
+- Inkomsten nu ook met Siri: zeg 'Inkomsten toevoegen in CashFollow' of 'Salaris toevoegen in CashFollow'. Bij uitgaven vraagt Siri nu ook naar de categorie en of die elke maand terugkomt.
+- Vernieuwde formulieren: inkomsten, valuta en goud, en schulden hebben nu het overzichtelijke ontwerp van het aankoopformulier, met een groot bedragveld en keuzes met één tik.

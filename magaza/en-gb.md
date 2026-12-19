@@ -18,7 +18,7 @@ credit,payment,plan,instalment,pay,later,buy,now,3,4,budget,statement,apr,loan,r
 
 ## Promotional text (≤170)
 
-New: pay with Apple Pay or get a purchase text from your bank, and the purchase adds itself. Instalments, Pay in 4 and due dates, month by month.
+New: widgets. See what's due this month and your upcoming payments on your Home Screen and Lock Screen, and add a purchase in one tap from Control Center.
 
 ## Description (≤4000)
 
@@ -40,13 +40,19 @@ Add what you bought and how you're paying. CashFollow uses each card's statement
 - When a payment plan is paid off: see how much it frees up each month
 - A recap of last month at the start of every month
 
+■ On your Home Screen and Lock Screen
+- Widgets: what you pay this month, what's left and your upcoming payments, in small, medium and large
+- See it at a glance without opening the app; amounts stay hidden when Face ID lock is on
+- Add a purchase in one tap from Control Center or the + on the widget
+
 ■ "Can I afford it?"
 Before you buy, enter the price. CashFollow shows how each month's payments change, how much free cash you'll have left, and which card pushes the first payment furthest out.
 
 ■ Quick to add
 - Past merchants in one tap: the card, number of payments and category fill in themselves
 - "Again" adds the same purchase with today's date
-- Subscriptions and rent: enter once, repeat every month
+- Salary, rent and subscriptions: enter once; on Overview's Recurring card, skip a month, end it, or change the amount from a date onwards
+- Tell Siri "Add a purchase in CashFollow" or "Add income in CashFollow" and it's added without opening the app
 
 ■ Purchases add themselves
 - Pay with Apple Pay and the purchase is added automatically: any card in Wallet, whatever your bank or country
@@ -79,8 +85,8 @@ Privacy: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Apple Pay purchases: pay with Apple Pay and the purchase is added automatically. Works with any card in Wallet, any bank, any country; set up once with the iPhone Shortcuts app.
-- Bank text messages now work in every country: the amount, merchant and card are read from the purchase text; passcodes and statement messages are left out.
-- You're asked once which card it is on the first purchase; after that, purchases go to the right card on their own.
-- Add purchases with Siri: say "Add a purchase in CashFollow"; Siri asks for the amount, what you bought and the card, and adds it without opening the app.
-- Build your month: on first launch, add your salary and regular costs like rent and bills piece by piece, and see straight away what's left at the end of the month.
+- Widgets: "Due this month" and "Upcoming payments" on your Home Screen (small, medium, large) and Lock Screen. See what's left this month and your next payment without opening the app; tap + to add a purchase. Amounts stay hidden when Face ID lock is on.
+- "Add purchase" in Control Center: one tap opens the purchase form.
+- Recurring payments on Overview: salary, rent, subscriptions and other repeating items in one place, with monthly income, spending and net. Skip a month just this once, end a repeat, or change the amount from a date onwards; past months stay as they were.
+- Add income with Siri too: say "Add income in CashFollow" or "Add salary in CashFollow". For purchases, Siri now also asks for the category and whether it repeats every month.
+- Redesigned forms: income, currency and gold, and debts now share the purchase form's clean design, with a big amount field and one-tap choices.
