@@ -35,18 +35,20 @@ struct WBicim {
         oran.formatted(.percent.locale(yerel).precision(.fractionLength(0)))
     }
 
-    private func bicimle(_ tarih: String, _ sablon: String) -> String {
+    // sabit: şablon dile göre düzenlenmez, olduğu gibi kullanılır (rakamlar yine dilin rakamları)
+    private func bicimle(_ tarih: String, _ sablon: String, sabit: Bool = false) -> String {
         guard let d = WGun.tarih(tarih) else { return "" }
         let f = DateFormatter()
         f.calendar = WGun.takvim
         f.timeZone = WGun.takvim.timeZone
         f.locale = yerel
-        f.setLocalizedDateFormatFromTemplate(sablon)
+        if sabit { f.dateFormat = sablon } else { f.setLocalizedDateFormatFromTemplate(sablon) }
         return f.string(from: d)
     }
 
     func ayAdi(_ ay: String) -> String { bicimle(String(ay.prefix(7)) + "-01", "LLLL") }   // "Aralık"
-    func gunNo(_ tarih: String) -> String { bicimle(tarih, "d") }
+    // Yalnızca sayı: şablonla Japoncada "22日" olur, ödeme satırının gün kutusuna sığmaz ("…"); ay altında yazılı
+    func gunNo(_ tarih: String) -> String { bicimle(tarih, "d", sabit: true) }
     func kisaAy(_ tarih: String) -> String { bicimle(tarih, "LLL") }                         // "Ara"
     func kisaTarih(_ tarih: String) -> String { bicimle(tarih, "dMMM") }                     // "20 Ara"
     func uzunTarih(_ tarih: String) -> String { bicimle(tarih, "dMMMM") }                    // "20 Aralık"
