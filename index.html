@@ -13,11 +13,52 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <title>CashFollow</title>
+  <title>CashFollow — Kredi kartı taksit ve ekstre takibi</title>
+  <!-- Arama ve yapay zekâ botları (çoğu JS çalıştırmaz) için: açıklama, kanonik adres, paylaşım kartı, yapılandırılmış veri.
+       Tanıtım ve rehber sayfaları tr/ ve en/ altında; liste sitemap.xml ve llms.txt (SETUP.md → Arama) -->
+  <meta name="description" content="Kredi kartı taksitlerini, ekstreleri ve son ödeme günlerini ay ay tek planda gör. Hesap kesim gününe göre hesaplar, banka şifresi istemez. Hesap açmadan başla." />
+  <link rel="canonical" href="https://cashfollow.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CashFollow" />
+  <meta property="og:title" content="CashFollow — Kredi kartı taksit ve ekstre takibi" />
+  <meta property="og:description" content="Taksitler, ekstreler ve son ödeme günleri ay ay tek planda. Ne zaman ne ödeyeceğini bil." />
+  <meta property="og:url" content="https://cashfollow.app/" />
+  <meta property="og:image" content="https://cashfollow.app/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": "https://cashfollow.app/#webapp",
+    "name": "CashFollow",
+    "url": "https://cashfollow.app/",
+    "description": "Kredi kartı taksitlerini, ekstreleri ve Pay in 4 planlarını her kartın hesap kesim ve son ödeme gününe göre ay ay bir ödeme takviminde gösteren web uygulaması. Credit card installment, Pay in 4 and due date tracker.",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "browserRequirements": "Requires JavaScript",
+    "image": "https://cashfollow.app/icon-512.png",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "sameAs": ["https://apps.apple.com/app/id6829311425", "https://cashfollow.app/tr/", "https://cashfollow.app/en/"],
+    "publisher": { "@type": "Organization", "@id": "https://cashfollow.app/#org", "name": "CashFollow", "url": "https://cashfollow.app/" }
+  }
+  </script>
   <script>try { var t = localStorage.getItem("para.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- JS çalıştırmayan tarayıcı ve botlar için kısa tanıtım (dil-sayfa.js NOSCRIPT'i çevirmez) -->
+  <noscript>
+    <p><strong>CashFollow — Kredi kartı taksit ve ekstre takibi</strong></p>
+    <p>CashFollow, kredi kartı harcamalarını ve taksitlerini her kartın hesap kesim ve son ödeme gününe göre ay ay bir
+    ödeme takvimine çeviren, ücretsiz başlanan bir uygulamadır; banka şifresi istemez. iPhone'da ve cashfollow.app'te çalışır.
+    <a href="/tr/">Tanıtım</a> · <a href="/tr/hesap-kesim-tarihi/">Hesap kesim tarihi rehberi</a> ·
+    <a href="/tr/yapay-zeka-asistani/">ChatGPT, Claude ve Gemini ile kullanım</a></p>
+    <p lang="en">CashFollow is a free-to-start credit card installment, Pay in 4 and due date tracker for iPhone and the web. It
+    turns card purchases and payment plans into one month-by-month calendar, without a bank login.
+    <a href="/en/">Overview</a> · <a href="/en/statement-closing-date/">Statement closing date guide</a> ·
+    <a href="/en/pay-in-4-tracker/">Pay in 4 tracker</a> · <a href="/en/ai-assistant/">Use with ChatGPT, Claude and Gemini</a></p>
+    <p>Bu uygulama JavaScript gerektirir. This app requires JavaScript.</p>
+  </noscript>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.2 12 3.5l8.5 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z"/></symbol>
     <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4M8 13.5h3M8 16.5h6"/></symbol>
@@ -1029,7 +1070,7 @@
             <span class="row-text"><strong>Dışa aktar</strong><small>Tüm verilerin JSON yedeği</small></span>
           </button>
         </div>
-        <p class="app-version"><a href="privacy.html" target="_blank">Gizlilik politikası</a> · <a href="terms.html" target="_blank">Kullanım koşulları</a> · <a href="support.html" target="_blank">Destek</a></p>
+        <p class="app-version"><a href="/tr/" target="_blank" data-hakkinda>Hakkında</a> · <a href="privacy.html" target="_blank">Gizlilik politikası</a> · <a href="terms.html" target="_blank">Kullanım koşulları</a> · <a href="support.html" target="_blank">Destek</a></p>
         <p class="app-version" id="appVersion"></p>
       </div>
     </div>

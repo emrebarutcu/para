@@ -3,6 +3,8 @@
 Kredi kartı taksitleri, nakit akışı, borçlar ve varlıklar. Üç yüz, tek hesap mantığı:
 
 - **Web** (`index.html`, `app.js`, `sync.js`, `dil-sayfa.js`, `styles.css`) — cashfollow.app, Cloudflare Workers (`mcp/worker.js`).
+  Tanıtım / rehber sayfaları (JS'siz, arama ve yapay zekâ botları için): `tr/`, `en/`, `site.css`, `sitemap.xml`, `llms.txt`,
+  `robots.txt` — kurallar `SETUP.md` → Arama ve yapay zekâ görünürlüğü.
 - **iPhone** (`ios/`) — SwiftUI; hesap kuralları web'in JS modülleri, JavaScriptCore'da (`ios/js/kopru.js`, `Cekirdek/Motor.swift`).
 - **Asistan** (MCP, `mcp/`) — `mcp/tools.js` araçları; iPhone da veriyi bu araçlarla okur / yazar.
 - Ortak modüller (DOM'suz, UMD): `dil.js para.js tekrar.js taksit.js varlik.js borc.js kategori.js eposta.js icgoru.js nakit.js tablo.js`.

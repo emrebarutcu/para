@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tanıtım ve rehber sayfaları (tr/, en/) ile web uygulaması. Yeni sayfa eklenince buraya, llms.txt'ye ve
+     birbirinin çevirisi olan sayfaların hreflang bağlantılarına eklenir; lastmod sayfanın içeriği değişince güncellenir. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://cashfollow.app/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://cashfollow.app/tr/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cashfollow.app/tr/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cashfollow.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cashfollow.app/en/"/>
+  </url>
+  <url>
+    <loc>https://cashfollow.app/en/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cashfollow.app/tr/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cashfollow.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cashfollow.app/en/"/>
+  </url>
+  <url>
+    <loc>https://cashfollow.app/tr/hesap-kesim-tarihi/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cashfollow.app/tr/hesap-kesim-tarihi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cashfollow.app/en/statement-closing-date/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cashfollow.app/en/statement-closing-date/"/>
+  </url>
+  <url>
+    <loc>https://cashfollow.app/en/statement-closing-date/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cashfollow.app/tr/hesap-kesim-tarihi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cashfollow.app/en/statement-closing-date/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cashfollow.app/en/statement-closing-date/"/>
+  </url>
+  <url>
+    <loc>https://cashfollow.app/tr/yapay-zeka-asistani/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cashfollow.app/tr/yapay-zeka-asistani/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cashfollow.app/en/ai-assistant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cashfollow.app/en/ai-assistant/"/>
+  </url>
+  <url>
+    <loc>https://cashfollow.app/en/ai-assistant/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cashfollow.app/tr/yapay-zeka-asistani/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://cashfollow.app/en/ai-assistant/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cashfollow.app/en/ai-assistant/"/>
+  </url>
+  <url>
+    <loc>https://cashfollow.app/en/pay-in-4-tracker/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url><loc>https://cashfollow.app/support</loc></url>
+  <url><loc>https://cashfollow.app/privacy</loc></url>
+  <url><loc>https://cashfollow.app/terms</loc></url>
+</urlset>

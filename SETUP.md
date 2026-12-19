@@ -82,6 +82,49 @@ kodundan geçer (`mcp/worker.js`).
 `main`'e her birleştirmede site kendiliğinden yayınlanır. Güvenlik ve önbellek başlıkları `_headers` dosyasında.
 Netlify'da da çalışır (`netlify.toml`); yeni adres yerleştikten sonra eski site kapatılabilir.
 
+### Arama ve yapay zekâ görünürlüğü (Google, ChatGPT, Gemini)
+
+Kök adres (`/`) uygulamanın kendisidir ve metni JS ile çizilir; ChatGPT'nin botları (OAI-SearchBot, GPTBot) ve çoğu
+yapay zekâ botu JS çalıştırmaz. Okunacak metin bu yüzden JS'siz, düz HTML sayfalardadır:
+
+| Sayfa | Hedef soru |
+| --- | --- |
+| `tr/` · `en/` | "En iyi kredi kartı taksit takip uygulaması", "credit card / BNPL payment tracker app" |
+| `tr/hesap-kesim-tarihi/` · `en/statement-closing-date/` | "Hesap kesim tarihi nedir, harcama hangi ekstreye düşer", "closing date vs due date" |
+| `tr/yapay-zeka-asistani/` · `en/ai-assistant/` | "ChatGPT ile taksit / harcama takibi", "track credit card with ChatGPT" |
+| `en/pay-in-4-tracker/` | "How to track Klarna / Afterpay / Affirm payments" |
+
+- Her sayfa ilk paragrafta soruyu doğrudan cevaplar ("Kısa cevap"), sonra örnek tablo ve SSS verir; yapay zekâ
+  cevapları bu tür, alıntılanabilir paragrafları seçer. Yapılandırılmış veri (JSON-LD): `SoftwareApplication`,
+  `Organization`, `FAQPage`, `Article` / `HowTo`, `BreadcrumbList`. SSS metni JSON-LD'de ve sayfada aynı olmalı.
+- Yalnızca gerçek bilgi yazılır: fiyat (App Store Connect'te), puan, kullanıcı sayısı bilinmeden yazılmaz;
+  `aggregateRating` eklenmez. Özellik metinleri `magaza/<dil>.md` ile tutarlı kalır.
+- Birbirinin çevirisi olan sayfalar `hreflang` ile bağlanır (sayfanın `<head>`'i ve `sitemap.xml`).
+- `index.html`'in `<head>`'inde açıklama, kanonik adres, paylaşım kartı (`og.png`, 1200×630) ve `WebApplication`
+  JSON-LD; `<noscript>` JS'siz botlara kısa tanıtım ve bağlantılar verir. Ayarlar'ın altındaki "Hakkında" tanıtım
+  sayfasına gider (Türkçe `tr/`, diğer diller `en/`; `dil-sayfa.js`). Sekme başlığını da `dil-sayfa.js` çevirir.
+- `robots.txt` her botu kabul eder (yalnızca `/mcp`, `/api/`, `/oauth/` dışarıda), `sitemap.xml` sayfaları,
+  `llms.txt` yapay zekâ için özet ve bağlantıları listeler. Service worker bu sayfaları önbelleğe almaz (`sw.js`).
+- **Yeni sayfa:** `tr/<ad>/index.html` ya da `en/<ad>/index.html` (Cloudflare `/<dil>/<ad>/` adresinden sunar), mevcut bir
+  sayfadan kopyalanır; `sitemap.xml`, `llms.txt` ve ilgili sayfaların "Rehberler / Related" listesine eklenir. İçerik
+  değişince sayfadaki "Güncelleme" tarihi, JSON-LD `dateModified` ve sitemap `lastmod` birlikte güncellenir.
+- **IndexNow** (`.github/workflows/indexnow.yml`): bu sayfalar `main`'de değişince Bing ve Yandex'e haber verir. ChatGPT
+  araması büyük ölçüde Bing dizinini kullanır. Anahtar kök dizindeki `<32 hex>.txt` dosyasıdır; herkese açık olması
+  gerekir, gizli değildir.
+
+Bir kez yapılacaklar (panellerde, koddan yapılamaz):
+
+1. **Cloudflare → AI Crawl Control** (eski adı Bots → "Block AI bots") ve **Managed robots.txt**: arama botları
+   (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, PerplexityBot, Googlebot, Bingbot) **engellenmemeli**. Açıksa Cloudflare
+   bizim `robots.txt`'nin önüne kendi `Disallow` kurallarını koyar ya da bu botlara 403 döner. Eğitim botları (GPTBot,
+   Google-Extended, ClaudeBot) isteğe bağlıdır; açık olmaları modellerin uygulamayı tanımasına yardım eder.
+2. **Google Search Console**: `cashfollow.app` alan adı mülkü (DNS TXT ile doğrulama) → Sitemaps → `sitemap.xml`.
+   AI Overviews ve AI Mode, Google'ın normal dizinini kullanır; ayrıca bir kayıt yok.
+3. **Bing Webmaster Tools**: Search Console'dan içe aktar → Sitemaps → `sitemap.xml`. ChatGPT araması ve Copilot buradan beslenir.
+4. Sonuç: Search Console → Performance (sorgular), Cloudflare → AI Crawl Control (hangi bot ne kadar geldi),
+   PostHog'da `$referrer` içinde `chatgpt.com`, `gemini.google.com`, `perplexity.ai` (ChatGPT bağlantılara
+   `utm_source=chatgpt.com` da ekler).
+
 ### Sürüm
 
 İki numara var, ikisi de `version.js`'te ve Ayarlar'ın altında görünür ("CashFollow v1.4.0 (57)"):
