@@ -2,8 +2,9 @@ import Foundation
 import StoreKit
 import UIKit
 
-// App Store puanı: iOS'un puan penceresi olumlu bir anda istenir. İlk kez: kullanıcı uygulamada ilk harcamasını
-// kendisi ekleyince (ilk açılış akışında girilenler sayılmaz; o an henüz bir şey denememiştir). Sonra: en az 3 olumlu
+// App Store puanı: iOS'un puan penceresi olumlu bir anda istenir. İlk kez: kullanıcı uygulamaya geri gelip (kurulum
+// gününden sonra) harcama ekleyince. İlk açılış akışında girilenler sayılmaz, kurulum günü sorulmaz (Apple: ilk
+// açılışta ve onboarding'de sorma; henüz değerini görmemiştir). Sonra: en az 3 olumlu
 // an (harcama eklendi, ödeme kaydedildi), bu sürümde sorulmadı, son sorudan 120 gün geçti. iOS pencereyi yılda en fazla
 // 3 kez gösterir; gösterip göstermemeye kendisi karar verir.
 @MainActor
@@ -44,7 +45,10 @@ enum Puanlama {
     static func uygun(harcama: Bool = false, simdi: Date = Date()) -> Bool {
         guard !CommandLine.arguments.contains("-ornek"), Ornek.tur == nil else { return false }
         let son = d.double(forKey: "puan.tarih")
-        if son == 0 { return harcama }   // hiç sorulmadı: ilk harcamada
+        if son == 0 {   // hiç sorulmadı: kurulum gününden sonraki ilk harcamada
+            let ilk = Karsilama.ilkAcilis
+            return harcama && (ilk == 0 || Bicim.key(Date(timeIntervalSince1970: ilk)) != Bicim.key(simdi))
+        }
         return d.integer(forKey: "puan.an") >= anSiniri
             && d.string(forKey: "puan.surum") != surum
             && simdi.timeIntervalSince1970 - son >= araGun * 86_400
