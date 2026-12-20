@@ -185,7 +185,7 @@ Recovery plan (if rating < 4.0):
 ## CashFollow'a uyarlama
 
 - **Yalnızca iOS** (Android uygulaması yok; Play bölümleri geçerli değil). Mevcut uygulama: `ios/CashFollow/Uygulama/Puanlama.swift`.
-- **Koşullar (kodda):** ilk kez, kurulum gününden sonra eklenen ilk harcamada (ilk açılış akışında girilenler sayılmaz, kurulum günü sorulmaz). Sonra: son sorudan beri en az 3 olumlu an (harcama eklendi, ödeme kaydedildi), bu sürümde sorulmadı, son sorudan 120 gün geçti. Pencereyi `AppStore.requestReview` açar; iOS yılda en fazla 3 kez gösterir ve göstermeyebilir. Olay: `review_prompted` (`first`: ilk soru mu).
+- **Koşullar (kodda):** ilk kez, kullanıcı uygulamada ilk harcamasını kendisi ekleyince (ilk açılış akışında girilenler sayılmaz). Sonra: son sorudan beri en az 3 olumlu an (harcama eklendi, ödeme kaydedildi), bu sürümde sorulmadı, son sorudan 120 gün geçti. Pencereyi `AppStore.requestReview` açar; iOS yılda en fazla 3 kez gösterir ve göstermeyebilir. Olay: `review_prompted` (`first`: ilk soru mu).
 - Özel bir "beğendin mi?" ön ekranı yok. Eklenirse Apple'ın kuralına uy: puan penceresi düğmeye bağlanmaz, olumsuz yanıtta destek bağlantısı (`https://cashfollow.app/support`) gösterilir.
 - Eşikleri değiştirmeden önce `review_prompted` ve App Store Connect'te puan sayısını karşılaştır; ilk açılış akışında (`onboarding_*`) asla sorulmaz.
 - Yeni sürümde mağaza puanı sürüme göre sıfırlanabilir (App Store Connect ayarı); varsayılanı değiştirme.
