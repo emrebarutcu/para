@@ -1133,7 +1133,7 @@ struct HarcamaFormu: View {
         if Etiket.ad(yeniEtiket) != nil, !etiketEkle(yeniEtiket) { return }
         do {
             let sonuc = try model.write(duzenle == nil ? "add_purchase" : "update_purchase", args, as: HarcamaSonucu.self)
-            if duzenle == nil { sonKart = card; Puanlama.olumluAn(); Bant.goster(kayitSonucu(sonuc)) }
+            if duzenle == nil { sonKart = card; Puanlama.olumluAn(harcama: true); Bant.goster(kayitSonucu(sonuc)) }
             if let e = eposta { Task { await model.epostaBitti(e.emailId) } }
             if bnpl { sonBnpl = saglayici }
             // source: kayıt nereden geldi (elle, işyeri önerisi, "Yine", banka e-postası): otomatik kayıt payı bununla ölçülür
