@@ -49,6 +49,7 @@ struct BorclarEkrani: View {
                                                                    asgari: c.tracking?.revolving?.minimumDue) })
                             }
                         }
+                        .vitrinOdagi("kartlar")
                     }
 
                     // Şimdi al sonra öde: sağlayıcıya kalan (henüz çekilmemiş ödemeler)

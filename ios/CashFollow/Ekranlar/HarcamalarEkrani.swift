@@ -121,6 +121,8 @@ struct HarcamalarEkrani: View {
                     SatirListesi(veri: l.purchases) { p in
                         NavigationLink(value: p.id) { HarcamaSatiri(p: p) }
                             .buttonStyle(.plain)
+                            // Mağaza görüntüsü: ilk üç harcama büyütülür
+                            .vitrinOdagi("harcamalar", parca: "\(p.id)", acik: durum == "active" && l.purchases.prefix(3).contains { $0.id == p.id })
                             .contextMenu {
                                 if p.date != nil, p.asset == Bicim.home { Button(L("Yine"), systemImage: "arrow.counterclockwise") { yine = p } }
                                 if p.repeat != nil, let ilk = p.date {
@@ -739,7 +741,7 @@ struct HarcamaFormu: View {
                     }
 
                     if duzenle == nil, let sim {
-                        if abonelik.premium { AlabilirMiyim(sim: sim, secili: card, tekrar: tekrar, cards: cards) { card = $0 } }
+                        if abonelik.premium { AlabilirMiyim(sim: sim, secili: card, tekrar: tekrar, cards: cards) { card = $0 }.vitrinOdagi("alabilir") }
                         else { PremiumKilidi(baslik: L("Alabilir miyim?"), aciklama: L("Bu harcamanın önümüzdeki aylara ve boşta kalan nakdine etkisi; ilk ödemesi en geç gelen kart."), neden: "afford") }
                     }
                     else if let p = preview { duzenlemeOnizlemesi(p) }
