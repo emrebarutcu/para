@@ -141,7 +141,7 @@ subscription_expired, subscription_refund  (production only carries revenue + cu
 app_store_opened (web lock → App Store)
 
 # Quality / ratings
-app_crashed (MetricKit), review_prompted
+app_crashed (MetricKit), review_prompted (first)
 $feature_flag_called (free_taste flag; onboarding_flow is NOT read — no A/B)
 ```
 

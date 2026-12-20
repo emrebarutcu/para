@@ -2,17 +2,18 @@ import Foundation
 import StoreKit
 import UIKit
 
-// App Store puanı: uygulama işe yaradıktan sonra, olumlu bir anda (harcama eklendi, ödeme kaydedildi) iOS'un puan
-// penceresi istenir. Koşullar: en az 5 ayrı günde açıldı, en az 3 olumlu an, bu sürümde sorulmadı, son sorudan 120 gün
-// geçti. iOS pencereyi yılda en fazla 3 kez gösterir; gösterip göstermemeye kendisi karar verir.
+// App Store puanı: iOS'un puan penceresi olumlu bir anda istenir. İlk kez: kullanıcı uygulamada ilk harcamasını
+// kendisi ekleyince (ilk açılış akışında girilenler sayılmaz; o an henüz bir şey denememiştir). Sonra: en az 3 olumlu
+// an (harcama eklendi, ödeme kaydedildi), bu sürümde sorulmadı, son sorudan 120 gün geçti. iOS pencereyi yılda en fazla
+// 3 kez gösterir; gösterip göstermemeye kendisi karar verir.
 @MainActor
 enum Puanlama {
     private static let d = UserDefaults.standard
-    private static let gunSiniri = 5, anSiniri = 3, araGun = 120.0
+    private static let anSiniri = 3, araGun = 120.0
 
     private static var surum: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
 
-    // Uygulama öne gelince: bugünün tarihi ayrı gün sayılır
+    // Uygulama öne gelince: bugünün tarihi ayrı gün sayılır (yalnızca bilgi için; puan sorusunun koşulu değil)
     static func acildi() {
         let bugun = Bicim.key(Date())
         guard d.string(forKey: "puan.songun") != bugun else { return }
@@ -20,30 +21,32 @@ enum Puanlama {
         d.set(d.integer(forKey: "puan.gun") + 1, forKey: "puan.gun")
     }
 
-    // Olumlu an: harcama eklendi, ödeme kaydedildi. Bir başarı titreşimi de verir (titresim: ilk açılış akışında ekran
-    // kendi titreşimini verir)
-    static func olumluAn(titresim: Bool = true) {
-        if titresim { Titresim.basari() }
+    // Olumlu an: harcama eklendi (harcama: true), ödeme kaydedildi. Bir başarı titreşimi de verir. İlk açılış akışı
+    // bunu çağırmaz.
+    static func olumluAn(harcama: Bool = false) {
+        Titresim.basari()
         d.set(d.integer(forKey: "puan.an") + 1, forKey: "puan.an")
-        guard uygun() else { return }
+        guard uygun(harcama: harcama) else { return }
         d.set(surum, forKey: "puan.surum")
         d.set(Date().timeIntervalSince1970, forKey: "puan.tarih")
+        d.set(0, forKey: "puan.an")   // sonraki soru için olumlu anlar baştan sayılır
         // Form kapanınca (pencere formun üstünde açılırsa kaybolur)
         Task {
             try? await Task.sleep(nanoseconds: 1_200_000_000)
             guard let sahne = UIApplication.shared.connectedScenes
                 .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene else { return }
-            Analitik.olay("review_prompted")
+            Analitik.olay("review_prompted", ["first": d.integer(forKey: "puan.kez") == 0])
+            d.set(d.integer(forKey: "puan.kez") + 1, forKey: "puan.kez")
             AppStore.requestReview(in: sahne)
         }
     }
 
-    static func uygun(simdi: Date = Date()) -> Bool {
+    static func uygun(harcama: Bool = false, simdi: Date = Date()) -> Bool {
         guard !CommandLine.arguments.contains("-ornek"), Ornek.tur == nil else { return false }
         let son = d.double(forKey: "puan.tarih")
-        return d.integer(forKey: "puan.gun") >= gunSiniri
-            && d.integer(forKey: "puan.an") >= anSiniri
+        if son == 0 { return harcama }   // hiç sorulmadı: ilk harcamada
+        return d.integer(forKey: "puan.an") >= anSiniri
             && d.string(forKey: "puan.surum") != surum
-            && (son == 0 || simdi.timeIntervalSince1970 - son >= araGun * 86_400)
+            && simdi.timeIntervalSince1970 - son >= araGun * 86_400
     }
 }
