@@ -538,7 +538,9 @@ Bir kez yapılacaklar (Apple Developer Program üyeliği gerekir):
 4. **GitHub → Settings → Secrets and variables → Actions → New repository secret:** `APPLE_TEAM_ID`, `ASC_ISSUER_ID`,
    `ASC_KEY_ID`, `ASC_KEY_P8` (`.p8` dosyasının bütün içeriği, `-----BEGIN PRIVATE KEY-----` satırları dahil).
 
-`main`'e her birleşmede kendiliğinden çalışır (birleşmeler üst üste gelirse yalnızca en sonuncusu yüklenir). Elle
+`main`'e iPhone uygulamasını değiştiren her birleşmede kendiliğinden çalışır: `ios/` (testler ve notlar hariç) ya da
+pakete kopyalanan web modülleri, `mcp/tools.js`, `dil/*.json` (`ios/scripts/js-kopyala.sh`; yeni modül eklenirse
+`testflight.yml`'deki `paths` listesine de). Birleşmeler üst üste gelirse yalnızca en sonuncusu yüklenir. Elle
 yüklemek için: Actions → **TestFlight** → Run workflow ya da herhangi bir dalda
 `git tag testflight-6.1.0-1 && git push origin testflight-6.1.0-1`. Build birkaç dakika işlenir, sonra App Store Connect →
 uygulama → TestFlight'ta görünür. **Dahili test** grubuna kendini ekle (Apple incelemesi gerekmez), iPhone'a **TestFlight**
