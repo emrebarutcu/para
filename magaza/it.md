@@ -13,7 +13,7 @@ Carta di credito e scadenze
 
 ## Keywords (≤100, comma-separated)
 
-spese,bilancio,budget,debiti,bollette,risparmio,estratto,conto,finanze,abbonamenti,soldi,rata,dopo
+spese,budget,debiti,promemoria,bollette,rateale,estratto,conto,finanze,abbonamenti,soldi,bilancio
 
 ## Promotional text (≤170)
 

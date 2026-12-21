@@ -5,7 +5,7 @@ sous-titre 30, mots-clés 100, texte promotionnel 170, description 4000). Les ti
 
 ## Name (≤30)
 
-CashFollow: Échéances & Budget
+CashFollow: Échéances & Dettes
 
 ## Subtitle (≤30)
 
@@ -13,7 +13,7 @@ Carte et paiement en 4 fois
 
 ## Keywords (≤100, comma-separated)
 
-dépenses,mensualités,crédit,dette,relevé,prélèvement,abonnement,suivi,compte,argent,facture,3x,4x
+budget,dépenses,mensualités,crédit,relevé,prélèvement,abonnement,rappel,facture,3x,4x,fractionné
 
 ## Promotional text (≤170)
 

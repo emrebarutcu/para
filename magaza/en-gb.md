@@ -6,15 +6,15 @@ within App Store limits (name and subtitle 30, keywords 100, promotional text 17
 
 ## Name (≤30)
 
-CashFollow: BNPL Bill Tracker
+CashFollow: BNPL Card Tracker
 
 ## Subtitle (≤30)
 
-Card due dates & debt payoff
+Pay in 3, instalments & bills
 
 ## Keywords (≤100, comma-separated)
 
-credit,payment,plan,instalment,pay,later,buy,now,3,4,budget,statement,apr,loan,reminder,money,direct
+installment,credit,due,date,later,buy,now,4,payment,plan,reminder,statement,direct,debit,debt,budget
 
 ## Promotional text (≤170)
 

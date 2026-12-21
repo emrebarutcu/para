@@ -9,11 +9,11 @@ CashFollow: Pagos a plazos
 
 ## Subtitle (≤30)
 
-Tarjeta de crédito y deudas
+Tarjeta, cuotas y vencimientos
 
 ## Keywords (≤100, comma-separated)
 
-gastos,presupuesto,cuotas,control,finanzas,facturas,ahorro,extracto,vencimiento,dinero,recibos,meses
+crédito,deudas,gastos,presupuesto,control,finanzas,recibos,recordatorio,aplazado,fraccionar,extracto
 
 ## Promotional text (≤170)
 

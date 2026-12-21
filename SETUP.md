@@ -82,6 +82,49 @@ kodundan geçer (`mcp/worker.js`).
 `main`'e her birleştirmede site kendiliğinden yayınlanır. Güvenlik ve önbellek başlıkları `_headers` dosyasında.
 Netlify'da da çalışır (`netlify.toml`); yeni adres yerleştikten sonra eski site kapatılabilir.
 
+### Arama ve yapay zekâ görünürlüğü (Google, ChatGPT, Gemini)
+
+Kök adres (`/`) uygulamanın kendisidir ve metni JS ile çizilir; ChatGPT'nin botları (OAI-SearchBot, GPTBot) ve çoğu
+yapay zekâ botu JS çalıştırmaz. Okunacak metin bu yüzden JS'siz, düz HTML sayfalardadır:
+
+| Sayfa | Hedef soru |
+| --- | --- |
+| `tr/` · `en/` | "En iyi kredi kartı taksit takip uygulaması", "credit card / BNPL payment tracker app" |
+| `tr/hesap-kesim-tarihi/` · `en/statement-closing-date/` | "Hesap kesim tarihi nedir, harcama hangi ekstreye düşer", "closing date vs due date" |
+| `tr/yapay-zeka-asistani/` · `en/ai-assistant/` | "ChatGPT ile taksit / harcama takibi", "track credit card with ChatGPT" |
+| `en/pay-in-4-tracker/` | "How to track Klarna / Afterpay / Affirm payments" |
+
+- Her sayfa ilk paragrafta soruyu doğrudan cevaplar ("Kısa cevap"), sonra örnek tablo ve SSS verir; yapay zekâ
+  cevapları bu tür, alıntılanabilir paragrafları seçer. Yapılandırılmış veri (JSON-LD): `SoftwareApplication`,
+  `Organization`, `FAQPage`, `Article` / `HowTo`, `BreadcrumbList`. SSS metni JSON-LD'de ve sayfada aynı olmalı.
+- Yalnızca gerçek bilgi yazılır: fiyat (App Store Connect'te), puan, kullanıcı sayısı bilinmeden yazılmaz;
+  `aggregateRating` eklenmez. Özellik metinleri `magaza/<dil>.md` ile tutarlı kalır.
+- Birbirinin çevirisi olan sayfalar `hreflang` ile bağlanır (sayfanın `<head>`'i ve `sitemap.xml`).
+- `index.html`'in `<head>`'inde açıklama, kanonik adres, paylaşım kartı (`og.png`, 1200×630) ve `WebApplication`
+  JSON-LD; `<noscript>` JS'siz botlara kısa tanıtım ve bağlantılar verir. Ayarlar'ın altındaki "Hakkında" tanıtım
+  sayfasına gider (Türkçe `tr/`, diğer diller `en/`; `dil-sayfa.js`). Sekme başlığını da `dil-sayfa.js` çevirir.
+- `robots.txt` her botu kabul eder (yalnızca `/mcp`, `/api/`, `/oauth/` dışarıda), `sitemap.xml` sayfaları,
+  `llms.txt` yapay zekâ için özet ve bağlantıları listeler. Service worker bu sayfaları önbelleğe almaz (`sw.js`).
+- **Yeni sayfa:** `tr/<ad>/index.html` ya da `en/<ad>/index.html` (Cloudflare `/<dil>/<ad>/` adresinden sunar), mevcut bir
+  sayfadan kopyalanır; `sitemap.xml`, `llms.txt` ve ilgili sayfaların "Rehberler / Related" listesine eklenir. İçerik
+  değişince sayfadaki "Güncelleme" tarihi, JSON-LD `dateModified` ve sitemap `lastmod` birlikte güncellenir.
+- **IndexNow** (`.github/workflows/indexnow.yml`): bu sayfalar `main`'de değişince Bing ve Yandex'e haber verir. ChatGPT
+  araması büyük ölçüde Bing dizinini kullanır. Anahtar kök dizindeki `<32 hex>.txt` dosyasıdır; herkese açık olması
+  gerekir, gizli değildir.
+
+Bir kez yapılacaklar (panellerde, koddan yapılamaz):
+
+1. **Cloudflare → AI Crawl Control** (eski adı Bots → "Block AI bots") ve **Managed robots.txt**: arama botları
+   (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, PerplexityBot, Googlebot, Bingbot) **engellenmemeli**. Açıksa Cloudflare
+   bizim `robots.txt`'nin önüne kendi `Disallow` kurallarını koyar ya da bu botlara 403 döner. Eğitim botları (GPTBot,
+   Google-Extended, ClaudeBot) isteğe bağlıdır; açık olmaları modellerin uygulamayı tanımasına yardım eder.
+2. **Google Search Console**: `cashfollow.app` alan adı mülkü (DNS TXT ile doğrulama) → Sitemaps → `sitemap.xml`.
+   AI Overviews ve AI Mode, Google'ın normal dizinini kullanır; ayrıca bir kayıt yok.
+3. **Bing Webmaster Tools**: Search Console'dan içe aktar → Sitemaps → `sitemap.xml`. ChatGPT araması ve Copilot buradan beslenir.
+4. Sonuç: Search Console → Performance (sorgular), Cloudflare → AI Crawl Control (hangi bot ne kadar geldi),
+   PostHog'da `$referrer` içinde `chatgpt.com`, `gemini.google.com`, `perplexity.ai` (ChatGPT bağlantılara
+   `utm_source=chatgpt.com` da ekler).
+
 ### Sürüm
 
 İki numara var, ikisi de `version.js`'te ve Ayarlar'ın altında görünür ("CashFollow v1.4.0 (57)"):
@@ -442,14 +485,22 @@ dosyaları pakete kopyalar). Bu yüzden ayrı depo değil: şema, araçlar ve iO
 
 iPhone'da giriş ekranında ve yapay zekâ asistanı ekranında "Apple ile devam et" (`Ekranlar/AppleIleGiris.swift`): Apple'ın
 kimlik belirteci Supabase'e verilir (`Auth.signInWithApple`, `grant_type=id_token`). E-posta doğrulaması yoktur; yeni hesabın
-ülkesi seçili ülkeden yazılır. Üç yer ayarlanır:
+ülkesi seçili ülkeden yazılır. Web'de yalnızca yapay zekâ izin sayfasında (`oauth/consent`; MCP bağlarken açılır, Apple ile
+açılan hesabın şifresi yoktur): Apple'ın yetkilendirme sayfasına aynı sekmede gidilir, belirteç adresin `#` kısmıyla döner
+(kapsam istenmez, böylece sunucu gerekmez; hesap Apple kimliğiyle bulunur), Supabase'e `signInWithIdToken` ile verilir.
+Ayarlananlar:
 
 1. **App ID:** Sign In with Apple yeteneği. TestFlight iş akışı (`ios/scripts/asc_imza.py`) API ile açar; açamazsa uyarı
    yazar ve uygulama bu yetki olmadan imzalanır (developer.apple.com → Identifiers → `app.cashfollow.ios` → Sign In with
    Apple elle açılır). Yetki: `ios/CashFollow.entitlements` (Xcode) ve `testflight.yml`'deki `yetkiler.plist` (`SIWA=1`).
-2. **Supabase:** Auth → Providers → Apple açık, Client IDs'te `app.cashfollow.ios` (yerel giriş için gizli anahtar
-   gerekmez). Betik: `supabase/apple.sh` (Actions → Supabase SQL → dosya `supabase/apple.sh`).
-3. **Hesap silinirken Apple belirtecinin iptali** (App Store kuralı 5.1.1(v), incelemede istenir): Apple ile açılan hesapta
+2. **Supabase:** Auth → Providers → Apple açık, Client IDs'te `app.cashfollow.ios` ve `app.cashfollow.web` (gizli
+   anahtar gerekmez). Betik: `supabase/apple.sh` (Actions → Supabase SQL → dosya `supabase/apple.sh`).
+3. **Web (Services ID):** developer.apple.com → Certificates, IDs & Profiles → Identifiers → + → **Services IDs** →
+   açıklama "CashFollow Web", identifier `app.cashfollow.web` (`config.js` → `APPLE_WEB_CLIENT_ID`; boşsa düğme görünmez)
+   → Register. Sonra listeden açıp **Sign In with Apple** işaretle → Configure: Primary App ID `app.cashfollow.ios` (aynı
+   gruptaki uygulama ile aynı Apple kullanıcı kimliği gelir, hesap bulunur), Domains `cashfollow.app`, Return URLs
+   `https://cashfollow.app/oauth/consent` → Next → Done → Continue → Save.
+4. **Hesap silinirken Apple belirtecinin iptali** (App Store kuralı 5.1.1(v), incelemede istenir): Apple ile açılan hesapta
    "Hesabı sil" önce Apple'a bir kez daha onaylatır (`AppleYenidenOnay`), yeni authorization code'u `POST /api/apple-iptal`'e
    gönderir (`mcp/apple.js`: code → refresh token → `appleid.apple.com/auth/revoke`), sonra hesabı siler. Belirteç
    saklanmaz. Vazgeçerse hesap silinmez; sunucu hazır değilse ya da Apple reddederse hesap yine silinir. Bir kez:
@@ -495,7 +546,10 @@ Bir kez yapılacaklar (Apple Developer Program üyeliği gerekir):
 4. **GitHub → Settings → Secrets and variables → Actions → New repository secret:** `APPLE_TEAM_ID`, `ASC_ISSUER_ID`,
    `ASC_KEY_ID`, `ASC_KEY_P8` (`.p8` dosyasının bütün içeriği, `-----BEGIN PRIVATE KEY-----` satırları dahil).
 
-Yüklemek için: Actions → **TestFlight** → Run workflow (iş akışı `main`'de olmalı) ya da herhangi bir dalda
+`main`'e iPhone uygulamasını değiştiren her birleşmede kendiliğinden çalışır: `ios/` (testler ve notlar hariç) ya da
+pakete kopyalanan web modülleri, `mcp/tools.js`, `dil/*.json` (`ios/scripts/js-kopyala.sh`; yeni modül eklenirse
+`testflight.yml`'deki `paths` listesine de). Birleşmeler üst üste gelirse yalnızca en sonuncusu yüklenir. Elle
+yüklemek için: Actions → **TestFlight** → Run workflow ya da herhangi bir dalda
 `git tag testflight-6.1.0-1 && git push origin testflight-6.1.0-1`. Build birkaç dakika işlenir, sonra App Store Connect →
 uygulama → TestFlight'ta görünür. **Dahili test** grubuna kendini ekle (Apple incelemesi gerekmez), iPhone'a **TestFlight**
 uygulamasını kur, davetle yükle. Build 90 gün geçerlidir. Şifreleme sorusu sorulmaz (`ITSAppUsesNonExemptEncryption = NO`:
@@ -550,14 +604,18 @@ bir sonraki gönderimde depodakiyle ezilir; değişiklik `magaza/`'da yapılır.
   `support.html`, `privacy.html`). Destek e-postası `support@cashfollow.app` (Cloudflare yönlendirmesi).
 - **Ekran görüntüleri:** Actions → **Ekran görüntüleri** → Run workflow; `ekran-goruntuleri` dalına iPhone Pro Max'te
   6,9 inç (1320 × 2868) çıkar, App Store'un istediği boyut (küçükleri kendisi üretir; API'de `APP_IPHONE_67`). Mağazaya
-  gidenler **vitrin** görüntüleridir (`-vitrin`, `Ornek.swift` → `Vitrin`): üstte tek cümlelik başlık, altında ekran bir
-  telefonun içinde. İki geçişte çekilir: önce ekranın kendisi, sonra o görüntü başlıklı çerçeveye yerleştirilir (ekran
+  gidenler **vitrin** görüntüleridir (`-vitrin`, `Ornek.swift` → `Vitrin`): marka yeşili zeminde üstte tek cümlelik
+  başlık, altında ekran bir telefonun içinde (alttan taşar). Her görselde okunacak tek şey vardır: ekran bulanık ve soluk
+  kalır, adımın kartı (`VitrinOdagi`: "Bu ay ödenecek", "Alabilir miyim?", 12 ayın grafiği, ilk üç harcama, Kartlar,
+  Apple Pay bildirimi) görüntüden kesilip büyütülerek öne konur. Kartın yerini ilk geçişte uygulama ölçer
+  (`.vitrinOdagi("…")`, `Documents/vitrin/<adım>.json`), her dilde doğru kesilir. İki geçişte çekilir: önce ekranın
+  kendisi, sonra o görüntü başlıklı çerçeveye yerleştirilir (ekran
   canlı küçültülmez; küçültülen gezinme çubuğu kenar boşluklarını kaybediyor). Her mağaza dilinin kendi takımı vardır, uygulamanın o dildeki hâli ve o ülkenin para birimiyle:
   `vitrin-*` Türkçe, `en-vitrin-*` ABD, `gb-`, `de-`, `fr-`, `es-`, `it-`, `nl-`, `ar-`, `ja-vitrin-*`. Başlıklar
   `Ornek.vitrinBasligi`'nda, çevirileri `dil/<kod>.json`'da (başlıktaki `|` satırın bölüneceği yerdir, her dil kendi
   yerini verir; bir satır 22 harfi geçmezse yazı küçülmez); arama sonucunda yalnızca ilk üç görüntü göründüğü için sıra
-  (`ayarlar.json`) Özet, "Alabilir miyim?" formu, Apple Pay ile kendiliğinden ekleme, sonra ana ekrandaki widget'lar
-  (`galeri33`, `WidgetGalerisi`), Akış, Kartlar, Harcamalar, Varlıklar. Başlık bir faydayı söyler
+  (`ayarlar.json`) Özet, "Alabilir miyim?" formu, Apple Pay ile kendiliğinden ekleme, sonra Akış, Harcamalar, Kartlar
+  (altı görsel; az ve sade görsel daha iyi dönüştürür). Başlık bir faydayı söyler
   ("Bu ay ne ödeyeceğini bil"), ekranın adını değil. Başlıksız `sekme*` / `en-*` görüntüleri belgeler ve inceleme içindir.
   Mağaza metni ya da ekranlar değişince: önce bu iş akışı (dal varsayılan), sonra `magaza` → `kuru`.
 - **App Privacy** (`ios/CashFollow/PrivacyInfo.xcprivacy` ile aynı olmalı; hepsi kullanıcıya bağlı, takip yok):
@@ -696,6 +754,9 @@ Bir kez yapılacaklar:
    App Store Connect API sayfasında), `APPSTORE_KEY_P8` (`.p8`'in bütün içeriği), `SUPABASE_SERVICE_KEY` (Supabase →
    Settings → API Keys → secret / service_role; eposta Worker'ındakiyle aynı). Biri eksikse uçlar 503 verir; uygulama
    cihazdaki aboneliğe güvenir, asistan açılmaz.
+   İsteğe bağlı `GELIR_PANELI_URL` (ör. `https://gelir-takip.<hesap>.workers.dev/assn`): gelir panelinin Worker'ı.
+   App Store Connect tek bildirim adresi kabul ettiği için `/api/appstore` her bildirimi bayt bayt aynı haliyle oraya da
+   iletir (beklemeden; panel kapalıysa Apple'ın yanıtı etkilenmez, panel imzayı kendisi doğrular). Boşsa iletim yok.
 5. İlk abonelikler uygulama sürümüyle birlikte incelemeye gönderilir (sürüm sayfasında "In-App Purchases and
    Subscriptions" bölümüne eklenir).
 

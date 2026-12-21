@@ -10,11 +10,11 @@ CashFollow: Kart Taksit Takibi
 
 ## Subtitle (≤30)
 
-Kredi kartı, harcama ve borç
+Kredi kartı ve ekstre takip
 
 ## Keywords (≤100, virgülle)
 
-gelir,gider,bütçe,ekstre,takip,para,ödeme,nakit,limit,alacak,masraf,hesaplama,fatura,abonelik,widget
+borç,ödeme,takvimi,hesaplama,son,gün,kesim,hatırlatıcı,limit,gelir,gider,bütçe,nakit,akışı,abonelik
 
 ## Promotional text (≤170)
 

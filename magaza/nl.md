@@ -13,7 +13,7 @@ Creditcard en achteraf betalen
 
 ## Keywords (≤100, comma-separated)
 
-huishoudboekje,uitgaven,betalingen,afbetalen,schulden,rekeningen,lasten,sparen,abonnement,geld,kaart
+huishoudboekje,uitgaven,betalingen,afbetalen,schulden,rekeningen,vaste,lasten,herinnering,gespreid
 
 ## Promotional text (≤170)
 

@@ -5,15 +5,15 @@ App Store Connect → English (U.S.) localization. Lengths are within App Store 
 
 ## Name (≤30)
 
-CashFollow: BNPL Bill Tracker
+CashFollow: BNPL Card Tracker
 
 ## Subtitle (≤30)
 
-Card due dates & debt payoff
+Installment & credit due dates
 
 ## Keywords (≤100, comma-separated)
 
-credit,payment,plan,installment,pay,later,buy,now,4,budget,statement,apr,loan,reminder,expense,money
+bill,pay,later,buy,now,4,payment,plan,reminder,statement,debt,payoff,apr,loan,budget,calendar,split
 
 ## Promotional text (≤170)
 

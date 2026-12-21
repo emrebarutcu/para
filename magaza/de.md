@@ -5,7 +5,7 @@ Untertitel 30, Keywords 100, Werbetext 170, Beschreibung 4000). Überschriften b
 
 ## Name (≤30)
 
-CashFollow: Raten & Zahlungen
+CashFollow: Ratenzahlung
 
 ## Subtitle (≤30)
 
@@ -13,7 +13,7 @@ Kreditkarte, Ratenkauf, Budget
 
 ## Keywords (≤100, comma-separated)
 
-haushaltsbuch,ausgaben,finanzen,rechnung,fällig,abrechnung,schulden,fixkosten,abo,später,bezahlen
+haushaltsbuch,ausgaben,fixkosten,schulden,abrechnung,zahlungen,erinnerung,fällig,später,bezahlen,abo
 
 ## Promotional text (≤170)
 

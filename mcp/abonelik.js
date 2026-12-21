@@ -176,15 +176,33 @@ export async function handleSubscription(request, env = {}, { fetch: f = fetch, 
   }
 }
 
+// Bildirimi gelir paneline iletir (GELIR_PANELI_URL, ör. https://gelir-takip.<hesap>.workers.dev/assn; boşsa iletim yok).
+// En çok 5 saniye; hata yalnızca günlüğe yazılır.
+export async function gelirPaneline(raw, env, f = fetch) {
+  const hedef = env.GELIR_PANELI_URL;
+  if (!hedef || !raw) return;
+  try {
+    const res = await f(hedef, { method: "POST", headers: { "Content-Type": "application/json" }, body: raw, signal: AbortSignal.timeout(5000) });
+    if (!res.ok) console.error("gelir paneli:", res.status);
+  } catch (err) {
+    console.error("gelir paneli:", err);
+  }
+}
+
 // POST /api/appstore (App Store Server Notifications V2, { signedPayload }). Hesap işlemin appAccountToken'ından
 // (uygulama girişliyken satın alımda koyar) ya da daha önce bağlanmış aboneliğin satırından bulunur; bulunamazsa
 // uygulama girişte bağlar. Hata olursa 503: Apple bildirimi sonra yeniden gönderir.
-export async function handleNotification(request, env = {}, { fetch: f = fetch, now = Date.now() } = {}) {
+export async function handleNotification(request, env = {}, { fetch: f = fetch, now = Date.now(), waitUntil } = {}) {
   if (request.method !== "POST") return json({ error: "POST" }, 405);
+  const raw = await request.text();
+  // Gelir paneli (gelir-paneli/ Worker'ı) Apple'ın bildirimlerini ister; App Store Connect tek adres kabul ettiği için
+  // bildirim bayt bayt aynı haliyle ona da gider. İletim bu işlemi beklemez ve bozamaz; panel imzayı kendisi doğrular.
+  const iletim = gelirPaneline(raw, env, f);
+  if (waitUntil) waitUntil(iletim); else await iletim;
   if (!ready(env)) return json({ error: "unavailable" }, 503);
   let hint = null;
   try {
-    const p = jwsPayload((await request.json())?.signedPayload);
+    const p = jwsPayload(JSON.parse(raw)?.signedPayload);
     hint = { type: p?.notificationType, subtype: p?.subtype, environment: p?.data?.environment, bundleId: p?.data?.bundleId, tx: jwsPayload(p?.data?.signedTransactionInfo) };
   } catch {}
   // TEST bildirimi ve başka uygulamanınki: işlem yok

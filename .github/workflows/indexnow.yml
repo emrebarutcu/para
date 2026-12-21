@@ -1,0 +1,28 @@
+# Tanıtım / rehber sayfaları ya da sitemap değişince Bing, Yandex ve diğer IndexNow arama motorlarına haber verir.
+# ChatGPT'nin arama özelliği büyük ölçüde Bing dizinini kullandığı için yeni sayfa birkaç gün yerine saatler içinde görünür.
+# Anahtar kök dizindeki <anahtar>.txt dosyasıdır (herkese açık olması gerekir). SETUP.md → Arama.
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+    paths: ["tr/**", "en/**", "sitemap.xml", "llms.txt", "robots.txt", "index.html", "privacy.html", "terms.html", "support.html"]
+  workflow_dispatch:
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Haber ver
+        run: |
+          # Cloudflare Workers Builds main'i birkaç dakikada yayınlar; sayfalar yayına çıkmadan haber verilmez
+          sleep 240
+          key=$(ls | grep -E '^[0-9a-f]{32}\.txt$' | head -1 | sed 's/\.txt$//')
+          urls=$(grep -o '<loc>[^<]*</loc>' sitemap.xml | sed 's/<[^>]*>//g' | jq -R . | jq -sc .)
+          body=$(jq -nc --arg key "$key" --argjson urls "$urls" \
+            '{host: "cashfollow.app", key: $key, keyLocation: ("https://cashfollow.app/" + $key + ".txt"), urlList: $urls}')
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' -d "$body")
+          echo "IndexNow: HTTP $code"
+          [ "$code" = 200 ] || [ "$code" = 202 ]

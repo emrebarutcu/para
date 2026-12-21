@@ -55,7 +55,11 @@ for (const f of ["app.js", "sync.js"]) {
 {
   const file = path.join(ROOT, "index.html");
   const S = require(path.join(ROOT, "dil-sayfa.js"));
-  S.texts(parseHTML(fs.readFileSync(file, "utf8")), k => add(k, "index.html"));
+  const html = fs.readFileSync(file, "utf8");
+  S.texts(parseHTML(html), k => add(k, "index.html"));
+  // <title>'ı da dil-sayfa.js çevirir
+  const title = html.match(/<title>([^<]*)<\/title>/);
+  if (title) add(title[1].replace(/\s+/g, " ").trim(), "index.html");
 }
 
 // index.html için küçük ayrıştırıcı: dil-sayfa.js'in kullandığı kadar DOM (nodeType, nodeName, nodeValue, childNodes,

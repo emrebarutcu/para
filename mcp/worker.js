@@ -19,7 +19,7 @@ export default {
     if (pathname === "/api/gecmis") return handleHistory(request, ctx);
     if (pathname === "/api/kategori") return handleCategories(request, env);
     if (pathname === "/api/abonelik") return handleSubscription(request, env);
-    if (pathname === "/api/appstore") return handleNotification(request, env);
+    if (pathname === "/api/appstore") return handleNotification(request, env, { waitUntil: p => ctx.waitUntil(p) });
     if (pathname === "/api/apple-iptal") return handleAppleRevoke(request, env);
     return env.ASSETS.fetch(request);
   },

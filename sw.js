@@ -1,4 +1,4 @@
-// Sürüm 1.6.0 (yapı 18) — scripts/surum.sh yazar: dosyanın kendisi her PR'da değişir, tarayıcılar (Safari dahil) yeni
+// Sürüm 1.6.0 (yapı 22) — scripts/surum.sh yazar: dosyanın kendisi her PR'da değişir, tarayıcılar (Safari dahil) yeni
 // service worker'ı yalnızca içe aktarılan version.js'e bakmadan da hemen fark eder
 importScripts('/version.js', '/dil.js');
 const CACHE = 'cashfollow-' + self.APP_VERSION + '-' + self.APP_BUILD;
@@ -37,6 +37,8 @@ self.addEventListener('fetch', e => {
   // MCP sunucusu, OAuth izin sayfası (her istek ayrı authorization_id taşır) ve kurlar önbelleğe alınmaz
   const path = new URL(e.request.url).pathname;
   if (path === '/mcp' || path.startsWith('/oauth/') || path.startsWith('/.well-known/') || path.startsWith('/api/')) return;
+  // Tanıtım ve rehber sayfaları (tr/, en/) ile arama dosyaları uygulamanın parçası değil: her zaman ağdan, önbelleğe girmez
+  if (/^\/(tr|en)(\/|$)/.test(path) || /^\/(robots\.txt|sitemap\.xml|llms\.txt|site\.css|og\.png)$/.test(path)) return;
   // Cihazdaki yapay zekâ: model (yüzlerce MB), kütüphane ve ONNX Runtime'ı transformers.js kendi önbelleğinde tutar;
   // sürüme bağlı bu önbelleğe girip her güncellemede yeniden inmesinler
   if (/(^|\.)(huggingface\.co|hf\.co)$/.test(new URL(e.request.url).hostname) || /\/(onnxruntime-web|@huggingface\/transformers)@/.test(path)) return;
