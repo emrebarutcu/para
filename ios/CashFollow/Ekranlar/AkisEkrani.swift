@@ -15,7 +15,7 @@ struct AkisEkrani: View {
                 if abonelik.premium {
                     Okunan(tool: "get_cashflow", args: ["months": ayCount], key: "\(ayCount)") { (a: Akis) in
                         VStack(alignment: .leading, spacing: 14) {
-                            AylikOdemeGrafigi(months: Array(a.months.prefix(12)), baslik: L("Önümüzdeki 12 ay"))
+                            AylikOdemeGrafigi(months: Array(a.months.prefix(12)), baslik: L("Önümüzdeki 12 ay")).vitrinOdagi("akis")
                             if a.months.allSatisfy({ $0.payments.isEmpty }) {
                                 Kart { Text(L("Önümüzdeki aylarda ödenecek taksit yok.")).foregroundStyle(Tema.metin3) }
                             }

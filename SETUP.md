@@ -596,13 +596,18 @@ bir sonraki gönderimde depodakiyle ezilir; değişiklik `magaza/`'da yapılır.
   `support.html`, `privacy.html`). Destek e-postası `support@cashfollow.app` (Cloudflare yönlendirmesi).
 - **Ekran görüntüleri:** Actions → **Ekran görüntüleri** → Run workflow; `ekran-goruntuleri` dalına iPhone Pro Max'te
   6,9 inç (1320 × 2868) çıkar, App Store'un istediği boyut (küçükleri kendisi üretir; API'de `APP_IPHONE_67`). Mağazaya
-  gidenler **vitrin** görüntüleridir (`-vitrin`, `Ornek.swift` → `Vitrin`): üstte tek cümlelik başlık, altında ekran bir
-  telefonun içinde. İki geçişte çekilir: önce ekranın kendisi, sonra o görüntü başlıklı çerçeveye yerleştirilir (ekran
+  gidenler **vitrin** görüntüleridir (`-vitrin`, `Ornek.swift` → `Vitrin`): marka yeşili zeminde üstte tek cümlelik
+  başlık, altında ekran bir telefonun içinde (alttan taşar). Her görselde okunacak tek şey vardır: ekran bulanık ve soluk
+  kalır, adımın kartı (`VitrinOdagi`: "Bu ay ödenecek", "Alabilir miyim?", 12 ayın grafiği, ilk üç harcama, Kartlar,
+  Apple Pay bildirimi) görüntüden kesilip büyütülerek öne konur. Kartın yerini ilk geçişte uygulama ölçer
+  (`.vitrinOdagi("…")`, `Documents/vitrin/<adım>.json`), her dilde doğru kesilir. İki geçişte çekilir: önce ekranın
+  kendisi, sonra o görüntü başlıklı çerçeveye yerleştirilir (ekran
   canlı küçültülmez; küçültülen gezinme çubuğu kenar boşluklarını kaybediyor). Her mağaza dilinin kendi takımı vardır, uygulamanın o dildeki hâli ve o ülkenin para birimiyle:
   `vitrin-*` Türkçe, `en-vitrin-*` ABD, `gb-`, `de-`, `fr-`, `es-`, `it-`, `nl-`, `ar-`, `ja-vitrin-*`. Başlıklar
   `Ornek.vitrinBasligi`'nda, çevirileri `dil/<kod>.json`'da (başlıktaki `|` satırın bölüneceği yerdir, her dil kendi
   yerini verir; bir satır 22 harfi geçmezse yazı küçülmez); arama sonucunda yalnızca ilk üç görüntü göründüğü için sıra
-  (`ayarlar.json`) Özet, "Alabilir miyim?" formu, Akış, sonra Kartlar, Harcamalar, Varlıklar. Başlık bir faydayı söyler
+  (`ayarlar.json`) Özet, "Alabilir miyim?" formu, Apple Pay ile kendiliğinden ekleme, sonra Akış, Harcamalar, Kartlar
+  (altı görsel; az ve sade görsel daha iyi dönüştürür). Başlık bir faydayı söyler
   ("Bu ay ne ödeyeceğini bil"), ekranın adını değil. Başlıksız `sekme*` / `en-*` görüntüleri belgeler ve inceleme içindir.
   Mağaza metni ya da ekranlar değişince: önce bu iş akışı (dal varsayılan), sonra `magaza` → `kuru`.
 - **App Privacy** (`ios/CashFollow/PrivacyInfo.xcprivacy` ile aynı olmalı; hepsi kullanıcıya bağlı, takip yok):
