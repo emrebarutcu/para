@@ -1366,6 +1366,14 @@ a.btn { text-decoration: none; }
 .consent-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
 .consent-title { font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3; }
 .consent-redirect code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--text); }
+.consent-apple { display: flex; flex-direction: column; gap: 8px; }
+.consent-apple[hidden] { display: none; }
+.consent-apple .hint { margin: 0; text-align: center; }
+/* Apple'ın kuralı: açık temada siyah, koyuda beyaz (iPhone'daki düğme gibi) */
+.btn-apple { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--primary); color: var(--on-primary); border: none; }
+.btn-apple svg { width: 15px; height: 18px; margin-top: -2px; }
+.consent-or { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; color: var(--text-3); font-size: 13px; }
+.consent-or::before, .consent-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .consent-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .consent-actions .btn { height: 46px; }
 .consent-box > div > .auth-forgot { align-self: center; }

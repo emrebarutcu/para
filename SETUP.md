@@ -485,14 +485,22 @@ dosyaları pakete kopyalar). Bu yüzden ayrı depo değil: şema, araçlar ve iO
 
 iPhone'da giriş ekranında ve yapay zekâ asistanı ekranında "Apple ile devam et" (`Ekranlar/AppleIleGiris.swift`): Apple'ın
 kimlik belirteci Supabase'e verilir (`Auth.signInWithApple`, `grant_type=id_token`). E-posta doğrulaması yoktur; yeni hesabın
-ülkesi seçili ülkeden yazılır. Üç yer ayarlanır:
+ülkesi seçili ülkeden yazılır. Web'de yalnızca yapay zekâ izin sayfasında (`oauth/consent`; MCP bağlarken açılır, Apple ile
+açılan hesabın şifresi yoktur): Apple'ın yetkilendirme sayfasına aynı sekmede gidilir, belirteç adresin `#` kısmıyla döner
+(kapsam istenmez, böylece sunucu gerekmez; hesap Apple kimliğiyle bulunur), Supabase'e `signInWithIdToken` ile verilir.
+Ayarlananlar:
 
 1. **App ID:** Sign In with Apple yeteneği. TestFlight iş akışı (`ios/scripts/asc_imza.py`) API ile açar; açamazsa uyarı
    yazar ve uygulama bu yetki olmadan imzalanır (developer.apple.com → Identifiers → `app.cashfollow.ios` → Sign In with
    Apple elle açılır). Yetki: `ios/CashFollow.entitlements` (Xcode) ve `testflight.yml`'deki `yetkiler.plist` (`SIWA=1`).
-2. **Supabase:** Auth → Providers → Apple açık, Client IDs'te `app.cashfollow.ios` (yerel giriş için gizli anahtar
-   gerekmez). Betik: `supabase/apple.sh` (Actions → Supabase SQL → dosya `supabase/apple.sh`).
-3. **Hesap silinirken Apple belirtecinin iptali** (App Store kuralı 5.1.1(v), incelemede istenir): Apple ile açılan hesapta
+2. **Supabase:** Auth → Providers → Apple açık, Client IDs'te `app.cashfollow.ios` ve `app.cashfollow.web` (gizli
+   anahtar gerekmez). Betik: `supabase/apple.sh` (Actions → Supabase SQL → dosya `supabase/apple.sh`).
+3. **Web (Services ID):** developer.apple.com → Certificates, IDs & Profiles → Identifiers → + → **Services IDs** →
+   açıklama "CashFollow Web", identifier `app.cashfollow.web` (`config.js` → `APPLE_WEB_CLIENT_ID`; boşsa düğme görünmez)
+   → Register. Sonra listeden açıp **Sign In with Apple** işaretle → Configure: Primary App ID `app.cashfollow.ios` (aynı
+   gruptaki uygulama ile aynı Apple kullanıcı kimliği gelir, hesap bulunur), Domains `cashfollow.app`, Return URLs
+   `https://cashfollow.app/oauth/consent` → Next → Done → Continue → Save.
+4. **Hesap silinirken Apple belirtecinin iptali** (App Store kuralı 5.1.1(v), incelemede istenir): Apple ile açılan hesapta
    "Hesabı sil" önce Apple'a bir kez daha onaylatır (`AppleYenidenOnay`), yeni authorization code'u `POST /api/apple-iptal`'e
    gönderir (`mcp/apple.js`: code → refresh token → `appleid.apple.com/auth/revoke`), sonra hesabı siler. Belirteç
    saklanmaz. Vazgeçerse hesap silinmez; sunucu hazır değilse ya da Apple reddederse hesap yine silinir. Bir kez:
