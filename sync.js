@@ -40,7 +40,7 @@
     if (user) {
       showView('authLoggedIn');
       const el = document.getElementById('authUserEmail');
-      if (el) el.textContent = user.email;
+      if (el) el.textContent = user.email || L('Apple ile giriş');
     } else {
       showView('authLoginForm');
       const el = document.getElementById('authMsg');
@@ -489,8 +489,9 @@
     if (!btn) return;
     if (!enabled()) { btn.style.display = 'none'; return; }
     btn.style.display = '';
-    btn.textContent = u ? ('☁ ' + u.email.split('@')[0]) : L('☁ Giriş');
-    btn.title = u ? u.email : L('Cloud sync için giriş yap');
+    // Apple ile açılan hesapta e-posta olmayabilir
+    btn.textContent = u ? ('☁ ' + (u.email ? u.email.split('@')[0] : L('Hesap'))) : L('☁ Giriş');
+    btn.title = u ? (u.email || L('Apple ile giriş')) : L('Cloud sync için giriş yap');
     btn.classList.toggle('auth-active', !!u);
     document.getElementById('offlineNote')?.toggleAttribute('hidden', !!u || hasStoredSession());
   }
@@ -520,6 +521,27 @@
       document.getElementById('authEmail')?.focus();
     });
     document.getElementById('authBackBtn')?.addEventListener('click', () => showView('authWelcome'));
+
+    // Apple ile giriş (apple-giris.js): Apple'dan /oauth/consent'e dönülür, oturum açılınca buraya. Yeni hesabın ülkesi
+    // kayıt formundaki ülkeden. Hata olursa ?apple=hata ile dönülür: pencere hata yazısıyla açılır.
+    const appleBox = document.getElementById('authAppleBox');
+    if (appleBox) appleBox.hidden = !enabled() || !window.AppleGiris?.ready();
+    document.getElementById('authAppleBtn')?.addEventListener('click', e => {
+      e.currentTarget.disabled = true;
+      window.Analitik?.event('apple_sign_in_started', { source: 'web' });
+      const country = document.getElementById('authCountry')?.value || document.getElementById('welcomeCountry')?.value || 'TR';
+      window.AppleGiris.start({ next: '/', country }).catch(() => { e.currentTarget.disabled = false; });
+    });
+    const params = new URLSearchParams(location.search);
+    if (params.get('apple') === 'hata') {
+      params.delete('apple');
+      history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + location.hash);
+      setTimeout(() => {
+        openModal();
+        showView('authLoginForm');
+        authMessage(L('Apple ile giriş yapılamadı.'), false);
+      }, 0);
+    }
 
     // Giriş / Kayıt tabs
     document.querySelectorAll('.auth-tab').forEach(tab => {
