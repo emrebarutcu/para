@@ -116,7 +116,7 @@ enum Hatirlatma {
                 list.append(Kalem(tarih: b.date, ad: b.description, tutar: Bicim.amount(b.amount, asset: b.asset)))
             }
             if let a = try? m.run("get_cashflow", ["months": 3]) as Akis {
-                for p in a.months.flatMap(\.payments) where p.notCounted != true && p.date > kartSonu && p.total > 0.004 {
+                for p in a.months.flatMap(\.payments) where p.notCounted != true && p.date > kartSonu && p.date >= o.today && p.total > 0.004 {
                     list.append(Kalem(tarih: p.date, ad: Bicim.kartAdi(p.card), tutar: Bicim.tl(p.total)))
                 }
             }
