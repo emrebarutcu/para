@@ -5,7 +5,7 @@ sous-titre 30, mots-clés 100, texte promotionnel 170, description 4000). Les ti
 
 ## Name (≤30)
 
-CashFollow: Échéances & Budget
+CashFollow: Échéances & Dettes
 
 ## Subtitle (≤30)
 
@@ -13,11 +13,11 @@ Carte et paiement en 4 fois
 
 ## Keywords (≤100, comma-separated)
 
-dépenses,mensualités,crédit,dette,relevé,prélèvement,abonnement,suivi,compte,argent,facture,3x,4x
+budget,dépenses,mensualités,crédit,relevé,prélèvement,abonnement,rappel,facture,3x,4x,fractionné
 
 ## Promotional text (≤170)
 
-Nouveau : payez avec Apple Pay ou recevez un SMS d'achat de votre banque, la dépense s'ajoute toute seule. Mensualités et échéances, mois par mois.
+Nouveau : les widgets. Voyez ce qui est dû ce mois-ci et vos paiements à venir sur l'écran d'accueil et l'écran verrouillé ; ajoutez un achat via le centre de contrôle.
 
 ## Description (≤4000)
 
@@ -38,17 +38,23 @@ Indiquez ce que vous avez acheté et comment vous payez. CashFollow utilise la d
 - Quand un achat en plusieurs fois est remboursé : voyez ce que cela libère chaque mois
 - En début de mois, le bilan du mois précédent
 
+■ Sur l'écran d'accueil et l'écran verrouillé
+- Widgets en trois tailles : ce que vous payez ce mois-ci, ce qu'il reste et vos paiements à venir
+- Tout voir sans ouvrir l'app ; montants masqués si le verrouillage Face ID est activé
+- Un achat en un geste depuis le centre de contrôle ou le + du widget
+
 ■ « Puis-je me le permettre ? »
 Avant d'acheter, saisissez le prix. CashFollow montre comment changent les paiements de chaque mois, ce qu'il vous restera et quelle carte repousse le plus le premier paiement.
 
 ■ Rapide à saisir
-- Les commerçants déjà utilisés en un geste : la carte, le nombre de mensualités et la catégorie se remplissent seuls
+- Commerçants déjà utilisés en un geste : carte, nombre de mensualités et catégorie se remplissent seuls
 - « Encore » ajoute le même achat à la date du jour
-- Abonnements et loyer : saisis une fois, répétés chaque mois
+- Salaire, loyer, abonnements : saisis une fois ; sur la carte « Récurrents » de l'Aperçu, sautez un mois, arrêtez la répétition ou changez le montant dès une date
+- Dites à Siri « Nouvelle dépense dans CashFollow » ou « Ajouter un revenu dans CashFollow », sans ouvrir l'app
 
 ■ Les dépenses s'ajoutent toutes seules
-- Payez avec Apple Pay et la dépense est ajoutée automatiquement : avec n'importe quelle carte de Cartes, quels que soient votre banque et votre pays
-- Quand votre banque vous envoie un SMS d'achat, le montant, le commerçant et la carte sont lus ; une seule automatisation pour toutes vos banques
+- Payez avec Apple Pay, la dépense s'ajoute : toute carte de Cartes, quels que soient votre banque et votre pays
+- SMS d'achat de votre banque : montant, commerçant et carte sont lus ; une seule automatisation pour toutes vos banques
 - À configurer une fois avec l'app Raccourcis de l'iPhone ; vos paiements et messages ne quittent jamais votre téléphone
 
 ■ Votre trésorerie
@@ -78,8 +84,8 @@ Confidentialité : https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Dépenses Apple Pay : payez avec Apple Pay et la dépense est ajoutée automatiquement. Avec n'importe quelle carte de Cartes, dans toutes les banques et tous les pays ; à configurer une fois avec l'app Raccourcis.
-- Les SMS bancaires fonctionnent maintenant dans tous les pays : le montant, le commerçant et la carte sont lus dans le SMS d'achat ; les codes et les messages de relevé sont ignorés.
-- Au premier achat, on vous demande une seule fois de quelle carte il s'agit ; ensuite, les achats vont tout seuls sur la bonne carte.
-- Ajoutez des dépenses avec Siri : Siri demande le montant, l'achat et la carte, puis ajoute la dépense sans ouvrir l'app.
-- Construisez votre mois : au premier lancement, ajoutez votre salaire et vos frais fixes (loyer, factures) un par un, et voyez tout de suite ce qui reste en fin de mois.
+- Widgets : « À payer ce mois-ci » et « Paiements à venir » sur l'écran d'accueil (petit, moyen, grand) et l'écran verrouillé. Voyez ce qu'il reste à payer ce mois-ci et votre prochain paiement sans ouvrir l'app ; touchez + pour ajouter un achat. Les montants restent masqués quand le verrouillage Face ID est activé.
+- « Ajouter un achat » dans le centre de contrôle : un geste ouvre le formulaire d'achat.
+- Paiements récurrents dans l'Aperçu : salaire, loyer, abonnements et autres éléments récurrents au même endroit, avec revenus, dépenses et solde du mois. Sautez un mois juste cette fois, arrêtez une répétition ou changez le montant à partir d'une date ; les mois passés restent inchangés.
+- Ajoutez aussi vos revenus avec Siri : dites « Ajouter un revenu dans CashFollow » ou « Ajouter un salaire dans CashFollow ». Pour les dépenses, Siri demande maintenant aussi la catégorie et si elle se répète chaque mois.
+- Formulaires repensés : revenus, devises et or, et dettes adoptent le design épuré du formulaire d'achat, avec un grand champ de montant et des choix en un geste.

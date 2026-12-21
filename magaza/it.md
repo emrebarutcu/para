@@ -13,11 +13,11 @@ Carta di credito e scadenze
 
 ## Keywords (≤100, comma-separated)
 
-spese,bilancio,budget,debiti,bollette,risparmio,estratto,conto,finanze,abbonamenti,soldi,rata,dopo
+spese,budget,debiti,promemoria,bollette,rateale,estratto,conto,finanze,abbonamenti,soldi,bilancio
 
 ## Promotional text (≤170)
 
-Novità: paga con Apple Pay o ricevi un SMS di spesa dalla banca e la spesa si aggiunge da sola. Rate, paga in 4 e scadenze, mese per mese.
+Novità: i widget. Vedi cosa paghi questo mese e i prossimi pagamenti nella schermata Home e di blocco, e aggiungi un acquisto con un tocco dal Centro di Controllo.
 
 ## Description (≤4000)
 
@@ -38,13 +38,19 @@ Scrivi cosa hai comprato e come lo paghi. CashFollow usa la data di chiusura e l
 - Quando finisci di pagare un acquisto a rate: vedi quanto ti libera ogni mese
 - A inizio mese, il riepilogo del mese precedente
 
+■ Nella schermata Home e nella schermata di blocco
+- Widget: quanto paghi questo mese, quanto resta e i prossimi pagamenti, in formato piccolo, medio e grande
+- Tutto a colpo d'occhio senza aprire l'app; gli importi restano nascosti se il blocco con Face ID è attivo
+- Aggiungi un acquisto con un tocco dal Centro di Controllo o con il + del widget
+
 ■ «Posso permettermelo?»
 Prima di comprare, inserisci il prezzo. CashFollow mostra come cambiano i pagamenti di ogni mese, quanto ti resterà libero e con quale carta il primo pagamento arriva più tardi.
 
 ■ Veloce da inserire
 - I negozi già usati con un tocco: carta, numero di rate e categoria si compilano da soli
 - «Di nuovo» aggiunge lo stesso acquisto con la data di oggi
-- Abbonamenti e affitto: li inserisci una volta, si ripetono ogni mese
+- Stipendio, affitto e abbonamenti: li inserisci una volta; nella sezione Ricorrenti del Riepilogo salti un mese, termini la ripetizione o cambi l'importo da una data in poi
+- Di' a Siri «Nuova spesa in CashFollow» o «Aggiungi entrata in CashFollow» e viene aggiunta senza aprire l'app
 
 ■ Le spese si aggiungono da sole
 - Paga con Apple Pay e la spesa viene aggiunta automaticamente: con qualsiasi carta in Wallet, qualunque sia la tua banca o il tuo paese
@@ -78,8 +84,8 @@ Privacy: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Spese Apple Pay: paga con Apple Pay e la spesa viene aggiunta automaticamente. Con qualsiasi carta in Wallet, con ogni banca e in ogni paese; si configura una volta con l'app Comandi Rapidi.
-- Gli SMS della banca ora funzionano in tutti i paesi: importo, esercente e carta vengono letti dall'SMS di spesa; codici e messaggi dell'estratto conto non vengono aggiunti.
-- Alla prima spesa ti viene chiesto una volta di quale carta si tratta; poi le spese finiscono da sole sulla carta giusta.
-- Aggiungi spese con Siri: Siri chiede importo, acquisto e carta, e aggiunge la spesa senza aprire l'app.
-- Costruisci il tuo mese: al primo avvio aggiungi stipendio e spese fisse (affitto, bollette) un pezzo alla volta e vedi subito quanto resta a fine mese.
+- Widget: «In scadenza questo mese» e «Prossimi pagamenti» nella schermata Home (piccolo, medio, grande) e nella schermata di blocco. Vedi quanto resta da pagare questo mese e il prossimo pagamento senza aprire l'app; tocca + per aggiungere un acquisto. Gli importi restano nascosti se il blocco con Face ID è attivo.
+- «Aggiungi acquisto» nel Centro di Controllo: un tocco apre il modulo di acquisto.
+- Pagamenti ricorrenti nel Riepilogo: stipendio, affitto, abbonamenti e tutto ciò che si ripete in un unico posto, con entrate, uscite e saldo netto di ogni mese. Salta un mese solo questa volta, termina una ripetizione o cambia l'importo da una data in poi; i mesi passati restano com'erano.
+- Aggiungi anche le entrate con Siri: di' «Aggiungi entrata in CashFollow» o «Aggiungi stipendio in CashFollow». Per gli acquisti, Siri ora chiede anche la categoria e se si ripete ogni mese.
+- Moduli rinnovati: entrate, valute e oro e debiti hanno ora il design essenziale del modulo di acquisto, con un importo grande e scelte a un tocco.

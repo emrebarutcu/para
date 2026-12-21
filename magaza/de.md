@@ -5,7 +5,7 @@ Untertitel 30, Keywords 100, Werbetext 170, Beschreibung 4000). Überschriften b
 
 ## Name (≤30)
 
-CashFollow: Raten & Zahlungen
+CashFollow: Ratenzahlung
 
 ## Subtitle (≤30)
 
@@ -13,11 +13,11 @@ Kreditkarte, Ratenkauf, Budget
 
 ## Keywords (≤100, comma-separated)
 
-haushaltsbuch,ausgaben,finanzen,rechnung,fällig,abrechnung,schulden,fixkosten,abo,später,bezahlen
+haushaltsbuch,ausgaben,fixkosten,schulden,abrechnung,zahlungen,erinnerung,fällig,später,bezahlen,abo
 
 ## Promotional text (≤170)
 
-Neu: Mit Apple Pay bezahlen oder eine Umsatz-SMS bekommen – die Ausgabe trägt sich selbst ein. Raten, Pay in 4 und Fälligkeiten, Monat für Monat.
+Neu: Widgets. Sieh auf dem Home-Bildschirm und dem Sperrbildschirm, was diesen Monat fällig ist und was ansteht – und trag Käufe mit einem Tipp im Kontrollzentrum ein.
 
 ## Description (≤4000)
 
@@ -38,13 +38,19 @@ Trag ein, was du gekauft hast und wie du zahlst. CashFollow berechnet aus Abrech
 - Wenn ein Ratenkauf abbezahlt ist: sieh, wie viel dadurch jeden Monat frei wird
 - Zum Monatsanfang ein Rückblick auf den letzten Monat
 
+■ Auf dem Home-Bildschirm und Sperrbildschirm
+- Widgets: was du diesen Monat zahlst, was noch offen ist und deine anstehenden Zahlungen – klein, mittel und groß
+- Alles auf einen Blick, ohne die App zu öffnen; ist die App mit Face ID gesperrt, bleiben die Beträge verborgen
+- Mit einem Tipp einen Kauf eintragen: im Kontrollzentrum oder über das + im Widget
+
 ■ „Kann ich mir das leisten?“
 Vor dem Kauf den Preis eingeben. CashFollow zeigt, wie sich die Zahlungen jedes Monats ändern, wie viel dir übrig bleibt und mit welcher Karte die erste Zahlung am spätesten fällig wird.
 
 ■ Schnell eingetragen
 - Frühere Händler mit einem Tipp: Karte, Raten und Kategorie füllen sich von selbst
 - „Nochmal“ trägt denselben Kauf mit dem heutigen Datum ein
-- Abos und Miete: einmal eintragen, wiederholt sich jeden Monat
+- Gehalt, Miete und Abos: einmal eintragen; auf der Karte „Regelmäßig“ in der Übersicht einen Monat überspringen, die Wiederholung beenden oder den Betrag ab einem Datum ändern
+- Sag zu Siri „Neue Ausgabe in CashFollow“ oder „Einnahme in CashFollow hinzufügen“ – eingetragen, ohne die App zu öffnen
 
 ■ Ausgaben tragen sich selbst ein
 - Mit Apple Pay bezahlt – die Ausgabe wird automatisch eingetragen: mit jeder Karte in Wallet, egal welche Bank, egal welches Land
@@ -78,9 +84,8 @@ Datenschutz: https://cashfollow.app/privacy
 
 ## What's new (≤4000)
 
-- Apple Pay-Ausgaben: Zahl mit Apple Pay und die Ausgabe wird automatisch eingetragen. Mit jeder Karte in Wallet, bei jeder Bank, in jedem Land; einmal mit der Kurzbefehle-App eingerichtet.
-- Bank-SMS jetzt in jedem Land: Betrag, Händler und Karte werden aus der Umsatz-SMS gelesen; TANs und Kontoauszugs-Nachrichten werden nicht eingetragen.
-- Bei der ersten Ausgabe wirst du einmal gefragt, welche Karte es ist; danach landen Ausgaben von selbst auf der richtigen Karte.
-- Ausgaben mit Siri: Siri fragt nach Betrag, Einkauf und Karte und trägt die Ausgabe ein, ohne dass du die App öffnest.
-- Bau deinen Monat: Beim ersten Start fügst du Gehalt und feste Kosten Stück für Stück hinzu und siehst sofort, was am Monatsende übrig bleibt.
-- Fertige Posten für Deutschland: Warmmiete, Strom, Rundfunkbeitrag, Deutschlandticket, Kfz-Versicherung, Kindergeld, Urlaubs- und Weihnachtsgeld; mit Datum, Rhythmus und Kategorie.
+- Widgets: „Diesen Monat fällig“ und „Anstehende Zahlungen“ auf dem Home-Bildschirm (klein, mittel, groß) und dem Sperrbildschirm. Sieh, was diesen Monat noch offen ist und welche Zahlung als Nächstes kommt, ohne die App zu öffnen; mit + trägst du sofort einen Kauf ein. Ist die App mit Face ID gesperrt, bleiben die Beträge verborgen.
+- „Kauf hinzufügen“ im Kontrollzentrum: Ein Tipp öffnet das Formular für Käufe.
+- Regelmäßige Zahlungen in der Übersicht: Gehalt, Miete, Abos und andere wiederkehrende Posten an einem Ort, mit monatlichen Einnahmen, Ausgaben und Saldo. Einen Monat nur dieses Mal überspringen, eine Wiederholung beenden oder den Betrag ab einem Datum ändern; vergangene Monate bleiben, wie sie waren.
+- Einnahmen jetzt auch mit Siri: Sag „Einnahme in CashFollow hinzufügen“ oder „Gehalt in CashFollow hinzufügen“. Bei Ausgaben fragt Siri jetzt auch nach der Kategorie und ob sie sich jeden Monat wiederholt.
+- Neu gestaltete Formulare: Einnahmen, Devisen und Gold sowie Schulden haben jetzt das klare Design des Kaufformulars, mit großem Betragsfeld und Auswahl mit einem Tipp.
