@@ -1,10 +1,7 @@
 // ---------- Yapay zekâ uygulamasına erişim izni (Supabase OAuth 2.1) ----------
 // MCP istemcisi kullanıcıyı Supabase'in yetkilendirme adresine yollar; Supabase de buraya
 // ?authorization_id=… ile yönlendirir. Kullanıcı giriş yapıp izin verince istemciye kod ile dönülür.
-// Giriş: e-posta + şifre ya da Apple ile (iPhone'da Apple ile açılan hesabın şifresi yoktur). Apple kimlik belirtecini
-// verir, Supabase'e signInWithIdToken ile geçer (gizli anahtar gerekmez; Supabase belirtecin alıcısını Apple istemci
-// kimlikleriyle denetler). İstemci kimliği web'in Services ID'si: config.js →
-// APPLE_WEB_CLIENT_ID; boşsa düğme görünmez. Kurulum: SETUP.md → Apple ile giriş.
+// Giriş: e-posta + şifre ya da Apple ile (iPhone'da Apple ile açılan hesabın şifresi yoktur; apple-giris.js).
 (function () {
   const $ = id => document.getElementById(id);
   const VIEWS = ["consentLoading", "consentLogin", "consentAsk", "consentError"];
@@ -26,50 +23,33 @@
     msg.style.color = "var(--expense)";
   }
 
-  // ── Apple ile giriş ──
-  // Açılır pencere yerine aynı sekmede yönlendirme: yapay zekâ uygulamalarının giriş penceresi (ör. iPhone'daki
-  // ASWebAuthenticationSession) açılır pencereye izin vermeyebilir. Kapsam istenmez, böylece Apple belirteci adresin
-  // #… kısmıyla döner (e-posta / ad istenince yalnızca form_post olur, o da sunucu ister); hesap Apple kimliğiyle
-  // (sub) bulunur. Apple'ın dönüş adresi sorgu taşıyamaz (Services ID'de kayıtlı olanla birebir): authorization_id,
-  // state ve nonce sessionStorage'da bekler.
-  const APPLE_KEY = "cf.consent.apple";
-
-  function hex(bytes) { return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join(""); }
-
-  async function signInWithApple() {
+  // ── Apple ile giriş (apple-giris.js) ──
+  // Apple'ın tek dönüş adresi bu sayfa: sitenin giriş penceresinden başlayan Apple girişi de buraya döner (next), oturum
+  // açılınca oraya gidilir.
+  function signInWithApple() {
     $("consentApple").disabled = true;
-    const raw = hex(crypto.getRandomValues(new Uint8Array(32)));
-    // Apple'a nonce'un SHA-256'sı gider, Supabase'e kendisi (Supabase ikisini karşılaştırır)
-    const hashed = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw))));
-    const state = hex(crypto.getRandomValues(new Uint8Array(16)));
-    sessionStorage.setItem(APPLE_KEY, JSON.stringify({ authorizationId, state, nonce: raw }));
-    const q = new URLSearchParams({
-      client_id: window.APPLE_WEB_CLIENT_ID,
-      redirect_uri: location.origin + "/oauth/consent",   // Services ID'de kayıtlı (Cloudflare .html'siz sunar)
-      response_type: "code id_token",
-      response_mode: "fragment",
-      state,
-      nonce: hashed,
-    });
-    location.assign("https://appleid.apple.com/auth/authorize?" + q);
+    window.AppleGiris.start({ authorizationId }).catch(() => { $("consentApple").disabled = false; });
   }
 
-  // Apple'dan dönüş: { authorizationId, error? } ya da null (dönüş değil). Belirteç Supabase'e verilir.
+  // Apple'dan dönüş: { authorizationId, error? } ya da null (dönüş değil). Siteye dönülecekse sayfa oraya gider.
   async function appleReturn() {
-    const hash = new URLSearchParams(location.hash.slice(1));
-    if (!hash.has("state")) return null;
-    let saved = null;
-    try { saved = JSON.parse(sessionStorage.getItem(APPLE_KEY)); } catch {}
-    sessionStorage.removeItem(APPLE_KEY);
-    if (!saved || saved.state !== hash.get("state")) return { authorizationId: null };
-    // Adres eski haline: yenilemede belirteç yeniden kullanılmasın
-    history.replaceState(null, "", location.pathname + "?authorization_id=" + encodeURIComponent(saved.authorizationId));
-    const token = hash.get("id_token");
-    if (!token) {
-      return { authorizationId: saved.authorizationId, error: hash.get("error") === "user_cancelled_authorize" ? "" : "Apple ile giriş yapılamadı. Yeniden dene." };
+    const ret = window.AppleGiris?.takeReturn();
+    if (!ret) return null;
+    if (!ret.saved) return { authorizationId: null };
+    const { error } = await window.AppleGiris.signIn(db, ret);
+    if (ret.saved.next) {
+      // Yeni açılan hesabın ülkesi sitede seçili ülkeden (e-postayla kayıttaki gibi)
+      if (!error && ret.token && ret.saved.country) {
+        const { data } = await db.auth.getUser();
+        if (data?.user && !data.user.user_metadata?.country) await db.auth.updateUser({ data: { country: ret.saved.country } });
+      }
+      const next = new URL(ret.saved.next, location.origin);
+      if (error) next.searchParams.set("apple", "hata");
+      location.replace(next.origin === location.origin ? next.href : "/");
+      return { redirecting: true };
     }
-    const { error } = await db.auth.signInWithIdToken({ provider: "apple", token, nonce: saved.nonce });
-    return { authorizationId: saved.authorizationId, error: error ? "Apple ile giriş yapılamadı: " + error.message : null };
+    if (ret.saved.authorizationId) history.replaceState(null, "", location.pathname + "?authorization_id=" + encodeURIComponent(ret.saved.authorizationId));
+    return { authorizationId: ret.saved.authorizationId, error: error ? "Apple ile giriş yapılamadı" + (error.message !== "apple" ? ": " + error.message : ". Yeniden dene.") : null };
   }
 
   function hostOf(uri) {
@@ -107,10 +87,11 @@
     // Adresin #… kısmı Apple'ın dönüşüdür, Supabase'in değil
     db = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY, { auth: { detectSessionInUrl: false } });
     const apple = await appleReturn();
+    if (apple?.redirecting) return;
     if (apple) authorizationId = apple.authorizationId;
     if (!authorizationId) { showError("Yetkilendirme isteği bulunamadı. Bağlantıyı yapay zekâ uygulamasından başlat."); return; }
     if (!db.auth.oauth?.getAuthorizationDetails) { showError("Tarayıcı kitaplığı güncel değil; sayfayı yenile."); return; }
-    $("consentAppleBox").hidden = !window.APPLE_WEB_CLIENT_ID;
+    $("consentAppleBox").hidden = !window.AppleGiris?.ready();
     const { data } = await db.auth.getSession();
     if (data.session) await loadDetails();
     else {

@@ -485,9 +485,11 @@ dosyaları pakete kopyalar). Bu yüzden ayrı depo değil: şema, araçlar ve iO
 
 iPhone'da giriş ekranında ve yapay zekâ asistanı ekranında "Apple ile devam et" (`Ekranlar/AppleIleGiris.swift`): Apple'ın
 kimlik belirteci Supabase'e verilir (`Auth.signInWithApple`, `grant_type=id_token`). E-posta doğrulaması yoktur; yeni hesabın
-ülkesi seçili ülkeden yazılır. Web'de yalnızca yapay zekâ izin sayfasında (`oauth/consent`; MCP bağlarken açılır, Apple ile
-açılan hesabın şifresi yoktur): Apple'ın yetkilendirme sayfasına aynı sekmede gidilir, belirteç adresin `#` kısmıyla döner
-(kapsam istenmez, böylece sunucu gerekmez; hesap Apple kimliğiyle bulunur), Supabase'e `signInWithIdToken` ile verilir.
+ülkesi seçili ülkeden yazılır. Web'de sitenin giriş penceresinde ve yapay zekâ izin sayfasında (`oauth/consent`; MCP bağlarken açılır)
+(`apple-giris.js`): Apple'ın yetkilendirme sayfasına aynı sekmede gidilir, belirteç adresin `#` kısmıyla döner (kapsam
+istenmez, böylece sunucu gerekmez; hesap Apple kimliğiyle bulunur), Supabase'e `signInWithIdToken` ile verilir. Apple'ın
+dönüş adresi her ikisinde de `/oauth/consent`'tir (Services ID'de tek kayıtlı adres); siteden başlayan giriş oturum açılınca
+siteye döner, yeni hesabın ülkesi sitede seçili ülkeden yazılır.
 Ayarlananlar:
 
 1. **App ID:** Sign In with Apple yeteneği. TestFlight iş akışı (`ios/scripts/asc_imza.py`) API ile açar; açamazsa uyarı
