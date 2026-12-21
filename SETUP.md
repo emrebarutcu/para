@@ -738,6 +738,9 @@ Bir kez yapılacaklar:
    App Store Connect API sayfasında), `APPSTORE_KEY_P8` (`.p8`'in bütün içeriği), `SUPABASE_SERVICE_KEY` (Supabase →
    Settings → API Keys → secret / service_role; eposta Worker'ındakiyle aynı). Biri eksikse uçlar 503 verir; uygulama
    cihazdaki aboneliğe güvenir, asistan açılmaz.
+   İsteğe bağlı `GELIR_PANELI_URL` (ör. `https://gelir-takip.<hesap>.workers.dev/assn`): gelir panelinin Worker'ı.
+   App Store Connect tek bildirim adresi kabul ettiği için `/api/appstore` her bildirimi bayt bayt aynı haliyle oraya da
+   iletir (beklemeden; panel kapalıysa Apple'ın yanıtı etkilenmez, panel imzayı kendisi doğrular). Boşsa iletim yok.
 5. İlk abonelikler uygulama sürümüyle birlikte incelemeye gönderilir (sürüm sayfasında "In-App Purchases and
    Subscriptions" bölümüne eklenir).
 

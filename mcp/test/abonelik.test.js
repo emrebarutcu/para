@@ -214,3 +214,28 @@ test("/api/appstore: abonelik olayları PostHog'a; gelir yalnızca production'da
   await handleNotification(post("/api/appstore", { signedPayload: jws(notice("DID_RENEW", tx("7004"))) }), { ...ENV, POSTHOG_KEY: "" }, { fetch: w.f, now: NOW });
   assert.equal(w.events.length, before);
 });
+
+test("/api/appstore: bildirim gelir paneline aynen iletilir; panel hatası Apple'ın yanıtını bozmaz", async () => {
+  const PANEL = "https://gelir-takip.ornek.workers.dev/assn";
+  const giden = [];
+  const w = world();
+  const f = (ok) => async (url, init = {}) => {
+    if (String(url) === PANEL) { giden.push(init.body); if (!ok) throw new Error("kapalı"); return new Response("{}"); }
+    return w.f(url, init);
+  };
+  const body = JSON.stringify({ signedPayload: jws({ notificationType: "TEST", data: { bundleId: BUNDLE_ID } }) });
+  const istek = () => new Request("https://cashfollow.app/api/appstore", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+  // Adres yoksa iletim yok
+  assert.equal((await handleNotification(istek(), ENV, { fetch: f(true), now: NOW })).status, 200);
+  assert.equal(giden.length, 0);
+  // Adres varsa gövde bayt bayt aynı; App Store anahtarları eksik olsa da iletilir
+  const env = { ...ENV, GELIR_PANELI_URL: PANEL };
+  assert.equal((await handleNotification(istek(), env, { fetch: f(true), now: NOW })).status, 200);
+  assert.equal((await handleNotification(istek(), { GELIR_PANELI_URL: PANEL }, { fetch: f(true), now: NOW })).status, 503);
+  assert.deepEqual(giden, [body, body]);
+  // Panel kapalıysa da 200 (ya da waitUntil'e bırakılır)
+  const bekleyen = [];
+  assert.equal((await handleNotification(istek(), env, { fetch: f(false), now: NOW, waitUntil: p => bekleyen.push(p) })).status, 200);
+  await Promise.all(bekleyen);
+  assert.equal(giden.length, 3);
+});
