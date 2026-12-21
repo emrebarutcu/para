@@ -20,3 +20,9 @@ window.POSTHOG_HOST = 'https://us.i.posthog.com';
 // iPhone uygulamasının mağaza sayfası (App Store Connect'teki uygulama kimliğiyle). Premium kilitlerindeki "App Store'da aç"
 // bağlantısı; boşsa bağlantı gösterilmez. index.html'deki Safari uygulama bandı (apple-itunes-app) aynı kimliği kullanır.
 window.APP_STORE_URL = 'https://apps.apple.com/app/id6829311425';
+
+// ─── Apple ile giriş (web) ────────────────────────────────────────────────────
+// Sign in with Apple'ın web istemci kimliği (developer.apple.com → Identifiers → Services IDs). Yapay zekâ bağlarken açılan
+// izin sayfasında (oauth/consent) "Apple ile devam et": iPhone'da Apple ile açılan hesabın şifresi yoktur. Supabase'in Apple
+// istemci kimliklerinde de olmalı (supabase/apple.sh). Boşsa düğme gösterilmez. Kurulum: SETUP.md → Apple ile giriş.
+window.APPLE_WEB_CLIENT_ID = 'app.cashfollow.web';
