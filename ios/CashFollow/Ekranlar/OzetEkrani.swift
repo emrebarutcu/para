@@ -29,7 +29,7 @@ struct OzetEkrani: View {
                     VStack(alignment: .leading, spacing: 14) {
                         if !bos {
                             if !bitenler.isEmpty { BitenTaksitKarti(bitenler: bitenler, kapat: kutlamayiKapat) }
-                            BuAyKarti(o: o)
+                            BuAyKarti(o: o).vitrinOdagi("buAy")
                             IcgoruTepesi()
                             siradakiler(o)
                             DuzenliKarti()

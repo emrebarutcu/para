@@ -67,6 +67,8 @@ enum Ornek {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         return UIImage(contentsOfFile: docs.appendingPathComponent("vitrin/\(adim).png").path)
     }
+    // Adımın odağı: öne çıkarılan kart, ilk geçişte kaydedilen yeriyle (VitrinOdagi)
+    static func vitrinOdagi(_ adim: String) -> VitrinOdagi.Kesit? { VitrinOdagi.oku(adim) }
 
     // "-ulke US": örnek veri o ülkede (Türkiye dışında İngilizce adlar, tutarlar dolar ölçeğinde: veriUS)
     static var ulke: String {
@@ -437,7 +439,9 @@ struct TurEkrani: View {
                 KarsilamaEkrani(baslangic: n, ornek: true, ornekBos: ad.hasSuffix("bos"), ornekAy: ad.hasSuffix("ay"))
             } else if ad == "otomatik" {
                 // Harcamalar ve üstünde "Apple Pay'den eklendi" bildirimi (mağaza görüntüsü)
-                Sekmeler(sekme: $sekme).overlay(alignment: .top) { OrnekBildirim(metin: Ornek.bildirimMetni) }
+                Sekmeler(sekme: $sekme).overlay(alignment: .top) {
+                    OrnekBildirim(metin: Ornek.bildirimMetni).vitrinOdagi("bildirim").padding(.horizontal, 10).padding(.top, 6)
+                }
             } else {
                 Sekmeler(sekme: $sekme)
             }
@@ -446,7 +450,7 @@ struct TurEkrani: View {
         Group {
             // Mağaza görüntüsü: başlığı olan adım başlığıyla ve ekranın önceden çekilmiş görüntüsüyle (Vitrin)
             if Ornek.vitrin, let baslik = Ornek.vitrinBasligi(ad) {
-                Vitrin(baslik: baslik, goruntu: Ornek.vitrinGoruntusu(ad))
+                Vitrin(baslik: baslik, goruntu: Ornek.vitrinGoruntusu(ad), odak: Ornek.vitrinOdagi(ad))
             } else {
                 ekran
             }
@@ -461,6 +465,8 @@ struct TurEkrani: View {
         // seyri kur geçmişini ağdan okur: 1,2 saniyede her zaman yetişmiyor (grafik yerine yükleniyor işareti çekilmişti)
         let vitrinde = Ornek.vitrin && Ornek.vitrinBasligi(ad) != nil   // yalnızca hazır bir görüntü çizilir
         try? await Task.sleep(for: .milliseconds(vitrinde ? (i == 0 ? 1500 : 1000) : ad == "sekme4" ? 4500 : i == 0 ? 2500 : 1200))
+        // İlk geçiş (ekranın kendisi): öne çıkarılacak kartın yeri; -vitrin turu onu büyütür
+        if !Ornek.vitrin { VitrinOdagi.kaydet(ad) }
         try? ad.write(to: Self.isaret, atomically: true, encoding: .utf8)
         while FileManager.default.fileExists(atPath: Self.isaret.path) {
             try? await Task.sleep(for: .milliseconds(100))
@@ -491,53 +497,152 @@ struct OrnekBildirim: View {
         .padding(.horizontal, 14).padding(.vertical, 12)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .shadow(color: .black.opacity(0.18), radius: 18, y: 6)
-        .padding(.horizontal, 10)
-        .padding(.top, 6)
     }
 }
 
-// Mağaza görüntüsü (-vitrin): koyu zeminde üstte tek cümlelik başlık, altında ekranın görüntüsü bir telefonun içinde
-// (kenarlı, köşeleri yuvarlak). Başlığı uygulama çizdiği için her dilde ve yazıda (Arapça, Japonca) doğru dizilir; ayrı
-// bir görüntü düzenleme aracı gerekmez. Durum çubuğu ve ana ekran çizgisi gizlenir (telefonun içindeki görüntüde var).
+// Mağaza görüntüsünün odağı: her vitrin adımında öne çıkarılan tek kart ("Bu ay ödenecek", "Alabilir miyim?", 12 ayın
+// grafiği, ilk üç harcama, Kartlar, Apple Pay bildirimi). İlk geçişte (ekranın kendisi) işaretli görünümlerin ekrandaki
+// yeri Documents/vitrin/<adım>.json'a yazılır (ekranın oranı olarak; ölçekten bağımsız); -vitrin turu kartı o yerden
+// keser ve büyütür. Yeri uygulama ölçtüğü için her dilde (uzayan metin, başka örnek veri) kesit doğru kalır.
+enum VitrinOdagi {
+    struct Kesit {
+        let cerceve: CGRect      // ekranın oranı olarak (0…1)
+        let yaricap: CGFloat     // köşe yarıçapı, nokta
+    }
+
+    // Adım → o adımda öne çıkarılan görünümün adı (vitrinOdagi(_:) ile işaretlenir)
+    static func ad(_ adim: String) -> String? {
+        switch adim {
+        case "sekme0": return "buAy"
+        case "galeri3": return "alabilir"
+        case "otomatik": return "bildirim"
+        case "sekme1": return "akis"
+        case "sekme2": return "harcamalar"
+        case "sekme3": return "kartlar"
+        default: return nil
+        }
+    }
+
+    static let acik = CommandLine.arguments.contains("-tur") && !Ornek.vitrin
+    // Ad → parça → küresel çerçeve (birden çok parça birleşir: ilk üç harcama satırı)
+    @MainActor static var cerceveler: [String: [String: CGRect]] = [:]
+
+    private static func dosya(_ adim: String) -> URL {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        return docs.appendingPathComponent("vitrin/\(adim).json")
+    }
+
+    @MainActor static func kaydet(_ adim: String) {
+        let url = dosya(adim)
+        try? FileManager.default.removeItem(at: url)   // önceki dilin turundan kalmasın
+        guard let ad = ad(adim), let parcalar = cerceveler[ad], var c = parcalar.values.first else { return }
+        for p in parcalar.values { c = c.union(p) }
+        // Satırlar kartın içinde: kesite kartın kenar boşluğu da girsin
+        if ad == "harcamalar" { c = c.insetBy(dx: -14, dy: -12) }
+        let ekran = UIScreen.main.bounds.size
+        // Köşe yarıçapı: kartlar Tema.yaricap, bildirim balonu da 24
+        let v: [Double] = [c.minX / ekran.width, c.minY / ekran.height, c.width / ekran.width, c.height / ekran.height, Tema.yaricap]
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if let d = try? JSONSerialization.data(withJSONObject: v) { try? d.write(to: url) }
+    }
+
+    static func oku(_ adim: String) -> Kesit? {
+        guard let d = try? Data(contentsOf: dosya(adim)),
+              let v = try? JSONSerialization.jsonObject(with: d) as? [Double], v.count == 5 else { return nil }
+        let c = CGRect(x: v[0], y: v[1], width: v[2], height: v[3]).intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+        return c.isNull || c.isEmpty ? nil : Kesit(cerceve: c, yaricap: v[4])
+    }
+}
+
+extension View {
+    // Mağaza görüntüsünde öne çıkarılacak görünüm (VitrinOdagi); gerçek kullanımda hiçbir şey yapmaz
+    @ViewBuilder func vitrinOdagi(_ ad: String, parca: String = "", acik: Bool = true) -> some View {
+        if VitrinOdagi.acik && acik {
+            background {
+                GeometryReader { g in
+                    let c = g.frame(in: .global)
+                    Color.clear
+                        .onAppear { VitrinOdagi.cerceveler[ad, default: [:]][parca] = c }
+                        .onChange(of: c) { _, yeni in VitrinOdagi.cerceveler[ad, default: [:]][parca] = yeni }
+                }
+            }
+        } else {
+            self
+        }
+    }
+}
+
+// Mağaza görüntüsü (-vitrin): marka yeşili zeminde üstte tek cümlelik başlık, altında ekranın görüntüsü bir telefonun
+// içinde; telefon alttan taşar. Adımın odağı varsa (VitrinOdagi) ekran bulanık ve soluk kalır, o kart görüntüden
+// kesilip büyütülerek öne konur: her görselde okunacak tek şey o kart. Başlığı uygulama çizdiği için her dilde ve yazıda
+// (Arapça, Japonca) doğru dizilir; ayrı bir görüntü düzenleme aracı gerekmez. Durum çubuğu ve ana ekran çizgisi gizlenir
+// (telefonun içindeki görüntüde var).
 struct Vitrin: View {
     let baslik: String
     let goruntu: UIImage?
-    private static var olcek: CGFloat { 0.74 }
+    var odak: VitrinOdagi.Kesit? = nil
+    private static var olcek: CGFloat { 0.84 }
     private static var kenar: CGFloat { 11 }        // telefonun kenarı (küçültülmeden önce)
-    private static var altBosluk: CGFloat { 28 }
     private static var yaricap: CGFloat { 60 }
+    private static var odakKenari: CGFloat { 22 }   // büyütülen kartın ekran kenarına uzaklığı
 
     var body: some View {
         GeometryReader { dis in
             let w = dis.size.width, h = dis.size.height + dis.safeAreaInsets.top + dis.safeAreaInsets.bottom
             let s = Self.olcek, k = Self.kenar * s, r = Self.yaricap * s
-            // Telefonun üst kenarı: başlık bunun üstündeki boşlukta, Dynamic Island'ın altında durur
-            let telefonUstu = h - Self.altBosluk - h * s - 2 * k
+            let telefonUstu = h * 0.265   // başlık bunun üstündeki boşlukta; telefon alttan taşar
+            let kesit = odak.flatMap { o in goruntu.flatMap { Self.kes($0, o.cerceve) }.map { (o, $0) } }
             ZStack(alignment: .top) {
-                Color.black   // tepesi düz siyah: simülatörün çizdiği Dynamic Island görünmez
-                RadialGradient(colors: [Tema.marka.opacity(0.55), Tema.marka.opacity(0)], center: UnitPoint(x: 0.5, y: 0.62),
-                               startRadius: 0, endRadius: h * 0.52)
+                LinearGradient(colors: [Renk.hex(0x1fc086), Renk.hex(0x0a5c40)], startPoint: .top, endPoint: .bottom)
                 Text(baslik)
                     .font(.system(size: 36, weight: .bold)).foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     // Satırları başlık verir ("|"): sığmayan satır alta kaymaz, yazı küçülür
                     .lineLimit(baslik.split(separator: "\n").count).minimumScaleFactor(0.7)
-                    .frame(width: w - 48, height: max(telefonUstu - 66, 40))
-                    .padding(.top, 58)
+                    .frame(width: w - 48, height: telefonUstu - 50 - 22)
+                    .padding(.top, 50)
                 Group {
-                    if let goruntu { Image(uiImage: goruntu).resizable().interpolation(.high) } else { Tema.zemin }
+                    if let goruntu {
+                        Image(uiImage: goruntu).resizable().interpolation(.high)
+                            .blur(radius: kesit == nil ? 0 : 6, opaque: true)
+                            .overlay { if kesit != nil { Renk.hex(0x0a281e).opacity(0.35) } }
+                    } else { Tema.zemin }
                 }
                 .frame(width: w * s, height: h * s)
                 .clipShape(RoundedRectangle(cornerRadius: r, style: .continuous))
                 .padding(k)
-                .background(Color(white: 0.09), in: RoundedRectangle(cornerRadius: r + k, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: r + k, style: .continuous).strokeBorder(Color.white.opacity(0.28), lineWidth: 1.5) }
+                .background(Color(white: 0.07), in: RoundedRectangle(cornerRadius: r + k, style: .continuous))
+                .shadow(color: .black.opacity(0.25), radius: 24, y: 10)
                 .padding(.top, telefonUstu)
+                if let kesit {
+                    let o = kesit.0, resim = kesit.1
+                    let cw = w - 2 * Self.odakKenari
+                    let oran = (o.cerceve.height * h) / (o.cerceve.width * w)
+                    let ch = cw * oran
+                    // Kart telefondaki yerinin üstünde durur; alta sığmazsa yukarı kayar
+                    let dogal = telefonUstu + k + o.cerceve.minY * h * s - 12
+                    let ust = max(min(dogal, h - ch - 36), telefonUstu - 24)
+                    let buyutme = cw / (o.cerceve.width * w)
+                    Image(uiImage: resim).resizable().interpolation(.high)
+                        .frame(width: cw, height: ch)
+                        .clipShape(RoundedRectangle(cornerRadius: o.yaricap * buyutme, style: .continuous))
+                        .shadow(color: .black.opacity(0.35), radius: 26, y: 12)
+                        .padding(.top, ust)
+                }
             }
             .frame(width: w, height: h)
+            .clipped()
             .ignoresSafeArea()
         }
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
+    }
+
+    // Görüntünün oranla verilen parçası (piksel)
+    private static func kes(_ goruntu: UIImage, _ c: CGRect) -> UIImage? {
+        guard let cg = goruntu.cgImage else { return nil }
+        let pw = CGFloat(cg.width), ph = CGFloat(cg.height)
+        let p = CGRect(x: c.minX * pw, y: c.minY * ph, width: c.width * pw, height: c.height * ph).integral
+        return cg.cropping(to: p).map { UIImage(cgImage: $0) }
     }
 }
