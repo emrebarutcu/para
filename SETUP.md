@@ -530,8 +530,9 @@ Xcode'un imzasında addaki "ç" imzayı geçersiz kılıyordu (ITMS-90035), elle
 - **Sertifika yüklemeden sonra silinmez:** build incelemeye gönderilince imzası yeniden denetlenir; imzalayan sertifika
   iptal edilmişse TestFlight'ta geçerli görünen build inceleme ITMS-90035 (Invalid Signature) ile reddedilir (8.15.0, build
   29: sertifika yüklemenin hemen ardından siliniyordu). Önceki çalışmaların sertifikaları ("CashFollow CI" profillerinden
-  bulunur) sonraki çalışmanın başında iptal edilir; en yenisi ve incelemede / yayın bekleyen sürüm varken hiçbiri değil.
-  İncelemeye gönderilecek build en son yüklenen olmalı. Özel anahtar hiçbir yere yazılmaz.
+  bulunur) sonraki çalışmanın başında hepsi iptal edilir; incelemede / yayın bekleyen sürüm varken hiçbiri. İncelemeye
+  gönderilecek build en son yüklenen olmalı (çalışma yüklemeden önce durursa yeniden çalıştırılır). Takımın dağıtım
+  sertifikası sınırı 2: biri CashFollow'un, biri Nabız'ın (gelir paneli, ayrı gizli repo) iş akışının. Özel anahtar hiçbir yere yazılmaz.
 - **Sertifika sınırı** dolarsa iş akışı durur: developer.apple.com → Certificates'ta incelemede ya da yayın bekleyen
   build'i imzalamamış eski bir Apple Distribution sertifikası iptal edilir. Yayındaki sürümü etkilemez.
 

@@ -5,7 +5,8 @@
 Sertifika yüklemeden sonra silinmez: build App Store incelemesine gönderildiğinde imzası yeniden denetlenir; imzalayan
 sertifika iptal edilmişse build TestFlight'ta geçerli görünse de inceleme ITMS-90035 (Invalid Signature) ile reddeder
 (8.15.0, build 29). Önceki çalışmaların sertifikaları ("CashFollow CI" adlı profillerinden bulunur) bir sonraki çalışmanın
-başında iptal edilir: en yenisi (son yüklenen build'i imzalamıştır) ve incelemede / yayın bekleyen sürüm varken hiçbiri değil.
+başında iptal edilir; incelemede / yayın bekleyen sürüm varken hiçbiri. Hepsi gider: bu çalışmanın build'i en son yüklenen
+olur (incelemeye o gönderilir) ve takımın 2 dağıtım sertifikası sınırının birini Nabız'ın iş akışı kullanır.
 
 Neden elle: dağıtım sertifikasının adı hesap sahibinin adıdır ("Apple Distribution: Emre Barutçu"). Xcode'un imzası
 gereksinimine (designated requirement) bu adı ayrışmış Unicode ile ("c" + birleşen çengel) yazar, sertifikadaki ad ise
@@ -100,7 +101,7 @@ BEKLEYEN = {"WAITING_FOR_REVIEW", "IN_REVIEW", "PENDING_DEVELOPER_RELEASE", "PEN
 
 
 def ayikla(bundle):
-    """Önceki çalışmaların CI sertifikalarını (en yenisi hariç) iptal eder; incelemede / yayın bekleyen sürüm varken hiçbirini."""
+    """Önceki çalışmaların CI sertifikalarını iptal eder; incelemede / yayın bekleyen sürüm varken hiçbirini."""
     apps = call("GET", f"/apps?filter[bundleId]={bundle}")["data"]
     if apps:
         surumler = call("GET", f"/apps/{apps[0]['id']}/appStoreVersions?limit=20")["data"]
@@ -119,13 +120,11 @@ def ayikla(bundle):
             tarih, profiller = ci.get(c["id"], ("", []))
             ci[c["id"]] = (max(tarih, p["attributes"].get("createdDate") or ""), profiller + [p["id"]])
     sirali = sorted(ci.items(), key=lambda x: x[1][0], reverse=True)
-    for cert_id, (_, profiller) in sirali[1:]:
+    for cert_id, (_, profiller) in sirali:
         for pid in profiller:
             call("DELETE", f"/profiles/{pid}", yoksa=True)
         call("DELETE", f"/certificates/{cert_id}", yoksa=True)
         print(f"Eski CI sertifikası iptal edildi: {cert_id}")
-    if sirali:
-        print(f"Son yüklenen build'in sertifikası korunur: {sirali[0][0]}")
 
 
 def app_id(identifier):
