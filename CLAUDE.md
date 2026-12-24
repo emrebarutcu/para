@@ -48,5 +48,5 @@ xcrun simctl launch booted app.cashfollow.ios -ornek -sekme 0      # örnek veri
 sh supabase/sql.sh supabase/gecis/<sürüm>.sql
 ```
 
-GitHub Actions: `ios.yml` (derleme + öz-denetim), `ekran.yml` (ekran görüntüleri → `ekran-goruntuleri` dalı; elle
-çalıştırınca koyu tema seçilebilir), `testflight.yml` (`main`'e iOS'u değiştiren her birleşmede ve elle: TestFlight'a yükler), `magaza.yml` (App Store sayfası: `magaza/` → App Store Connect; oku / kuru / gonder / incele — incele `yayin-<sürüm>` etiketini koyar), `sql.yml`, `surum.yml`.
+GitHub Actions: `ios.yml` (PR'da köprü testleri + çeviriler; simülatörde derleme + öz-denetim yalnızca elle), `ekran.yml` (ekran görüntüleri → `ekran-goruntuleri` dalı; elle
+çalıştırınca koyu tema seçilebilir), `testflight.yml` (yalnızca elle: TestFlight'a yükler), `magaza.yml` (App Store sayfası: `magaza/` → App Store Connect; oku / kuru / gonder / incele — incele `yayin-<sürüm>` etiketini koyar), `sql.yml`, `surum.yml`.

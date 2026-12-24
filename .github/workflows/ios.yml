@@ -1,12 +1,11 @@
 # iOS uygulaması (ios/): köprü Node'da denenir, uygulama macOS'ta simülatör için derlenir ve simülatörde öz denetimle
 # (-oz-denetim) açılır: web modülleri ve mcp/tools.js JavaScriptCore'da yüklenir, araçların cevapları Swift'e çözülür.
-# Web'in hesap modülleri ya da araçlar değişince de çalışır (iOS onları olduğu gibi kullanır).
+# Web'in hesap modülleri ya da araçlar değişince de çalışır (iOS onları olduğu gibi kullanır). Simülatör işi macOS dakikası
+# harcar (özel depoda Linux'un yaklaşık 10 katı): yalnızca elle (Actions → iOS → Run workflow, dal seçilir); PR'da köprü ve çeviriler.
 name: iOS
 
 on:
-  push:
-    branches-ignore: [main]
-    paths: ["ios/**", "*.js", "dil/**", "scripts/dil.mjs", "mcp/tools.js", ".github/workflows/ios.yml"]
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths: ["ios/**", "*.js", "dil/**", "scripts/dil.mjs", "mcp/tools.js", ".github/workflows/ios.yml"]
@@ -24,6 +23,7 @@ jobs:
         run: node scripts/dil.mjs
 
   simulator:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: xcode-27   # TestFlight'la aynı makine (Xcode 27, macOS 27, Apple Silicon)
     timeout-minutes: 30
     steps:

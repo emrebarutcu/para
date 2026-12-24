@@ -2,7 +2,7 @@
 # İngilizce (ABD), açık tema (koyu tema elle çalıştırınca seçilirse). Cihaz en yeni iPhone Pro Max: App Store 6,9 inç
 # (1320 × 2868) görüntü ister, küçükleri bundan kendisi üretir. Mağazaya giden görüntüler "vitrin" turlarıdır: her
 # mağaza dilinde, üstte başlıklı (magaza/ayarlar.json → ekranlar).
-# Görüntüler ekran-goruntuleri dalına yazılır (her çalışmada yeniden). claude/grafik* ve claude/abd* dallarına itilince ya da elle çalışır.
+# Görüntüler ekran-goruntuleri dalına yazılır (her çalışmada yeniden). Yalnızca elle çalışır (macOS dakikası).
 # App Store sayfası görüntüleri ekran-goruntuleri dalından yükler (magaza.yml): bir özelliği denemek için elle
 # çalıştırırken "dal"a başka bir ad verilir (ör. ekran-karsilama), mağazanınkiler değişmez. "karsilama" yalnızca ilk
 # açılış akışını çeker (Türkçe ve İngilizce; koyu seçiliyse koyu tema da). "adimlar" yalnızca verilen adımları çeker
@@ -40,9 +40,6 @@ on:
         description: "\"adimlar\" turunu ayrıca bu dillerde de çek (boşlukla, ör. de ja; Türkiye örnek verisiyle)"
         type: string
         default: ""
-  push:
-    branches: ["claude/grafik*", "claude/abd*"]
-    paths: ["ios/**", "*.js", "dil/**", ".github/workflows/ekran.yml"]
 
 permissions:
   contents: write
