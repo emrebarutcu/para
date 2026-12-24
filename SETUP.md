@@ -477,7 +477,7 @@ dosyaları pakete kopyalar). Bu yüzden ayrı depo değil: şema, araçlar ve iO
   `scripts/surum.sh` `MARKETING_VERSION`'ı da yazar, Sürüm denetimi ikisinin aynı olduğuna bakar. Build numarası
   (`CURRENT_PROJECT_VERSION`) TestFlight iş akışının çalışma sayısıdır: aynı sürüme birçok build yüklenebilir.
 - **Denetim** (`.github/workflows/ios.yml`, iOS): `node --test ios/test/*.test.mjs` köprüyü JavaScriptCore'a benzer ortamda
-  dener; macOS'ta uygulama simülatör için derlenir ve `-oz-denetim` ile açılır (`Uygulama/OzDenetim.swift`: modüller
+  dener (PR'da). Elle başlatılınca (Run workflow, dal seçilir) macOS'ta uygulama simülatör için derlenir ve `-oz-denetim` ile açılır (`Uygulama/OzDenetim.swift`: modüller
   yüklenir, araçlar çağrılır, cevaplar Swift görünümlerine çözülür). Web modülleri ya da `mcp/tools.js` değişince de çalışır;
   araç cevabının alanı değişirse `Cekirdek/Gorunumler.swift` de güncellenir.
 
@@ -549,10 +549,8 @@ Bir kez yapılacaklar (Apple Developer Program üyeliği gerekir):
 4. **GitHub → Settings → Secrets and variables → Actions → New repository secret:** `APPLE_TEAM_ID`, `ASC_ISSUER_ID`,
    `ASC_KEY_ID`, `ASC_KEY_P8` (`.p8` dosyasının bütün içeriği, `-----BEGIN PRIVATE KEY-----` satırları dahil).
 
-`main`'e iPhone uygulamasını değiştiren her birleşmede kendiliğinden çalışır: `ios/` (testler ve notlar hariç) ya da
-pakete kopyalanan web modülleri, `mcp/tools.js`, `dil/*.json` (`ios/scripts/js-kopyala.sh`; yeni modül eklenirse
-`testflight.yml`'deki `paths` listesine de). Birleşmeler üst üste gelirse yalnızca en sonuncusu yüklenir. Elle
-yüklemek için: Actions → **TestFlight** → Run workflow ya da herhangi bir dalda
+Yalnızca elle başlar, birleşmede kendiliğinden yüklemez (özel depoda macOS dakikası Linux'un yaklaşık 10 katı tutar).
+Üst üste başlatılırsa yalnızca en sonuncusu yüklenir. Yüklemek için: Actions → **TestFlight** → Run workflow ya da herhangi bir dalda
 `git tag testflight-6.1.0-1 && git push origin testflight-6.1.0-1`. Build birkaç dakika işlenir, sonra App Store Connect →
 uygulama → TestFlight'ta görünür. **Dahili test** grubuna kendini ekle (Apple incelemesi gerekmez), iPhone'a **TestFlight**
 uygulamasını kur, davetle yükle. Build 90 gün geçerlidir. Şifreleme sorusu sorulmaz (`ITSAppUsesNonExemptEncryption = NO`:
